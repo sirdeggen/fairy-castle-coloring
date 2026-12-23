@@ -4,6 +4,7 @@ import { placed, footer, speak } from './stage.js';
 import { figure, gilda, pip, prop } from '../art/figures.js';
 import { potSvg, shellSvg } from '../deskui.js';
 import { leafFrame } from '../art/parts.js';
+import { stairTop } from '../art/views.js';
 import { woodTop, slopeBoard, deskDefs, candleSvg } from '../art/scriptorium.js';
 
 const PANELS = [
@@ -15,8 +16,10 @@ export function show(ctx, { panel = 0 } = {}) {
   let art = '';
   if (k === 0) art = placed(ctx, 'person', 'audrey', 'gaze', portrait ? 0.3 : 0.26, portrait ? 0.76 : 0.845, portrait ? 0.2 : 0.28) + placed(ctx, 'gilda', 'gilda', 'idle', portrait ? 0.56 : 0.42, portrait ? 0.76 : 0.845, portrait ? 0.07 : 0.1);
   if (k === 1) {
+    const mx = portrait ? 150 : 210, ax = portrait ? 520 : 520; const mh = (portrait ? 0.4 : 0.62) * H, mw = mh * 220 / 480; const mf = stairTop(mx, portrait);
     const m = figure('mommy', 'offer', { prop: 'quill', extra: (aL, aR) => prop('key', aL.hand, aL.ang, 0) });
-    art = `<div class="pl" style="left:${portrait ? 60 : 130}px;top:${portrait ? 180 : 70}px;height:${(portrait ? 0.46 : 0.78) * ctx.BH}px;width:${(portrait ? 0.46 : 0.78) * ctx.BH * 220 / 480}px">${m}</div>` + placed(ctx, 'person', 'audrey', 'receive', portrait ? 0.62 : 0.66, portrait ? 0.82 : 0.855, portrait ? 0.3 : 0.4);
+    art = `<div class="pl" style="left:${mx - mw / 2}px;top:${mf - mh}px;height:${mh}px;width:${mw}px">${m}</div><div class="stairshadow" style="left:${mx - mw * 0.45}px;top:${mf - 8}px;width:${mw * 0.9}px"></div>`
+      + placed(ctx, 'person', 'audrey', 'receive', ax / W, stairTop(ax, portrait) / H, portrait ? 0.26 : 0.4) + `<div class="stairshadow" style="left:${ax - 60}px;top:${stairTop(ax, portrait) - 8}px;width:120px"></div>`;
   }
   if (k >= 2) {
     // the same desk in both panels: a wooden top, the slanted board, the leaf pinned to it, the pots in front, a candle
