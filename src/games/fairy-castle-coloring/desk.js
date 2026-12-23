@@ -10,7 +10,7 @@ import { leafFrame } from './art/parts.js';
 import { gildHtml } from './art/gild.js';
 import { trayHtml, propsSvg, quillJarSvg } from './art/scriptorium.js';
 import { figure, gilda } from './art/figures.js';
-import { chapterOf, advance } from './story.js';
+import { chapterOf, advance, wiggleDue } from './story.js';
 import { makeControls } from './controls.js';
 import { hex, mixRGB, labOf, warmth } from './mix.js';
 import { bindPress } from '../../press.js';
@@ -241,7 +241,7 @@ export function show(ctx, { puzzle: id }) {
     ctx.score.event('wipe'); for (const rid of regionIds(p)) if (!(rid in G)) { delete values[rid]; board.setValue(rid, null); } undo = []; board.updateMelts(values); tries = {}; solved = false; unsolve(); ctl.update(evaluate(p, values)); persist(); say([START[p.id][0]]);
   });
   // ---------- idle help: a soft wiggle after about 25 quiet seconds, never more than once a minute
-  const idle = setInterval(() => { if (destroyed || document.hidden || drag) return; const now = performance.now(); if (!solved && now - idleAt > 25000 && now - lastWig > 60000) { lastWig = now; gil.firstElementChild?.classList.add('gilda-wig'); $('[data-test=hint]')?.classList.add('pulse'); ctx.timer(() => { gil.firstElementChild?.classList.remove('gilda-wig'); $('[data-test=hint]')?.classList.remove('pulse'); }, 1600); } }, 2000);
+  const idle = setInterval(() => { if (destroyed || document.hidden || drag) return; const now = performance.now(); if (wiggleDue(now, idleAt, lastWig, solved)) { lastWig = now; gil.firstElementChild?.classList.add('gilda-wig'); $('[data-test=hint]')?.classList.add('pulse'); ctx.timer(() => { gil.firstElementChild?.classList.remove('gilda-wig'); $('[data-test=hint]')?.classList.remove('pulse'); }, 1600); } }, 2000);
 
   // ---------- first state
   ctl.update(evaluate(p, values));

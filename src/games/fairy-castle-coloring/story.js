@@ -68,3 +68,6 @@ export function resumeLabel(save, plain = false) {
 /** Chapters she has entered, for the Book and the resting scenes. */
 export const pageGiven = (save, n) => save.delivered.includes(n);
 export const bookWordsLines = (n) => ({ for: LINES[`bk.for.${chapterOf(n).person}`].text, place: LINES[`bk.c${n}`].text });
+
+/** The quiet helper wiggles softly after 25 s without a touch, then at most once a minute. lastWig starts at minus infinity, so the first wiggle never waits for the page to be a minute old. */
+export const wiggleDue = (now, idleAt, lastWig, solved = false) => !solved && now - idleAt > 25000 && now - lastWig > 60000;

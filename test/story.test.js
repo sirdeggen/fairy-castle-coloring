@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CHAPTERS, stepsOf, nextStep, resumePoint, advance, afterRest, resumeLabel, stepDone, chapterStarted } from '../src/games/fairy-castle-coloring/story.js';
+import { CHAPTERS, stepsOf, nextStep, resumePoint, advance, afterRest, resumeLabel, stepDone, chapterStarted, wiggleDue } from '../src/games/fairy-castle-coloring/story.js';
 import { fresh, readSave, writeText } from '../src/games/fairy-castle-coloring/save.js';
 import { PUZZLES } from '../src/games/fairy-castle-coloring/puzzles.js';
 import { LINES } from '../src/games/fairy-castle-coloring/lines.js';
@@ -53,4 +53,10 @@ test('a retry in progress on a finished puzzle resumes on that desk, and leaving
   s.progress = { puzzle: 'p02', state: {}, shells: [null, null, null], undo: [], brush: null };
   assert.equal(resumePoint(s).scene, 'desk'); assert.equal(resumePoint(s).puzzle, 'p02');
   s.progress = null; s.seen.rituals.lapis = 1; assert.equal(resumePoint(s).puzzle, 'p03');
+});
+
+test('the first idle wiggle comes 25 s after the last touch, even in the first minute of a session', () => {
+  assert.equal(wiggleDue(20000, 0, -Infinity), false); assert.equal(wiggleDue(26000, 0, -Infinity), true);
+  assert.equal(wiggleDue(26000, 0, 0), false, 'the old start value of 0 made the first wiggle wait for 60 s of page time');
+  assert.equal(wiggleDue(90000, 30000, 26000), false); assert.equal(wiggleDue(95000, 30000, 26000), true); assert.equal(wiggleDue(95000, 30000, 26000, true), false);
 });
