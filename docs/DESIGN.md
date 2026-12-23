@@ -1326,3 +1326,41 @@ Roughly 70 to 100 commits, one per real step, never padded, never amended: 1 fon
 | Start guard: `ready.js`, `whenStyled`, `ResizeObserver` | 9.1 |
 
 **Accessibility, stated once.** Every button has an `aria-label` equal to its word (and the person's or pot's name). The scroll is `aria-live="polite"`. Pots, regions and shells have names ("vermilion pot", "hill, wants green"). Every state that colour shows also has a shape or motion: the sample dot (a physical inlay), the melt (a line vanishing), the fold stripes (a hatch), the fraying thread, the ruler caps, the depth offset. Focus order follows reading order and every action works from a keyboard for switch users (Enter on a region paints with the loaded brush; Space on a pot adds a drop).
+
+## 11. Build notes: where the finished game differs from this document
+
+The design above was followed. Where building it showed a flaw or a better way, the game was changed and the change is listed here, so the document and the code agree.
+
+**Flaws in the spec, fixed**
+
+| Spec | Problem found | What the game does |
+|---|---|---|
+| 3.2: tap a 14 px bead to lift a drop out with tweezers | A 14 px target breaks the 64 px rule | Beads are drawn (one for each drop, in its pigment colour) but only **Undo** and **Clean** remove drops. |
+| 3.6 and 6.5: Fold, Turn and Flip seals on the leaf's lower corners, over the frame band | The band is 18 px wide; a 64 px seal would cover board cells | The seals sit in the shelf panel under the pots (landscape) and in the shells slot of the tray row (portrait); the variety rings sit below them (landscape) or right of the pots (portrait). |
+| 6.5: Grown-ups seal at the bottom right of the title | The Continue row fills the bottom (three plaques at least 220 px wide) | Grown-ups is the third seal of the top-right row, after Sound and Voice. |
+| 6.5: Continue shows "Chapter 3: Pieces That Are Not Alike" under the word | 36 characters of Andika 16 do not fit a plaque row that also holds New game and Free play | The caption is the puzzle (or the chapter title between puzzles); the aria-label carries the full "Chapter N: name". |
+| 3.4: Try another way "beside" Next | Next takes the whole 264 px slot | Try another way takes the place of the shells while the puzzle is settled (the shells hide; they come back when she presses it). |
+| 2.3: card (4 s) then arrival | A timed card is a timer | The chapter card also carries the arrival lines; nothing runs on a clock, Next waits. |
+| 6.5: the leaf box at 768 wide | At 744 wide (iPad mini) every target would shrink to 62 px | A stage up to 6% narrower than the box crops the box's 24 px margin instead of scaling; targets stay 64 px or more. The portrait Next plaque is 224 wide at x 528 and the scroll 490 wide so nothing leaves the screen. |
+| 6.5 Free play: a persistent scroll | No room beside the seven pots in portrait | `fp.1` and `fp.keep` appear as a toast above the leaf and are spoken. |
+| 5.2: a Book shelf of old pictures opens as its own scene | | The shelf is a drawer with three book tabs and page thumbnails; the two new pages (ruled leaf, border leaf) live in the third book. |
+
+**Phone (390 x 844).** The game runs and nothing scrolls, but the box is scaled to 51%, so seals and pots are 33 to 48 px there. The desk was designed for iPad sizes; a phone layout of its own is the one thing not built. The gate and the bible's iPad sizes (768x1024, 1024x768, 1366x1024, 744x1133) are audited by `qa` scripts for text that overflows, labels that touch and targets under 64 px.
+
+**Other facts**
+
+* The title, desk, rooms and views are baked once as SVG images with the page's textures embedded as data URIs; all lettering is live DOM text.
+* Each puzzle was played to a solution with real pointer input from `plan()`, in every orientation used by the gate, and the whole story (18 puzzles, 6 gifts, 3 choices, the epilogue) was played from a fresh save to the Book's last page.
+* Stale pointer handlers from an earlier puzzle used to answer taps in the next one (found by that full play); the desk now removes its listeners when it is left.
+* The narrator entry for Gilda is the one line added to `src/voice/speakers.js`.
+* Commit trailers use `Claude Sonnet 5.5`, the model that wrote the code, as the thirteen earlier commits do.
+
+**Status of the build** (for a run that is interrupted: continue from the first unticked line)
+
+- [x] fonts, start guard, icons, manifest, README
+- [x] mix, rules, puzzles, save, lines (all tested against this document)
+- [x] textures, seals, plaques, figures, title, prologue, cards, desk, rituals, tile box, choices, gift, rest, epilogue, Book, free play, grown-ups, confirm, fact cards
+- [x] eighteen puzzles with their controls of error, hints, undo, reload restore
+- [x] sound events, ambient beds, atmosphere, glint
+- [x] tests: logic, solvability, save, story, controls, layout, service worker
+- [x] full gate (four cells) passes

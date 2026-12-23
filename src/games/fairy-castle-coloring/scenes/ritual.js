@@ -30,16 +30,17 @@ export function show(ctx, { ritual = 'lapis', chapter, again = false, back = nul
     const nx = box.querySelector('[data-test=next]'); nx.style.display = '';
   };
   svg.style.pointerEvents = 'none'; const slabEl = box.querySelector('.slab'); slabEl.style.touchAction = 'none';
+  slabEl.innerHTML = `<svg viewBox="0 0 ${slab.w} ${slab.h}" width="${slab.w}" height="${slab.h}" aria-hidden="true" style="position:absolute;left:0;top:0"><rect x="14" y="14" width="${slab.w - 28}" height="${slab.h - 28}" rx="20" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3"/><ellipse cx="${slab.w / 2}" cy="${slab.h / 2 + 8}" rx="${slab.w * 0.36}" ry="${slab.h * 0.34}" fill="#6E6A7C" opacity=".5"/><ellipse cx="${slab.w / 2}" cy="${slab.h / 2}" rx="${slab.w * 0.34}" ry="${slab.h * 0.31}" fill="#A7A2B6" opacity=".9"/>${Array.from({ length: 140 }, (_, i) => `<circle cx="${(i * 97 + 31) % slab.w}" cy="${(i * 61 + 17) % slab.h}" r="${1 + (i % 3) * 0.7}" fill="${i % 3 ? '#fff' : '#3A3648'}" opacity="${0.18 + (i % 5) * 0.06}"/>`).join('')}<path d="M40 ${slab.h * 0.3}Q${slab.w * 0.3} ${slab.h * 0.2} ${slab.w * 0.5} ${slab.h * 0.32}T${slab.w - 40} ${slab.h * 0.26}" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none"/></svg>`;
   const local = (e) => { const r = box.getBoundingClientRect(); const k = r.width / W; return [(e.clientX - r.left) / k, (e.clientY - r.top) / k]; };
   if (kind === 'grind') {
     mk('ellipse', { cx, cy: cy + 8, rx: 70, ry: 24, fill: '#000', opacity: 0.18 });
     const pile = mk('ellipse', { cx, cy, rx: 8, ry: 5, fill: POWDER[ritual], stroke: INK, 'stroke-width': 2 });
     const chunk = mk('path', { d: `M${cx - 40} ${cy - 20}l30 -26l36 8l14 30l-30 24l-40 -10z`, fill: STONE[ritual], stroke: INK, 'stroke-width': 3 });
     const mull = mk('g', {}, `<ellipse cx="0" cy="24" rx="64" ry="20" fill="#000" opacity=".2"/><path d="M-50 20Q-54 -6 -26 -14H26Q54 -6 50 20Q0 36 -50 20Z" fill="#8E8A92" stroke="${INK}" stroke-width="3.4"/><path d="M-28 -12Q-8 -28 8 -26Q22 -20 18 -10" fill="#B9B5BC" stroke="${INK}" stroke-width="2.6"/><path d="M-14 -14L-18 -60Q0 -72 18 -60L14 -14Z" fill="#8B5E34" stroke="${INK}" stroke-width="3"/>`);
-    mull.setAttribute('transform', `translate(${cx + 90} ${cy})`); let last = null, acc = 0; let down = false;
+    mull.setAttribute('transform', `translate(${cx + 90} ${cy}) scale(1.25)`); let last = null, acc = 0; let down = false;
     slabEl.addEventListener('pointerdown', (e) => { down = true; last = null; slabEl.setPointerCapture?.(e.pointerId); }); slabEl.addEventListener('pointerup', () => { down = false; last = null; }); slabEl.addEventListener('pointercancel', () => { down = false; });
     slabEl.addEventListener('pointermove', (e) => {
-      if (!down || done) return; const [x, y] = local(e); const px = Math.max(slab.x + 60, Math.min(slab.x + slab.w - 60, x)), py = Math.max(slab.y + 60, Math.min(slab.y + slab.h - 40, y)); mull.setAttribute('transform', `translate(${px} ${py})`);
+      if (!down || done) return; const [x, y] = local(e); const px = Math.max(slab.x + 60, Math.min(slab.x + slab.w - 60, x)), py = Math.max(slab.y + 60, Math.min(slab.y + slab.h - 40, y)); mull.setAttribute('transform', `translate(${px} ${py}) scale(1.25)`);
       const a = Math.atan2(y - cy, x - cx); if (last !== null && Math.hypot(x - cx, y - cy) > 24) { let d = a - last; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; acc += Math.abs(d); }
       last = a; progress = Math.min(1, acc / (2.5 * 2 * Math.PI)); pile.setAttribute('rx', 8 + progress * 62); pile.setAttribute('ry', 5 + progress * 30); chunk.setAttribute('opacity', 1 - progress * 0.9);
       ctx.score.event('fff'); if (progress >= 1) finish();

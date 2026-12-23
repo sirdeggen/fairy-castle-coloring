@@ -39,7 +39,7 @@ export function show(ctx) {
   ctx.chrome({ home: true, sound: true, voice: true, at: 'desk' });
   let stop = speak(ctx, ['c5.tile1']); let cur = 'square'; const tiled = {}; const tried = new Set(); const floor = box.querySelector('.floor'); const g = floor.querySelector('.tiles'); let said = {};
   const mark = () => box.querySelectorAll('.chipb').forEach((b) => b.classList.toggle('sel', b.dataset.shape === cur)); mark();
-  box.querySelectorAll('.chipb').forEach((b) => ctx.press(`chip:${b.dataset.shape}`, () => { cur = b.dataset.shape; mark(); }));
+  box.querySelectorAll('.chipb').forEach((b) => ctx.press(`chip:${b.dataset.shape}`, () => { if (cur !== b.dataset.shape) { for (const k of Object.keys(tiled)) delete tiled[k]; g.innerHTML = ''; } cur = b.dataset.shape; mark(); }));
   const say = (id) => { if (said[id]) return; said[id] = 1; stop(); stop = speak(ctx, [id]); };
   function stamp(e) {
     const r = floor.getBoundingClientRect(); const k = fw / r.width; const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k; const slots = slotsOf(cur); let best = null, bd = 1e9; for (const q of slots) { const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = q; } }
