@@ -70,7 +70,12 @@ export function show(ctx, { puzzle: id }) {
   // ---------- helpers
   function refreshSupply(code, left) { const pot = $(`[data-test="pot:${code}"]`); if (!pot || pot.dataset.left === String(left)) return; pot.dataset.left = String(left); import('./deskui.js').then((m) => { pot.innerHTML = m.potSvg(code, { supply: Math.max(0, left) }); }); }
   const say = (list) => { stopRead(); stopRead = ctx.read(list, $('.scroll .line')); };
-  const once = (key, lineId) => { if (save.seen.events[key]) return; save.seen.events[key] = 1; ctx.flush(); say([lineId]); };
+  ctx.replayLines = START[p.id];
+  // the instruction is never lost: a while after an event or a hint line the scroll shows the ask again (silently)
+  let askTimer = null;
+  const backToAsk = () => { if (destroyed || solved) return; const l = LINES[START[p.id][0]]; const line = $('.scroll .line'); if (line && l) { line.textContent = l.text; ctx.lastLine = START[p.id][0]; } };
+  const sayThenAsk = (list, ms = 7000) => { say(list); ctx.clearTimer(askTimer); askTimer = ctx.timer(backToAsk, ms); };
+  const once = (key, lineId) => { if (save.seen.events[key]) return; save.seen.events[key] = 1; ctx.flush(); sayThenAsk([lineId]); };
   const persist = () => { const st = {}; for (const [k, v] of Object.entries(values)) if (!(k in G) && v !== undefined && v !== null) st[k] = v; save.progress = solved && save.done.includes(p.id) ? null : { puzzle: p.id, state: st, shells: shells.map(clone), undo: undo.slice(-60) }; ctx.flush(); };
   function brushColour() { return brush === null ? null : colourOf(p, brush); }
   function updateBrushTip() { const c = brushColour(); const tip = audrey.querySelector('svg'); if (tip) tip.style.setProperty('--bt', c || '#D9381E'); $('.chip').style.background = c || '#EDDFB6'; $('.chip').classList.toggle('empty', !c); }
@@ -120,11 +125,12 @@ export function show(ctx, { puzzle: id }) {
     if (!save.done.includes(p.id)) save.done.push(p.id); save.works[p.id] = w; save.progress = null; ctx.flush();
     box.classList.add('solved'); box.querySelector('.leaf').classList.add('glow');
     for (const e of $$('[data-test=next],[data-test=another]')) e.style.display = ''; if (p.solutions < 2) $('[data-test=another]').style.display = 'none';
-    $$('.shell').forEach((e) => { e.style.visibility = p.solutions >= 2 ? 'hidden' : ''; });
+    $$('.shell').forEach((e) => { e.style.visibility = p.solutions >= 2 ? 'hidden' : ''; }); toolSeals().forEach((e) => { e.style.display = 'none'; });
     say([`${p.id}.done`]);
    
   }
-  function unsolve() { box.classList.remove('solved'); box.querySelector('.leaf').classList.remove('glow'); for (const e of $$('[data-test=next],[data-test=another]')) e.style.display = 'none'; $$('.shell').forEach((e) => { e.style.visibility = ''; }); setAudrey('idle'); }
+  const toolSeals = () => $$('[data-test=fold],[data-test=fold2],[data-test=turn],[data-test=flip]');
+  function unsolve() { box.classList.remove('solved'); box.querySelector('.leaf').classList.remove('glow'); const kept = save.done.includes(p.id); $('[data-test=next]').style.display = kept ? '' : 'none'; $('[data-test=another]').style.display = 'none'; $$('.shell').forEach((e) => { e.style.visibility = ''; }); toolSeals().forEach((e) => { e.style.display = ''; }); setAudrey('idle'); }
   function tapRegion(id, from) {
     if (brush !== null) { paint(id, brush, from); return; }
     if (values[id] !== undefined && values[id] !== null && !(id in G)) {
@@ -153,8 +159,8 @@ export function show(ctx, { puzzle: id }) {
     hintLevel = Math.min(3, hintLevel + 1); const level = hintLevel; ctx.score.event('hint'); clearHintVisuals(); setAudrey('thinking'); settleAudreyLater();
     const wet = { ...values }; const h = hint(p, wet, level, { shell: shells[active] || EMPTY.slice() });
     if (h.lift || (h.focus && Object.keys(values).some((k) => !(k in G)) && !evaluateSolvable())) { return blockedHint(h, level); }
-    if (level === 1) { (h.focus || []).forEach((f) => glow(f)); say(['h.1']); if (p.kind === 'match') { const w = matchWords((h.focus || [])[0]); if (w && values[h.focus[0]]) ctx.timer(() => say([w]), 1800); } return; }
-    if (level === 2) { const f = h.focus[0]; glow(f); ghostChip(f, h.value); say([`h.2.${p.kind === 'match' ? 'match' : p.kind === 'recede' ? 'recede' : p.kind === 'shade' ? 'shade' : p.kind === 'fraction' ? 'fraction' : p.kind === 'symmetry' ? 'symmetry' : p.kind === 'period' ? 'period' : 'proper'}`]); if (h.step) pulseStep(h.step); return; }
+    if (level === 1) { (h.focus || []).forEach((f) => glow(f)); sayThenAsk(['h.1']); if (p.kind === 'match') { const w = matchWords((h.focus || [])[0]); if (w && values[h.focus[0]]) ctx.timer(() => sayThenAsk([w]), 1800); } return; }
+    if (level === 2) { const f = h.focus[0]; glow(f); ghostChip(f, h.value); sayThenAsk([`h.2.${p.kind === 'match' ? 'match' : p.kind === 'recede' ? 'recede' : p.kind === 'shade' ? 'shade' : p.kind === 'fraction' ? 'fraction' : p.kind === 'symmetry' ? 'symmetry' : p.kind === 'period' ? 'period' : 'proper'}`]); if (h.step) pulseStep(h.step); return; }
     const entries = Object.entries(h.assign || {}); say(['h.3']);
     for (const [rid, val] of entries) { const v = Array.isArray(val) ? reduce(val) : val; const a = board.anchorClient(rid); const from = a ? board.toBoard(a.x, a.y) : null; paint(rid, v, from); }
     hintLevel = 0;
