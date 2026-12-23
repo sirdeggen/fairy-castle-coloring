@@ -2,13 +2,13 @@
   "id": "/",
   "name": "Fairy Castle Coloring",
   "short_name": "Castle",
-  "description": "Fairy Castle Coloring — standalone iPad web game.",
+  "description": "An illuminator's story: mix real pigments, solve eighteen puzzles, paint a book for the village.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F5EFE4",
-  "theme_color": "#E6D5B8",
+  "background_color": "#0C1A4A",
+  "theme_color": "#1F3FA8",
   "lang": "en",
   "icons": [
     {
