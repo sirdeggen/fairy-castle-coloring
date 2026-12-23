@@ -14,7 +14,7 @@ for (const name of ['landscape', 'portrait']) {
 }
 test('pots and name tags never overlap and are big enough', () => {
   for (const portrait of [false, true]) for (let n = 3; n <= 7; n++) {
-    const cells = Array.from({ length: n }, (_, i) => potCell(portrait, i)); const rects = cells.flatMap((c) => [[c.pot[0], c.pot[1], 72, 72], [c.tag[0], c.tag[1], 88, 64]]);
+    const cells = Array.from({ length: n }, (_, i) => potCell(portrait, i, n)); const rects = cells.flatMap((c) => [[c.pot[0], c.pot[1], 72, 72], [c.tag[0], c.tag[1], 88, 64]]);
     for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) if (!(portrait && n > 5)) assert.ok(!intersects(rects[i], rects[j]), `${portrait} ${n}: ${i} vs ${j}`);
   }
   assert.equal(shellCell(false, 2)[0] + 80 <= 744 + 264, true);

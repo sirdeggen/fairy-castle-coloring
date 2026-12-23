@@ -1,7 +1,6 @@
 // The tile box (chapter five's warm-up): which shapes fit together with no gaps? Try them on the weaver's floor. No score, no solution.
 import { advance } from '../story.js';
 import { placed, footer, speak } from './stage.js';
-import { potCell } from '../layout.js';
 import { INK, f1 } from '../art/svg.js';
 import { trayHtml } from '../art/scriptorium.js';
 
@@ -39,7 +38,7 @@ export function show(ctx) {
     + placed(ctx, 'person', 'audrey', 'point', portrait ? 0.1 : 0.885, portrait ? 0.97 : 0.855, portrait ? 0.28 : 0.42) + footer(ctx, { skip: true, nextHidden: true });
   box.querySelectorAll('.chiplab').forEach((e) => { e.style.cssText += ';position:absolute;width:92px;text-align:center;font:700 16px/24px Andika,sans-serif;background:var(--vellum) #F4E8CC;border:2px solid #5A3A0A;border-radius:4px;color:#2B1D14'; });
   ctx.chrome({ home: true, sound: true, voice: true, at: 'desk' });
-  let stop = speak(ctx, ['c5.tile1']); let cur = 'square'; const tiled = {}; const tried = new Set(); const floor = box.querySelector('.floor'); const g = floor.querySelector('.tiles'); let said = {};
+  let stop = speak(ctx, ['c5.tile1']); let cur = 'square'; const tried = new Set(); const floor = box.querySelector('.floor'); const g = floor.querySelector('.tiles'); let said = {};
   const mark = () => box.querySelectorAll('.chipb').forEach((b) => b.classList.toggle('sel', b.dataset.shape === cur)); mark();
   const say = (id) => { if (said[id]) return; said[id] = 1; stop(); stop = speak(ctx, [id]); };
   // choosing a tile lays the whole floor in a one-second sweep, so a fit or a gap is plain to see; tapping the floor lays it again

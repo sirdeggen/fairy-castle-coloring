@@ -5,11 +5,12 @@ export const DESK = {
 };
 export const deskRects = (portrait) => (portrait ? DESK.portrait : DESK.landscape);
 /** Where pot i of n sits: the pot (72 px) and its name tag (88 x 64) in a cell 88 wide. */
-export function potCell(portrait, i) {
+export function potCell(portrait, i, n = 0) {
   const R = deskRects(portrait);
   if (portrait) { const [x, y] = R.tray; return { x: x + i * 88, y, pot: [x + i * 88 + 8, y], tag: [x + i * 88, y + 72] }; }
-  const [x, y] = R.shelf; const col = i % 3, row = Math.floor(i / 3);
-  return { x: x + col * 88, y: y + row * 136, pot: [x + col * 88 + 8, y + row * 136], tag: [x + col * 88, y + row * 136 + 72] };
+  // four pots stand two by two, centred in the panel, so the panel is full and not three plus one
+  const [x, y] = R.shelf; const two = n === 4; const col = two ? i % 2 : i % 3, row = Math.floor(i / (two ? 2 : 3)); const x0 = two ? 44 : 0;
+  return { x: x + x0 + col * 88, y: y + row * 136, pot: [x + x0 + col * 88 + 8, y + row * 136], tag: [x + x0 + col * 88, y + row * 136 + 72] };
 }
 export function shellCell(portrait, i) { const [x, y] = deskRects(portrait).shells; return [x + 4 + i * 88, y + 4]; }
 /** Fit a board of bw x bh into the leaf's inner box (the leaf minus its vine band and a margin). */

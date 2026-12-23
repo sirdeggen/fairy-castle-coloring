@@ -35,7 +35,7 @@ export function show(ctx, { puzzle: id }) {
 
   // ---------- DOM
   const fb = fitBoard(portrait, p.board.w, p.board.h);
-  const potCells = pots.map((_, i) => potCell(portrait, i));
+  const potCells = pots.map((_, i) => potCell(portrait, i, pots.length));
   const scrollRect = { ...R.scroll, bottom: R.H - (R.scroll[1] + R.scroll[3]) };
   let html = '';
   // the pots stand in a wooden tray as big as they are; the rest of the right-hand desk holds the inkwell, a candle and the chapter's trinket
@@ -245,7 +245,7 @@ export function show(ctx, { puzzle: id }) {
 
   // ---------- first state
   ctl.update(evaluate(p, values));
-  if (solved === false && evaluate(p, values).done && resume) { solved = true; finish(); } else if (save.done.includes(p.id) && !resume) { /* revisited: show it settled */ values = { ...G, ...save.works[p.id] }; board.setAll(values); solved = evaluate(p, values).done; if (solved) { ctl.update(evaluate(p, values)); box.classList.add('solved'); gild(); for (const e of $$('[data-test=next],[data-test=another]')) e.style.display = ''; if (p.solutions < 2) $('[data-test=another]').style.display = 'none'; } }
+  if (solved === false && evaluate(p, values).done && resume) { solved = true; finish(); } else if (save.done.includes(p.id) && !resume) { /* revisited: show it settled */ values = { ...G, ...save.works[p.id] }; board.setAll(values); solved = evaluate(p, values).done; if (solved) { ctl.update(evaluate(p, values)); box.classList.add('solved'); gild(); for (const e of $$('[data-test=next],[data-test=another]')) e.style.display = ''; if (p.solutions < 2) $('[data-test=another]').style.display = 'none'; $$('.shell,.shelltray').forEach((e) => { e.style.visibility = p.solutions >= 2 ? 'hidden' : ''; }); } }
   // a retry in progress on a page she has already given: Next stays available, so a reload never traps her in the retry
   if (resume && !solved && save.done.includes(p.id)) $('[data-test=next]').style.display = '';
   refreshShells(); updateBrushTip();
