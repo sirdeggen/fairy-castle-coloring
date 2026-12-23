@@ -49,6 +49,7 @@ export const LINES = {
   "p05.ask": {"who":"narrator","text":"The ochre is spilled. Make five steps of distance without it.","when":"p05 start"},
   "p05.done": {"who":"narrator","text":"The garden goes back and back.","when":"p05 settled"},
   "c2.q": {"who":"narrator","text":"Pip is sorry about the ochre. What will you do?","when":"choice spill"},
+  "c2.sweep": {"who":"narrator","text":"Sweep the powder into the pot with your finger.","when":"spill, helped, before the scoop"},
   "c2.help": {"who":"narrator","text":"Together they scooped it back. Pip's paws turned yellow.","when":"spill, helped"},
   "c2.left": {"who":"narrator","text":"Pip scooped it alone. His paws turned very yellow.","when":"spill, left"},
   "c2.thanks": {"who":"narrator","text":"Audrey thanked Pip. His ears stood up.","when":"spill, mended"},

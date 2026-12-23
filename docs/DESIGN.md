@@ -205,6 +205,7 @@ The table below is the complete spoken and shown text of the game. Every line is
 | p05.ask | narrator | The ochre is spilled. Make five steps of distance without it. | p05 start |
 | p05.done | narrator | The garden goes back and back. | p05 settled |
 | c2.q | narrator | Pip is sorry about the ochre. What will you do? | choice spill |
+| c2.sweep | narrator | Sweep the powder into the pot with your finger. | spill, helped, before the scoop |
 | c2.help | narrator | Together they scooped it back. Pip's paws turned yellow. | spill, helped |
 | c2.left | narrator | Pip scooped it alone. His paws turned very yellow. | spill, left |
 | c2.thanks | narrator | Audrey thanked Pip. His ears stood up. | spill, mended |
