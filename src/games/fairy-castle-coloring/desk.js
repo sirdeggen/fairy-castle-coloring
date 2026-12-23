@@ -27,7 +27,7 @@ export function show(ctx, { puzzle: id }) {
   const colour = isColourKind(p); const nShells = colour ? p.shells : 0; const pots = colour ? p.pots : p.palette; const G = givenOf(p);
   const resume = save.progress && save.progress.puzzle === p.id ? save.progress : null;
   let values = { ...G }; let shells = [null, null, null]; let active = 0; let brush = null; let undo = [];
-  if (resume) { Object.assign(values, resume.state); shells = resume.shells.map(clone); undo = resume.undo.map((u) => ({ ...u })); }
+  if (resume) { Object.assign(values, resume.state); shells = resume.shells.map(clone); undo = resume.undo.map((u) => ({ ...u })); brush = clone(resume.brush ?? null); }
   let solved = false; let hintLevel = 0; let tries = {}; let idleAt = performance.now(); let stopRead = () => {}; let lastWig = 0; let destroyed = false;
   const supply = p.supply || null; const supplyLeft = (code) => (supply && supply[code] !== undefined ? supply[code] - Object.entries(values).filter(([k, v]) => v === code && !(k in G)).length - Object.keys(G).filter((k) => G[k] === code).length : Infinity);
 
@@ -76,7 +76,7 @@ export function show(ctx, { puzzle: id }) {
   const backToAsk = () => { if (destroyed || solved) return; const l = LINES[START[p.id][0]]; const line = $('.scroll .line'); if (line && l) { line.textContent = l.text; ctx.lastLine = START[p.id][0]; } };
   const sayThenAsk = (list, ms = 7000) => { say(list); ctx.clearTimer(askTimer); askTimer = ctx.timer(backToAsk, ms); };
   const once = (key, lineId) => { if (save.seen.events[key]) return; save.seen.events[key] = 1; ctx.flush(); sayThenAsk([lineId]); };
-  const persist = () => { const st = {}; for (const [k, v] of Object.entries(values)) if (!(k in G) && v !== undefined && v !== null) st[k] = v; save.progress = solved && save.done.includes(p.id) ? null : { puzzle: p.id, state: st, shells: shells.map(clone), undo: undo.slice(-60) }; ctx.flush(); };
+  const persist = () => { const st = {}; for (const [k, v] of Object.entries(values)) if (!(k in G) && v !== undefined && v !== null) st[k] = v; save.progress = solved && save.done.includes(p.id) ? null : { puzzle: p.id, state: st, shells: shells.map(clone), undo: undo.slice(-60), brush: clone(brush) }; ctx.flush(); };
   function brushColour() { return brush === null ? null : colourOf(p, brush); }
   function updateBrushTip() { const c = brushColour(); const tip = audrey.querySelector('svg'); if (tip) tip.style.setProperty('--bt', c || '#D9381E'); $('.chip').style.background = c || '#EDDFB6'; $('.chip').classList.toggle('empty', !c); }
   function refreshShells() { $$('.shell').forEach((el, i) => { const t = shellHtml(i, shellCell(portrait, i), shells[i], i === active); const tmp = document.createElement('div'); tmp.innerHTML = t; el.className = tmp.firstChild.className; el.innerHTML = tmp.firstChild.innerHTML; el.setAttribute('aria-label', tmp.firstChild.getAttribute('aria-label')); }); }
@@ -86,7 +86,7 @@ export function show(ctx, { puzzle: id }) {
   // ---------- actions
   function addDrop(code) {
     touch(); ctx.score.event('pot');
-    if (!nShells) { brush = clone(EMPTY.map((_, i) => (i === POT_IDX[code] ? 1 : 0))); setAudrey('working'); updateBrushTip(); settleAudreyLater(); return; }
+    if (!nShells) { brush = clone(EMPTY.map((_, i) => (i === POT_IDX[code] ? 1 : 0))); setAudrey('working'); updateBrushTip(); settleAudreyLater(); persist(); return; }
     const cur = shells[active] || EMPTY.slice(); const prev = shells[active] ? cur.slice() : null;
     if (drops(cur) >= 8) { const el = $(`[data-test="shell:${active}"]`); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); return; }
     const next = cur.slice(); next[POT_IDX[code]] += 1; shells[active] = next; undo.push({ t: 'drop', s: active, prev });
@@ -101,7 +101,7 @@ export function show(ctx, { puzzle: id }) {
   function loadShell(i) {
     touch(); ctx.score.event('seal'); active = i;
     if (shells[i]) { brush = clone(shells[i]); const e = $(`[data-test="shell:${i}"]`); e.classList.add('on'); if (p.id === 'p02' && !save.seen.events.shell2) { save.seen.events.shell2 = 1; say(['p02.shell2']); } } else brush = null;
-    refreshShells(); updateBrushTip(); setAudrey(brush ? 'working' : 'idle'); settleAudreyLater();
+    refreshShells(); updateBrushTip(); setAudrey(brush ? 'working' : 'idle'); settleAudreyLater(); persist();
   }
   function settleAudreyLater() { ctx.clearTimer(settleAudreyLater.t); settleAudreyLater.t = ctx.timer(() => setAudrey(solved ? 'glad' : 'idle'), 2600); }
   function paint(id, value, from) {
@@ -136,7 +136,7 @@ export function show(ctx, { puzzle: id }) {
     if (values[id] !== undefined && values[id] !== null && !(id in G)) {
       touch(); brush = clone(values[id]); ctx.score.event('seal');
       if (nShells && !shells[active] && Array.isArray(brush)) { undo.push({ t: 'pick', s: active, prev: null }); shells[active] = clone(brush); refreshShells(); persist(); }
-      updateBrushTip(); setAudrey('working'); settleAudreyLater();
+      updateBrushTip(); setAudrey('working'); settleAudreyLater(); persist();
     }
   }
   function doUndo() {
@@ -212,7 +212,7 @@ export function show(ctx, { puzzle: id }) {
   }
   function pressPot(code) {
     if (colour) { addDrop(code); return; }
-    touch(); ctx.score.event('pot'); brush = code; updateBrushTip(); setAudrey('working'); settleAudreyLater();
+    touch(); ctx.score.event('pot'); brush = code; updateBrushTip(); setAudrey('working'); settleAudreyLater(); persist();
     const potEl = $(`[data-test="pot:${code}"]`); potEl.classList.add('dip'); ctx.timer(() => potEl.classList.remove('dip'), 180);
   }
   const onCancel = () => { drag = null; ghost.hidden = true; };

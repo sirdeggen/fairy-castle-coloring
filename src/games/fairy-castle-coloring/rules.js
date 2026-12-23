@@ -193,6 +193,8 @@ export function hint(p, state, level, ctx = {}) {
     const pick = pickRegion(p, mine, todo, sol); const val = sol[pick];
     if (level === 1) return { focus: [pick] };
     if (level === 2) return mixing(p) ? { focus: [pick], value: val, step: mixStep(val, ctx.shell || [0, 0, 0, 0, 0], p.shells === 0) } : { focus: [pick], value: val };
+    // the twins of a mirrored or turned region are decided too: show the whole orbit, not one square of it
+    if (p.kind === 'symmetry') { const assign = {}; for (const id of p.orbits.find((o) => o.includes(pick)) || [pick]) if (mine[id] === undefined && !(id in given(p))) assign[id] = val; return { assign }; }
     return { assign: { [pick]: val } };
   }
   // blocked: lift as few of her own regions as we can find. One, then two, then greedy from the ones in conflict.

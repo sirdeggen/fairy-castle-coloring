@@ -48,3 +48,12 @@ test('the hint ladder always finishes, every step is legal, from random and bloc
     }
   }
 });
+
+test('"Let me do this one" on a symmetry page fills the whole orbit, and the page can still be finished', async () => {
+  const { PUZZLE_BY_ID } = await import('../src/games/fairy-castle-coloring/puzzles.js');
+    for (const id of ['p10', 'p11', 'p12']) {
+    const p = PUZZLE_BY_ID[id]; let state = { ...given(p) }; let presses = 0;
+    for (; presses < 80 && !evaluate(p, state).done; presses++) { const h = hint(p, state, 3, {}); assert.ok(h.assign, id); const ids = Object.keys(h.assign); const orbit = p.orbits.find((o) => o.includes(ids[0])); assert.ok(ids.length >= 1 && ids.every((x) => orbit.includes(x))); Object.assign(state, h.assign); }
+    assert.ok(evaluate(p, state).done, id); assert.ok(presses <= p.orbits.length, `${id}: ${presses} presses for ${p.orbits.length} orbits`);
+  }
+});

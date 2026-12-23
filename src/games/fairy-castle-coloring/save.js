@@ -67,7 +67,8 @@ export function sanitizeStory(raw) {
   if (pr && byId.has(pr.puzzle) && !s.done.includes(pr.puzzle)) { const p = byId.get(pr.puzzle);
     const shells = Array.isArray(pr.shells) ? pr.shells.slice(0, 3).map((r) => (validValue({ kind: 'match', pots: ['V', 'O', 'L', 'C', 'K'] }, '', r) ? r : null)) : [];
     const undo = Array.isArray(pr.undo) ? pr.undo.filter((u) => u && UNDO_KINDS.includes(u.t)).slice(-60) : [];
-    s.progress = { puzzle: p.id, state: values(p, pr.state), shells: [0, 1, 2].map((i) => shells[i] ?? null), undo };
+    const b = pr.brush; const brush = Array.isArray(b) ? (validValue({ kind: 'match', pots: ['V', 'O', 'L', 'C', 'K'] }, '', b) ? b.slice() : null) : typeof b === 'string' && /^[VOLCKMG]$/.test(b) ? b : null;
+    s.progress = { puzzle: p.id, state: values(p, pr.state), shells: [0, 1, 2].map((i) => shells[i] ?? null), undo, brush };
   }
   const c = raw.choices && typeof raw.choices === 'object' ? raw.choices : {}; for (const [k, ok] of Object.entries(CHOICES)) s.choices[k] = ok.includes(c[k]) ? c[k] : null;
   const seen = raw.seen && typeof raw.seen === 'object' ? raw.seen : {}; for (const g of ['facts', 'rituals', 'events']) if (seen[g] && typeof seen[g] === 'object') for (const [k, v] of Object.entries(seen[g])) if (/^[a-z0-9.]{1,24}$/.test(k) && v) s.seen[g][k] = 1;
