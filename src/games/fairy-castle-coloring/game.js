@@ -112,9 +112,18 @@ export function mount(root, { audio, onHome }) {
     if (p !== portrait) { portrait = p; return true; }
     return false;
   }
+  /** A narrow stage (a phone) leaves bands above and below the box: fill them with the colour of the picture's own top and bottom edge. */
+  function edgeColours(img) {
+    try {
+      const c = document.createElement('canvas'); c.width = 8; c.height = 64; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, 8, 64);
+      const row = (y) => { const d = g.getImageData(0, y, 8, 1).data; let r = 0, gr = 0, b = 0, n = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 40) continue; r += d[i]; gr += d[i + 1]; b += d[i + 2]; n++; } return n ? `rgb(${Math.round(r / n)},${Math.round(gr / n)},${Math.round(b / n)})` : null; };
+      const f = (BLEED * 64) / (1 + 2 * BLEED); const top = Math.min(30, Math.round(f * 64 / 64 + 64 * 0.04 + BLEED * 64 / (1 + 2 * BLEED))); const bot = 63 - Math.min(30, Math.round(64 * 0.04 + BLEED * 64 / (1 + 2 * BLEED)));
+      const a = row(top), b = row(bot); if (a) fc.style.setProperty('--edge-top', a); if (b) fc.style.setProperty('--edge-bot', b);
+    } catch { /* the bands stay the default colour */ }
+  }
   function setBackdrop(id) {
     const key = `${id}:${portrait ? 'p' : 'l'}`; if (key === bgKey) return; bgKey = key;
-    bakeScene(id, portrait).then((url) => { if (key !== bgKey || !alive) return; const next = bgs[bgOn ^ 1]; next.onload = () => { next.classList.add('on'); bgs[bgOn].classList.remove('on'); bgOn ^= 1; next.onload = null; }; next.src = url; if (next.complete && next.naturalWidth) next.onload?.(); }).catch(() => {});
+    bakeScene(id, portrait).then((url) => { if (key !== bgKey || !alive) return; const next = bgs[bgOn ^ 1]; next.onload = () => { next.classList.add('on'); bgs[bgOn].classList.remove('on'); bgOn ^= 1; next.onload = null; edgeColours(next); }; next.src = url; if (next.complete && next.naturalWidth) next.onload?.(); }).catch(() => {});
   }
   function show(name, params = {}) {
     if (!alive) return;
