@@ -176,6 +176,7 @@ export function makeControls(p, api) {
       if (p.supply) for (const [code, cap] of Object.entries(p.supply)) { const pot = box.querySelector(`[data-test="pot:${code}"]`); if (pot) pot.classList.toggle('empty', (used[code] || 0) >= cap); api.supplyChanged?.(code, cap - (used[code] || 0)); }
     };
   }
+  let prevOk = new Set(); let prevMelt = 0;
   return {
     update(ev) { const values = api.values(); upd(ev, values);
       const ok = new Set();
@@ -184,6 +185,9 @@ export function makeControls(p, api) {
       else for (const [id, v] of Object.entries(values)) if (v !== undefined && v !== null && !ev.off.includes(id) && !ev.off.includes(v) && !ev.off.includes('*') && !(p.kind === 'recede' && false)) ok.add(id);
       if (kind === 'proper') for (const id of Object.keys(values)) if (ev.off.includes('*' + values[id])) ok.delete(id);
       for (const [id, rg] of Object.entries(board.regs)) rg.el.classList.toggle('ok', ok.has(id));
+      const fresh = [...ok].filter((id) => !prevOk.has(id)); if (fresh.length && !ev.done) ctx.score.event(kind === 'match' ? 'melt' : 'settle', true);
+      const melts = [...board.svg.querySelectorAll('.melt')].filter((m) => m.getAttribute('opacity') === '1').length; if (melts !== prevMelt) { ctx.score.event('melt', melts < prevMelt); prevMelt = melts; }
+      prevOk = ok;
     },
     destroy() { parts.forEach((e) => e.remove()); },
   };

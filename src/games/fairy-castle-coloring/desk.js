@@ -95,10 +95,9 @@ export function show(ctx, { puzzle: id }) {
   }
   function loadShell(i) {
     touch(); ctx.score.event('seal'); active = i;
-    if (shells[i]) { brush = clone(shells[i]); const e = $(`[data-test="shell:${i}"]`); e.classList.add('on'); if (!hintFollow.shell) { const s = $('.scroll .line'); void s; } if (p.id === 'p02' && !save.seen.events.shell2) { save.seen.events.shell2 = 1; say(['p02.shell2']); } } else brush = null;
+    if (shells[i]) { brush = clone(shells[i]); const e = $(`[data-test="shell:${i}"]`); e.classList.add('on'); if (p.id === 'p02' && !save.seen.events.shell2) { save.seen.events.shell2 = 1; say(['p02.shell2']); } } else brush = null;
     refreshShells(); updateBrushTip(); setAudrey(brush ? 'working' : 'idle'); settleAudreyLater();
   }
-  const hintFollow = {};
   function settleAudreyLater() { ctx.clearTimer(settleAudreyLater.t); settleAudreyLater.t = ctx.timer(() => setAudrey(solved ? 'glad' : 'idle'), 2600); }
   function paint(id, value, from) {
     if (id in G) { const pin = board.regs[id].el; pin.classList.add('wob'); ctx.timer(() => pin.classList.remove('wob'), 400); return false; }
@@ -111,7 +110,7 @@ export function show(ctx, { puzzle: id }) {
   function after() {
     const ev = evaluate(p, values); const before = solved;
     ctl.update(ev);
-    const all = !ev.missing.length && !ev.off.length; solved = ev.done;
+    solved = ev.done;
     if (solved && !before) finish(); else if (!solved && before) unsolve();
     persist();
   }
@@ -123,7 +122,7 @@ export function show(ctx, { puzzle: id }) {
     for (const e of $$('[data-test=next],[data-test=another]')) e.style.display = ''; if (p.solutions < 2) $('[data-test=another]').style.display = 'none';
     $$('.shell').forEach((e) => { e.style.visibility = p.solutions >= 2 ? 'hidden' : ''; });
     say([`${p.id}.done`]);
-    ctx.timer(() => { board.overlay.dispatchEvent(new Event('settled')); }, 10);
+   
   }
   function unsolve() { box.classList.remove('solved'); box.querySelector('.leaf').classList.remove('glow'); for (const e of $$('[data-test=next],[data-test=another]')) e.style.display = 'none'; $$('.shell').forEach((e) => { e.style.visibility = ''; }); setAudrey('idle'); }
   function tapRegion(id, from) {

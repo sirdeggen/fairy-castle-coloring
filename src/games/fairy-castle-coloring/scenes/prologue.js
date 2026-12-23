@@ -14,10 +14,8 @@ export function show(ctx, { panel = 0 } = {}) {
   let art = '';
   if (k === 0) art = placed(ctx, 'person', 'audrey', 'idle', portrait ? 0.42 : 0.31, portrait ? 0.62 : 0.84, portrait ? 0.07 : 0.12);
   if (k === 1) {
-    const keyHand = (aL, aR) => prop('key', aR.hand, aR.ang, 0);
     const m = figure('mommy', 'offer', { prop: 'quill', extra: (aL, aR) => prop('key', aL.hand, aL.ang, 0) });
     art = `<div class="pl" style="left:${portrait ? 60 : 130}px;top:${portrait ? 180 : 70}px;height:${(portrait ? 0.46 : 0.78) * ctx.BH}px;width:${(portrait ? 0.46 : 0.78) * ctx.BH * 220 / 480}px">${m}</div>` + placed(ctx, 'person', 'audrey', 'receive', portrait ? 0.62 : 0.62, portrait ? 0.84 : 0.93, portrait ? 0.34 : 0.46);
-    void keyHand;
   }
   if (k >= 2) {
     const cx = portrait ? 384 : 512; const dy = portrait ? 470 : 400;

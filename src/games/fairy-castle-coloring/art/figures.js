@@ -9,7 +9,8 @@ function hexMap(h, fn) { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 
 export const darken = (h, k = 0.25) => hexMap(h, (x) => x * (1 - k));
 export const lighten = (h, k = 0.25) => hexMap(h, (x) => x + (255 - x) * k);
 const GOLD = '#D6A435', GOLD_DEEP = '#8A5A12';
-const grain = (d, o = 0.28) => `<path d="${d}" fill="url(#t-grain)" opacity="${o}" style="mix-blend-mode:multiply"/>`;
+// figures breathe and blink, so their grain is plain low-opacity paint: no blend modes on anything that animates
+const grain = (d, o = 0.28) => `<path d="${d}" fill="url(#t-grain)" opacity="${(o * 0.35).toFixed(3)}"/>`;
 /** A filled shape with a grain overlay and an ink keyline. */
 const shape = (d, fill, { w = 3, grainOpacity = 0.28, extra = '' } = {}) => `<path d="${d}" fill="${fill}"/>${grain(d, grainOpacity)}${extra}<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
 const gem = (x, y, r, c = '#D9381E') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${INK}" stroke-width="1.6"/><circle cx="${x - r * 0.3}" cy="${y - r * 0.3}" r="${r * 0.3}" fill="#fff" opacity=".6"/>`;
@@ -124,7 +125,7 @@ export function figure(id, poseName = 'idle', opts = {}) {
   const top = o.top, deep = darken(top, 0.3), lite = lighten(top, 0.25);
   const adult = !!o.adult; const hs = o.head;
   const gown = o.kind === 'gown';
-  const hemY = gown ? 452 : 322;
+  const hemY = gown ? 452 : 354;
   let s = '';
   if (style === 'long') s += hairBack('long', hairC, o);
   // legs and shoes (tunics only; a gown hides them)
@@ -138,7 +139,7 @@ export function figure(id, poseName = 'idle', opts = {}) {
   // dress, tunic or gown
   const torso = gown
     ? `M78 142C66 152 70 196 76 232C66 300 50 380 38 450C80 468 140 468 182 450C170 380 154 300 144 232C150 196 154 152 142 142C128 134 92 134 78 142Z`
-    : `M78 142C66 152 70 190 74 232C68 270 62 300 56 ${hemY}C92 334 128 334 164 ${hemY}C158 300 152 270 146 232C150 190 154 152 142 142C128 134 92 134 78 142Z`;
+    : `M78 142C66 152 70 190 74 232C68 270 62 300 56 ${hemY}C92 ${hemY + 12} 128 ${hemY + 12} 164 ${hemY}C158 310 152 270 146 232C150 190 154 152 142 142C128 134 92 134 78 142Z`;
   const tint = o.under && !gown;
   if (o.cloak) { // a cloak behind the dress
     s += shape(`M76 140C60 180 52 300 44 440C84 462 136 462 176 440C168 300 160 180 144 140Z`, o.cloak, { w: 3 }); }
@@ -150,7 +151,7 @@ export function figure(id, poseName = 'idle', opts = {}) {
   if (o.apron) { const aw = gown ? 28 : 24; s += shape(`M${110 - aw} 176C${110 - aw} 176 ${110 - aw - 6} 330 ${110 - aw - 12} ${gown ? 420 : 300}Q110 ${gown ? 436 : 314} ${110 + aw + 12} ${gown ? 420 : 300}C${110 + aw + 6} 330 ${110 + aw} 176 ${110 + aw} 176Z`, o.apron, { w: 2.8 }) + `<path d="M${110 - aw} 178Q110 190 ${110 + aw} 178" stroke="${darken(o.apron, 0.2)}" stroke-width="3" fill="none"/>`;
     if (id === 'audrey') s += `<ellipse cx="98" cy="236" rx="8" ry="5.5" fill="#D9381E" opacity=".85"/><ellipse cx="124" cy="262" rx="7" ry="5" fill="#1F3FA8" opacity=".85"/><ellipse cx="104" cy="288" rx="6.5" ry="4.5" fill="#E3AC1E" opacity=".9"/><ellipse cx="118" cy="226" rx="4" ry="3" fill="#2E8B5B" opacity=".85"/>`;
   }
-  if (o.tabard) s += shape(`M86 140L134 140L148 306Q110 318 72 306Z`, o.tabard, { w: 3 }) + `<path d="M110 150L110 308" stroke="${GOLD}" stroke-width="6"/><path d="M92 190L128 190M96 226L124 226" stroke="${GOLD}" stroke-width="5" opacity=".9"/>${gem(110, 176, 6, '#1F3FA8')}`;
+  if (o.tabard) s += shape(`M86 140L134 140L150 340Q110 354 70 340Z`, o.tabard, { w: 3 }) + `<path d="M110 150L110 308" stroke="${GOLD}" stroke-width="6"/><path d="M92 190L128 190M96 226L124 226" stroke="${GOLD}" stroke-width="5" opacity=".9"/>${gem(110, 176, 6, '#1F3FA8')}`;
   if (o.flour) s += `<ellipse cx="98" cy="210" rx="14" ry="9" fill="#F7F1E3" opacity=".7"/><ellipse cx="128" cy="262" rx="12" ry="8" fill="#F7F1E3" opacity=".6"/><ellipse cx="96" cy="280" rx="9" ry="6" fill="#F7F1E3" opacity=".55"/>`;
   if (id === 'mommy') s += `<ellipse cx="146" cy="236" rx="12" ry="9" fill="url(#t-gold)" stroke="${INK}" stroke-width="2.2"/><path d="M146 244L146 276M140 270L152 270M142 278L150 278" stroke="${GOLD_DEEP}" stroke-width="4" stroke-linecap="round"/>`;
   if (id === 'luke') s += shape('M84 142L110 164L136 142L146 156L110 186L74 156Z', o.scarf, { w: 2.6 });
@@ -191,7 +192,7 @@ export function gilda(pose = 'idle', opts = {}) {
     + `<path d="M26 98Q70 92 118 96" stroke="#B9CDB6" stroke-width="4" fill="none" opacity=".7" stroke-linecap="round"/>`
     + stalk(128, -6 + bend) + stalk(138, 10 - bend) + eye(122 - 6 + bend * 0.2, 18) + eye(150 - bend, 20)
     + `<path d="M132 90Q140 96 146 90" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>` + (glad ? `<path d="M130 88Q140 100 148 88" stroke="${INK}" stroke-width="2.6" fill="#8A2A1E"/>` : '')
-    + `<g class="gshell"><circle cx="64" cy="58" r="44" fill="url(#t-gold)" stroke="${INK}" stroke-width="3.2"/><path d="${SPIRAL}" fill="none" stroke="#1F3FA8" stroke-width="7.5" stroke-linecap="round"/><path d="${SPIRAL}" fill="none" stroke="${INK}" stroke-width="1.3" opacity=".7" stroke-linecap="round"/><path d="M34 34C44 24 58 20 70 22" stroke="#FFF6C8" stroke-width="4" fill="none" opacity=".75" stroke-linecap="round"/><circle cx="64" cy="58" r="44" fill="url(#t-grain)" opacity=".15" style="mix-blend-mode:multiply"/></g>`;
+    + `<g class="gshell"><circle cx="64" cy="58" r="44" fill="url(#t-gold)" stroke="${INK}" stroke-width="3.2"/><path d="${SPIRAL}" fill="none" stroke="#1F3FA8" stroke-width="7.5" stroke-linecap="round"/><path d="${SPIRAL}" fill="none" stroke="${INK}" stroke-width="1.3" opacity=".7" stroke-linecap="round"/><path d="M34 34C44 24 58 20 70 22" stroke="#FFF6C8" stroke-width="4" fill="none" opacity=".75" stroke-linecap="round"/><circle cx="64" cy="58" r="44" fill="url(#t-grain)" opacity=".06"/></g>`;
   return `<svg class="fig fig-gilda ${opts.cls || ''} gl-${pose}" viewBox="0 0 170 120" style="overflow:visible" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="80" cy="112" rx="68" ry="5" fill="${INK}" opacity=".22"/>${s}</svg>`;
 }
 
