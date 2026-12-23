@@ -135,7 +135,7 @@ export function show(ctx, { puzzle: id }) {
     say([`${p.id}.done`]);
    
   }
-  function gild() { if (box.querySelector('.gild')) return; box.insertAdjacentHTML('beforeend', `<div class="gild" style="left:${R.leaf[0]}px;top:${R.leaf[1]}px;width:${R.leaf[2]}px;height:${R.leaf[3]}px">${gildHtml(chapterOf(ch).person[0].toUpperCase(), R.leaf[2], R.leaf[3])}</div>`); }
+  function gild() { if (box.querySelector('.gild')) return; box.insertAdjacentHTML('beforeend', `<div class="gild" style="left:${R.leaf[0]}px;top:${R.leaf[1]}px;width:${R.leaf[2]}px;height:${R.leaf[3]}px">${gildHtml(chapterOf(ch).person[0].toUpperCase(), R.leaf[2], R.leaf[3], p.kind === 'period' && p.ring)}</div>`); }
   const toolSeals = () => $$('[data-test=fold],[data-test=fold2],[data-test=turn],[data-test=flip]');
   function unsolve() { box.classList.remove('solved'); box.querySelector('.leaf').classList.remove('glow'); box.querySelectorAll('.gild').forEach((e) => e.remove()); const kept = save.done.includes(p.id); $('[data-test=next]').style.display = kept ? '' : 'none'; $('[data-test=another]').style.display = 'none'; $$('.shell,.shelltray').forEach((e) => { e.style.visibility = ''; }); toolSeals().forEach((e) => { e.style.display = ''; }); setAudrey('idle'); }
   function tapRegion(id, from) {

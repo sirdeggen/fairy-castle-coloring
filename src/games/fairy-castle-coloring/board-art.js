@@ -4,6 +4,7 @@ import { INK } from './art/svg.js';
 import { PUZZLE_BY_ID } from './puzzles.js';
 import { regionRings, bbox, inside, edgeDist } from './shapes.js';
 import { mulberry } from './art/svg.js';
+import { loomStrip, loomRing } from './board-loom.js';
 
 const ink = (d, w = 2.2, o = 0.8, extra = '') => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-opacity="${o}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
 const rod = (x0, x1, y) => `<path d="M${x0 - 16} ${y + 8}H${x1 + 16}" stroke="#000" stroke-opacity=".25" stroke-width="9" stroke-linecap="round" transform="translate(0 6)"/><rect x="${x0 - 14}" y="${y - 7}" width="${x1 - x0 + 28}" height="14" rx="7" fill="url(#t-gold)" stroke="${INK}" stroke-width="3"/><circle cx="${x0 - 16}" cy="${y}" r="12" fill="url(#t-gold)" stroke="${INK}" stroke-width="3"/><circle cx="${x1 + 16}" cy="${y}" r="12" fill="url(#t-gold)" stroke="${INK}" stroke-width="3"/>`;
@@ -53,6 +54,12 @@ const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 /** n plank lines across a four-cornered face (a, b along the top edge direction; the lines run from edge a-d to edge b-c). */
 function slat(a, b, c, d, n) { let s = ''; for (let i = 1; i <= n; i++) { const t = i / (n + 1); const p0 = lerp(a, d, t), p1 = lerp(b, c, t); s += `M${p0[0]} ${p0[1]}L${p1[0]} ${p1[1]}`; } return ink(s, 2, 0.4); }
 const band = (a, b, c, d) => { const p = (t) => [lerp(a, b, t), lerp(d, c, t)]; const [l0, l1] = p(0.18), [r0, r1] = p(0.82); void l1; void r1; return ink(`M${l0[0]} ${l0[1]}L${l0[0]} ${lerp(a, d, 1)[1]}`, 1, 0); };
+const house = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-13 0V-17H13V0Z" fill="#F7F1E3" fill-opacity=".75" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-17 -16L0 -30L17 -16Z" fill="#B9553C" fill-opacity=".65" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><rect x="-3" y="-11" width="6" height="11" fill="${INK}" fill-opacity=".55"/></g>`;
+const village = (x, y, f = 0) => [0, 1, 2].map((i) => house(x + i * 46 + (f ? 14 : 0), y + (i % 2) * 8 - (f ? i * 3 : 0), 0.8 + (i % 2) * 0.15)).join('');
+const church = (x, y) => `<g transform="translate(${x} ${y})"><path d="M-17 0V-26H17V0Z" fill="#F7F1E3" fill-opacity=".8" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M-9 -26V-52H9V-26ZM-12 -52L0 -78L12 -52Z" fill="#F7F1E3" fill-opacity=".8" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M0 -78V-92M-5 -86H5" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><path d="M-4 0V-12A4 4 0 0 1 4 -12V0Z" fill="${INK}" fill-opacity=".6"/></g>`;
+const sheep = (x, y) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="20" ry="13" fill="#F7F1E3" fill-opacity=".9" stroke="${INK}" stroke-width="2.2"/><ellipse cx="-20" cy="-3" rx="8" ry="7" fill="#4E3222" stroke="${INK}" stroke-width="2"/><path d="M-12 10v9M12 10v9" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M-8 -6q4 -5 8 0M2 -8q4 -5 8 0" fill="none" stroke="${INK}" stroke-width="1.6" stroke-opacity=".5"/></g>`;
+const fence = (y) => `<path d="M0 ${y}H600M0 ${y + 18}H600" stroke="${INK}" stroke-width="3" stroke-opacity=".75"/><path d="M0 ${y}H600M0 ${y + 18}H600" stroke="#C9A06A" stroke-width="1.4" stroke-opacity=".8" transform="translate(0 -1)"/>` + Array.from({ length: 16 }, (_, i) => `<path d="M${14 + i * 38} ${y - 10}V${y + 30}" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-opacity=".8"/>`).join('');
+const cabbage = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse rx="14" ry="11" fill="none" stroke="${INK}" stroke-width="2.4" stroke-opacity=".75"/><path d="M-8 2Q0 -10 8 2M-4 0Q0 -6 4 0" fill="none" stroke="${INK}" stroke-width="1.8" stroke-opacity=".6"/></g>`;
 export const DETAILS = {
   p01: { _board: () => rod(90, 510, 52) + cords(90, 510, 52, 70) + `<rect x="90" y="380" width="420" height="4" fill="#000" opacity=".12"/>`, _front: () => fringe(90, 510, 380) },
   p02: { _front: () => ink('M410 92L410 74M410 248V266M342 170H322M478 170H498M362 122L350 110M458 122L470 110M362 218L350 230M458 218L470 230', 3, 0.75) + bird(110, 90, 1.2) + bird(160, 62, 0.9) + bird(236, 112, 1) + sprig(120, 340, 1.6) + sprig(300, 350, 1.4) + sprig(480, 330, 1.3) + `<circle cx="210" cy="372" r="5" fill="#F7F1E3" stroke="${INK}" stroke-width="1.6"/><circle cx="352" cy="360" r="5" fill="#D9381E" stroke="${INK}" stroke-width="1.6"/><circle cx="458" cy="384" r="5" fill="#F7F1E3" stroke="${INK}" stroke-width="1.6"/>` },
@@ -69,14 +76,14 @@ export const DETAILS = {
   } },
   p04: {
     _board: () => skyArt(), _front: () => rain(),
-    hills: `${Array.from({ length: 9 }, (_, i) => treeInk(40 + i * 66, 76 - (i % 3) * 2, 0.8)).join('')}`,
-    hedge: `${Array.from({ length: 12 }, (_, i) => ink(`M${20 + i * 50} 232q10 -22 20 0`, 2.4, 0.7)).join('')}${Array.from({ length: 24 }, (_, i) => `<circle cx="${14 + i * 25}" cy="${244 + (i % 3) * 14}" r="2.6" fill="${INK}" opacity=".35"/>`).join('')}`,
-    bed: `${Array.from({ length: 7 }, (_, i) => sprig(40 + i * 84, 410, 1.6)).join('')}${Array.from({ length: 6 }, (_, i) => sprig(82 + i * 84, 430, 1.4)).join('')}${ink('M0 392H600M0 414H600M0 436H600', 1.6, 0.25)}`,
+    hills: `${Array.from({ length: 11 }, (_, i) => treeInk(24 + i * 54, 78 - (i % 3) * 2, 0.55 + (i % 2) * 0.15)).join('')}${village(60, 150)}${village(380, 146, 1)}${church(300, 168)}${ink('M300 214Q280 196 300 182Q322 170 300 160', 2.6, 0.45, 'stroke-dasharray="6 5"')}`,
+    hedge: `${Array.from({ length: 13 }, (_, i) => ink(`M${i * 48 - 4} 246q24 -34 48 0`, 2.6, 0.7)).join('')}${Array.from({ length: 13 }, (_, i) => `<circle cx="${i * 48 + 18}" cy="${232 + (i % 2) * 6}" r="2.8" fill="#D9381E" fill-opacity=".7" stroke="${INK}" stroke-width="1.2"/>`).join('')}${[[110, 296], [330, 312], [470, 288]].map(([x, y]) => sheep(x, y)).join('')}${fence(350)}${ink('M268 372Q290 340 300 300Q312 262 332 250M332 372Q330 346 336 310Q344 274 352 252', 2.2, 0.38)}`,
+    bed: `${[0, 1, 2].map((r) => Array.from({ length: 8 - r }, (_, i) => cabbage(44 + i * 70 + r * 22, 392 + r * 20, 1 + r * 0.14)).join('')).join('')}${ink('M0 386H600M0 408H600M0 432H600', 1.6, 0.3)}`,
   },
   p05: {
     _board: () => skyArt(), _front: () => rain(),
-    hills: `${Array.from({ length: 6 }, (_, i) => treeInk(60 + i * 100, 78, 0.7)).join('')}<path d="M470 66V36H486V66ZM466 36L478 22L490 36Z" fill="#F7F1E3" fill-opacity=".6" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`,
-    wall: `${ink('M0 164H600M0 178H600M0 192H600', 1.6, 0.35)}${Array.from({ length: 30 }, (_, i) => ink(`M${i * 22 + (i % 2) * 10} ${164 + (i % 2) * 14}v14`, 1.4, 0.3)).join('')}`,
+    hills: `${Array.from({ length: 6 }, (_, i) => treeInk(60 + i * 100, 78, 0.7)).join('')}${village(90, 118)}${village(330, 112, 1)}<path d="M470 66V36H486V66ZM466 36L478 22L490 36Z" fill="#F7F1E3" fill-opacity=".6" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`,
+    wall: `<path d="M268 214V178A32 32 0 0 1 332 178V214Z" fill="#7A5230" fill-opacity=".55" stroke="${INK}" stroke-width="3"/><path d="M300 150V214M268 184H332" stroke="${INK}" stroke-width="2" stroke-opacity=".6"/>${ink('M0 164H600M0 178H600M0 192H600', 1.6, 0.35)}${Array.from({ length: 30 }, (_, i) => ink(`M${i * 22 + (i % 2) * 10} ${164 + (i % 2) * 14}v14`, 1.4, 0.3)).join('')}`,
     orchard: `${Array.from({ length: 7 }, (_, i) => `<g>${ink(`M${40 + i * 86} 252V230`, 3, 0.8)}<circle cx="${40 + i * 86}" cy="214" r="20" fill="none" stroke="${INK}" stroke-width="2.4" stroke-opacity=".8"/><circle cx="${34 + i * 86}" cy="210" r="3.4" fill="#D9381E" stroke="${INK}" stroke-width="1.2"/><circle cx="${48 + i * 86}" cy="218" r="3.4" fill="#D9381E" stroke="${INK}" stroke-width="1.2"/></g>`).join('')}`,
     path: `${Array.from({ length: 14 }, (_, i) => `<ellipse cx="${20 + i * 44}" cy="${320 + (i % 3) * 14}" rx="7" ry="4" fill="none" stroke="${INK}" stroke-width="1.8" stroke-opacity=".5"/>`).join('')}`,
     roses: `${Array.from({ length: 9 }, (_, i) => `<g transform="translate(${34 + i * 66} ${396 + (i % 2) * 22})"><circle r="11" fill="none" stroke="${INK}" stroke-width="2.2" stroke-opacity=".85"/><path d="M0 -3a3 3 0 1 1 3 3a6 6 0 1 1 -6 -6" fill="none" stroke="${INK}" stroke-width="1.6" stroke-opacity=".8"/></g>`).join('')}`,
@@ -88,6 +95,8 @@ export const DETAILS = {
   p10: { _front: () => cellDiamond(PUZZLE_BY_ID.p10) },
   p11: { _front: () => cellDiamond(PUZZLE_BY_ID.p11) },
   p12: { _front: () => `<circle cx="300" cy="300" r="294" fill="none" stroke="url(#t-gold)" stroke-width="9"/><circle cx="300" cy="300" r="294" fill="none" stroke="${INK}" stroke-width="2.4"/><circle cx="300" cy="300" r="100" fill="none" stroke="url(#t-gold)" stroke-width="5"/>` },
+  p13: { _board: loomStrip },
+  p14: { _board: loomRing },
   p15: { _board: () => `<path d="M40 232Q70 200 170 150Q250 70 320 70Q480 70 540 240Q560 300 540 340Q480 520 330 530Q170 540 70 400Q40 330 40 232Z" fill="#6E5F55" stroke="${INK}" stroke-width="4"/>` },
   p16: { _front: mapIcons('p16') }, p17: { _front: mapIcons('p17') }, p18: { _front: mapIcons('p18') },
 };

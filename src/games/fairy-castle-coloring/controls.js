@@ -13,10 +13,10 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // ---------- pure models (tested)
 /** The gap between the sample dot's ring and the dot: 0 at dE 9 or less, 5 px at dE 39 or more. */
 export const dotGap = (diff) => 5 * clamp((diff - TOL) / 30, 0, 1);
-/** Depth flats: how far each flat (listed near to far) stands from the one behind, in px: 22 * clamp(gap / margin, 0, 1.3). */
+/** Depth flats: how far each flat (listed near to far) stands from the one behind, in px: 14 * clamp(gap / margin, 0, 1.3). */
 export function flatOffsets(p, values) {
   const L = p.layers; const margin = p.margin || 0.12; const step = [];
-  for (let i = 0; i + 1 < L.length; i++) { const a = values[L[i]], b = values[L[i + 1]]; step.push(a && b ? 22 * clamp(Math.min((farness(labOf(b)) - farness(labOf(a))) / margin, (labOf(b)[0] - labOf(a)[0]) / 4), 0, 1.3) : 0); }
+  for (let i = 0; i + 1 < L.length; i++) { const a = values[L[i]], b = values[L[i + 1]]; step.push(a && b ? 14 * clamp(Math.min((farness(labOf(b)) - farness(labOf(a))) / margin, (labOf(b)[0] - labOf(a)[0]) / 4), 0, 1.3) : 0); }
   return L.map((_, i) => step.slice(i).reduce((s, x) => s + x, 0));
 }
 /** The ink edges of a box: top/left and left/right are crisp when the box looks solid (8 L apart), faded when flat. */
@@ -83,11 +83,11 @@ export function makeControls(p, api) {
     defs.appendChild(el('linearGradient', { id: 'g-shaft', x1: 0, y1: 0, x2: 0, y2: 1 }, '<stop offset="0" stop-color="#FFF3B0" stop-opacity=".7"/><stop offset="1" stop-color="#FFF3B0" stop-opacity="0"/>'));
     const k = () => (board.svg.getScreenCTM()?.a || 1);
     upd = (ev, values) => {
-      const offs = flatOffsets(p, values); const s = k(); let apart = false;
-      p.layers.forEach((id, i) => { board.regs[id].layer.style.transform = `translateY(${f1(offs[i] / s)}px)`; board.regs[id].layer.style.transition = 'transform .7s cubic-bezier(.2,.8,.2,1)'; if (offs[i] > 4) apart = true; });
+      const offs = flatOffsets(p, values); const s = k(); let apart = false; const mid = offs[0] / 2; // the flats part about the middle: the near ones come down, the far ones go up, nothing is pushed off the leaf
+      p.layers.forEach((id, i) => { board.regs[id].layer.style.transform = `translateY(${f1((offs[i] - mid) / s)}px)`; board.regs[id].layer.style.transition = 'transform .7s cubic-bezier(.2,.8,.2,1)'; if (offs[i] > 4) apart = true; });
       if (apart) { evOnce('depth', 'e.depth'); }
       for (const [id, t] of Object.entries(tags)) t.setAttribute('opacity', values[id] && ev.off.includes(id) ? 1 : 0.95);
-      shaft.setAttribute('opacity', ev.done ? 0.55 : 0); if (ev.done) ctx.score.event('open');
+      shaft.setAttribute('opacity', ev.done ? 0.2 : 0); if (ev.done) ctx.score.event('open');
     };
   }
   if (kind === 'shade') {
