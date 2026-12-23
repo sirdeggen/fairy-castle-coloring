@@ -1,99 +1,23 @@
-import { friendSvg } from '../../art/friends.js';
-
-// Wooden tokens. A contact shadow sits under the piece; the picture is painted
-// on a birch disc with an edge, a highlight, and a little grain. About 90 units
-// across, centred on 0,0.
-
-const WALNUT = '#5E4632';
-const OCHRE = '#D4A857';
-const OCHRE_DEEP = '#A8885E';
-const BIRCH = '#E6D5B8';
-const OAK = '#C9A77C';
-const CLAY = '#C98A6A';
-const SAGE = '#9DB08F';
-const SKY = '#93AAB7';
-const PAPER = '#F5EFE4';
-
-function face(y = 0) {
-  return `
-    <ellipse cx="-11" cy="${y}" rx="3.1" ry="3.5" fill="${WALNUT}"/>
-    <ellipse cx="12" cy="${y}" rx="3.1" ry="3.5" fill="${WALNUT}"/>
-    <circle cx="-10" cy="${y - 1.2}" r="1.05" fill="#fff"/>
-    <circle cx="13" cy="${y - 1.2}" r="1.05" fill="#fff"/>
-    <path d="M-7 ${y + 8} Q0 ${y + 13} 7 ${y + 8}" fill="none" stroke="${WALNUT}" stroke-width="1.7" stroke-linecap="round"/>
-    <ellipse cx="-18" cy="${y + 5}" rx="4.6" ry="2.6" fill="${CLAY}" opacity="0.45"/>
-    <ellipse cx="18" cy="${y + 5}" rx="4.6" ry="2.6" fill="${CLAY}" opacity="0.45"/>
-  `;
-}
-
-function grain() {
-  return `
-    <path d="M-26 -4 Q-4 -12 20 -2" fill="none" stroke="${WALNUT}" stroke-opacity="0.22" stroke-width="1.3"/>
-    <path d="M-22 12 Q2 6 24 14" fill="none" stroke="${OAK}" stroke-opacity="0.55" stroke-width="1.6"/>
-  `;
-}
-
-const STICKER_STAR = `
-  <path d="M1 -40 L10 -12 L40 -11 L16 6 L26 38 L1 18 L-24 38 L-14 6 L-38 -11 L-8 -12 Z" fill="${OCHRE_DEEP}"/>
-  <path d="M0 -42 L9 -14 L38 -14 L14 4 L24 36 L0 16 L-24 36 L-14 4 L-38 -14 L-9 -14 Z" fill="${OCHRE}"/>
-  <path d="M0 -34 L6 -14 L24 -14 L10 1 L14 18 L0 8 L-14 18 L-10 1 L-24 -14 L-6 -14 Z" fill="#E8C56A" opacity="0.55"/>
-  <ellipse cx="-8" cy="-16" rx="8" ry="4" fill="#fff" opacity="0.38"/>
-  ${grain()}
-  ${face(2)}
-`;
-
-const STICKER_HEART = `
-  <path d="M2 38 C-26 12 -34 -6 -22 -20 C-12 -30 2 -22 2 -8 C2 -22 16 -30 26 -20 C38 -6 30 12 2 38Z" fill="#A86B58"/>
-  <path d="M0 36 C-28 8 -36 -8 -24 -22 C-14 -32 0 -24 0 -10 C0 -24 14 -32 24 -22 C36 -8 28 8 0 36Z" fill="${CLAY}"/>
-  <path d="M0 28 C-16 10 -20 0 -12 -8 C-6 -14 0 -10 0 -4 C0 -10 6 -14 12 -8 C20 0 16 10 0 28Z" fill="#E7B89A" opacity="0.55"/>
-  <ellipse cx="-10" cy="-14" rx="8" ry="4.5" fill="#fff" opacity="0.35"/>
-  ${grain()}
-  ${face(-2)}
-`;
-
-const STICKER_CROWN = `
-  <path d="M-40 14 L-30 -20 L-14 2 L0 -28 L14 2 L30 -20 L40 14 Z" fill="${OCHRE_DEEP}"/>
-  <path d="M-38 12 L-30 -22 L-14 0 L0 -30 L14 0 L30 -22 L38 12 Z" fill="${OCHRE}"/>
-  <rect x="-38" y="8" width="76" height="18" rx="7" fill="${CLAY}"/>
-  <rect x="-34" y="10" width="68" height="6" rx="3" fill="#E7B89A" opacity="0.75"/>
-  <circle cx="-16" cy="-2" r="6.5" fill="${SKY}"/>
-  <circle cx="-18" cy="-4" r="2.1" fill="#fff" opacity="0.65"/>
-  <circle cx="0" cy="-8" r="7" fill="${SAGE}"/>
-  <circle cx="-2" cy="-10" r="2.2" fill="#fff" opacity="0.6"/>
-  <circle cx="16" cy="-2" r="6.5" fill="${CLAY}"/>
-  <circle cx="14" cy="-4" r="2" fill="#fff" opacity="0.55"/>
-  <ellipse cx="-8" cy="-18" rx="8" ry="3.2" fill="#fff" opacity="0.3"/>
-  ${face(20)}
-`;
-
-const OWN = { star: STICKER_STAR, heart: STICKER_HEART, crown: STICKER_CROWN };
-
-function token(inner) {
-  return `
-    <circle r="48" fill="${OAK}"/>
-    <circle cy="-1" r="44" fill="${BIRCH}"/>
-    <circle cy="-1" r="44" fill="none" stroke="${WALNUT}" stroke-width="2.4" opacity="0.35"/>
-    <circle cy="-1" r="40" fill="${PAPER}"/>
-    ${grain()}
-    <ellipse cx="-14" cy="-18" rx="14" ry="7" fill="#fff" opacity="0.32"/>
-    <g transform="translate(-36 -38) scale(0.72)">${inner}</g>
-  `;
-}
-
-export function stickerShadow() {
-  return `<ellipse cx="0" cy="50" rx="34" ry="8" fill="${WALNUT}" opacity="0.2"/>`;
-}
-
-/** The piece itself, without the shadow that stays on the table. */
-export function stickerBody(kind) {
-  if (OWN[kind]) return OWN[kind];
-  return token(friendSvg(kind));
-}
-
-export function stickerMarkup(kind) {
-  return `${stickerShadow()}${stickerBody(kind)}`;
-}
-
-export function stickerIcon(kind) {
-  return `<svg viewBox="-62 -58 124 124" aria-hidden="true">${stickerMarkup(kind)}</svg>`;
-}
+// Stickers: marginalia drawn in gold leaf and gouache with an ink keyline. About 90 units across, centred on 0,0.
+const INK = '#2B1D14';
+const L = (d, fill, w = 3) => `<path d="${d}" fill="${fill}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const GOLD = 'url(#t-gold)';
+const star = (cx, cy, r, inner, n = 5) => { let d = ''; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + (i * Math.PI) / n, rr = i % 2 ? inner : r; d += `${i ? 'L' : 'M'}${(cx + rr * Math.cos(a)).toFixed(1)} ${(cy + rr * Math.sin(a)).toFixed(1)}`; } return d + 'Z'; };
+const OWN = {
+  star: L(star(0, 2, 42, 18), GOLD) + `<path d="M-14 -18L-4 -30" stroke="#FFF6C8" stroke-width="4" stroke-linecap="round" opacity=".8"/>`,
+  heart: L('M0 38C-40 12 -46 -14 -30 -28C-16 -40 -2 -32 0 -20C2 -32 16 -40 30 -28C46 -14 40 12 0 38Z', '#D9381E') + `<path d="M-26 -18Q-20 -28 -10 -26" stroke="#F0765A" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M0 38C-40 12 -46 -14 -30 -28" fill="none" stroke="#D6A435" stroke-width="2" opacity=".0"/>`,
+  crown: L('M-38 24L-44 -20L-20 0L0 -32L20 0L44 -20L38 24Z', GOLD) + L('M-38 24H38V36H-38Z', GOLD) + [[-44, -20, '#D9381E'], [0, -32, '#1F3FA8'], [44, -20, '#D9381E']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="6" fill="${c}" stroke="${INK}" stroke-width="2.4"/>`).join('') + `<circle cx="0" cy="12" r="6" fill="#2E8B5B" stroke="${INK}" stroke-width="2.4"/>`,
+  unicorn: L('M-30 40V10C-30 -10 -20 -26 0 -28C16 -30 30 -20 32 -2L40 14L24 18C22 28 20 34 22 40Z', '#F7F1E3') + L('M-2 -26L14 -62L18 -22Z', GOLD, 2.6) + L('M-20 -24C-40 -22 -44 4 -34 26C-30 6 -26 -8 -14 -16Z', '#7A4FA8') + `<circle cx="12" cy="-6" r="4" fill="${INK}"/><circle cx="13.4" cy="-7.4" r="1.4" fill="#fff"/><path d="M30 10Q36 14 40 12" stroke="${INK}" stroke-width="2.4" fill="none"/>`,
+  cupcake: L('M-30 8H30L22 40H-22Z', '#C98A6A') + [-18, -6, 6, 18].map((x) => `<path d="M${x} 10L${x * 0.8} 38" stroke="${INK}" stroke-width="1.8" opacity=".5"/>`).join('') + L('M-36 8C-40 -14 -16 -22 0 -26C16 -22 40 -14 36 8Z', '#F7C8D8') + `<circle cx="0" cy="-30" r="8" fill="#D9381E" stroke="${INK}" stroke-width="2.6"/><path d="M0 -38Q6 -50 14 -48" stroke="${INK}" stroke-width="2.4" fill="none"/>`,
+  rainbow: ['#D9381E', '#E3AC1E', '#2E8B5B', '#1F3FA8'].map((c, i) => `<path d="M${-40 + i * 8} 28A${40 - i * 8} ${40 - i * 8} 0 0 1 ${40 - i * 8} 28" fill="none" stroke="${INK}" stroke-width="12"/><path d="M${-40 + i * 8} 28A${40 - i * 8} ${40 - i * 8} 0 0 1 ${40 - i * 8} 28" fill="none" stroke="${c}" stroke-width="8"/>`).join('') + L('M-46 36C-52 22 -30 18 -26 30C-20 18 4 22 0 36Z', '#F7F1E3', 2.6) + L('M46 36C52 22 30 18 26 30C20 18 -4 22 0 36Z', '#F7F1E3', 2.6),
+  flower: Array.from({ length: 6 }, (_, i) => `<ellipse rx="14" ry="26" cy="-24" transform="rotate(${i * 60})" fill="#D9381E" stroke="${INK}" stroke-width="2.8"/>`).join('') + `<circle r="14" fill="${GOLD}" stroke="${INK}" stroke-width="3"/>`,
+  butterfly: L('M0 -8C-14 -44 -48 -40 -44 -10C-42 6 -20 8 0 4Z', '#1F3FA8') + L('M0 -8C14 -44 48 -40 44 -10C42 6 20 8 0 4Z', '#1F3FA8') + L('M0 6C-24 6 -34 30 -20 38C-10 42 -2 24 0 6Z', '#D9381E') + L('M0 6C24 6 34 30 20 38C10 42 2 24 0 6Z', '#D9381E') + `<circle cx="-26" cy="-18" r="7" fill="${GOLD}" stroke="${INK}" stroke-width="2"/><circle cx="26" cy="-18" r="7" fill="${GOLD}" stroke="${INK}" stroke-width="2"/>` + L('M-3 -14H3V30H-3Z', INK, 2) + `<path d="M-2 -14Q-10 -32 -16 -34M2 -14Q10 -32 16 -34" stroke="${INK}" stroke-width="2.4" fill="none"/>`,
+  moon: L('M10 -40A42 42 0 1 0 10 40A32 32 0 0 1 10 -40Z', GOLD) + `<path d="${star(26, -14, 12, 5, 4)}" fill="#F8E7A0" stroke="${INK}" stroke-width="2.4"/>`,
+  snail: `<path d="M-46 32Q10 38 46 30" stroke="#C9D2D8" stroke-width="5" fill="none" opacity=".7"/>` + L('M-44 32C-48 20 -34 12 -10 12L22 10C30 8 32 -8 32 -8L34 -16C38 -18 42 -12 40 -6C42 6 48 14 48 22C48 34 38 34 30 34Z', '#9DB39A') + `<circle cx="-8" cy="-6" r="32" fill="${GOLD}" stroke="${INK}" stroke-width="3"/><path d="M-8 -6m-22 0a22 22 0 1 1 22 22M-8 -6m-12 0a12 12 0 1 1 12 12" fill="none" stroke="#1F3FA8" stroke-width="6"/><path d="M34 -14L38 -34M42 -8L52 -26" stroke="#9DB39A" stroke-width="5" stroke-linecap="round"/><circle cx="38" cy="-36" r="5" fill="#fff" stroke="${INK}" stroke-width="2"/><circle cx="52" cy="-28" r="5" fill="#fff" stroke="${INK}" stroke-width="2"/>`,
+  rabbit: L('M-24 38C-36 12 -22 -6 0 -8C22 -6 36 12 24 38Z', '#F2EEE8') + L('M-16 -10C-26 -30 -22 -52 -12 -54C-2 -46 0 -26 -2 -10Z', '#F2EEE8') + L('M2 -10C2 -28 10 -50 20 -50C28 -42 22 -24 14 -8Z', '#F2EEE8') + L('M-22 -4C-24 -24 -10 -30 0 -30C14 -30 28 -22 24 -4C22 8 12 12 0 12C-12 12 -20 8 -22 -4Z', '#F2EEE8') + `<circle cx="-8" cy="-8" r="3.4" fill="${INK}"/><circle cx="10" cy="-8" r="3.4" fill="${INK}"/><ellipse cx="1" cy="1" rx="3.6" ry="2.6" fill="#F2A0A4" stroke="${INK}" stroke-width="1.4"/><path d="M-12 18L-26 40M12 18L26 40" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round" opacity="0"/>`,
+  tower: L('M-24 40V-14H24V40Z', '#F2E2B8') + [-20, -8, 8, 20].map((x) => `<rect x="${x - 4}" y="-24" width="9" height="10" fill="#F2E2B8" stroke="${INK}" stroke-width="2.4"/>`).join('') + L('M-30 -22L0 -62L30 -22Z', '#D9381E') + L('M0 -62V-80L18 -74L0 -68', GOLD, 2.4) + `<path d="M-8 40V16A8 8 0 0 1 8 16V40Z" fill="#14286E" stroke="${INK}" stroke-width="2.6"/><rect x="-5" y="-6" width="10" height="14" rx="4" fill="#FFC866" stroke="${INK}" stroke-width="2.4"/>`,
+};
+export function stickerShadow() { return `<ellipse cx="0" cy="50" rx="34" ry="7" fill="${INK}" opacity="0.2"/>`; }
+export function stickerBody(kind) { return OWN[kind] || OWN.star; }
+export function stickerMarkup(kind) { return `${stickerShadow()}${stickerBody(kind)}`; }
+export function stickerIcon(kind) { return `<svg viewBox="-62 -58 124 124" aria-hidden="true">${stickerMarkup(kind)}</svg>`; }

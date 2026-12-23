@@ -67,6 +67,7 @@ let baked = null;
 /** Bake the tiles once. Returns canvases and (lazily) data URLs for CSS and for SVG strings. */
 export function textures() {
   if (baked) return baked;
+  if (typeof document === 'undefined') return { canvases: {}, urls: { vellum: '', gold: '', lapis: '', mal: '', grain: '' } };
   const canvases = { vellum: vellumTile(), gold: goldTile(), lapis: lapisTile(), mal: malachiteTile(), grain: grainTile() };
   const urls = {};
   for (const k of Object.keys(canvases)) { try { urls[k] = canvases[k].toDataURL('image/jpeg', 0.9); } catch { urls[k] = ''; } }

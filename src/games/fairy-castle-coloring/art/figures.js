@@ -100,7 +100,7 @@ function face(pose, { adult = false } = {}) {
 }
 
 // ---- props held in the hand: drawn at the hand with a rotation
-function prop(kind, [x, y], a, rot = 0) {
+export function prop(kind, [x, y], a, rot = 0) {
   const g = (inner, r0 = 0) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(r0 + rot)})">${inner}</g>`;
   switch (kind) {
     case 'brush': return g(`<path d="M0 6L-40 -92" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M0 6L-40 -92" stroke="#8A5A12" stroke-width="5" stroke-linecap="round"/><path d="M-30 -66L-38 -88" stroke="${GOLD}" stroke-width="8" stroke-linecap="butt"/><path d="M-39 -90Q-46 -104 -50 -112Q-40 -106 -34 -96Z" style="fill:var(--bt,#D9381E)" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`, 0);

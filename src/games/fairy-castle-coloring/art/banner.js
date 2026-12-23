@@ -17,3 +17,13 @@ export function bannerHtml(l1, l2, cls = '') {
 <text x="448" y="162" text-anchor="middle" font-size="40" fill="#FFF3D0" stroke="#8A5A12" stroke-width="6" stroke-linejoin="round" paint-order="stroke fill" style="font-family:MedievalSharp,serif">${l2}</text>
 </svg>`;
 }
+
+/** The chapter ribbon: gold leaf with folded ends; the title is live text. */
+export function ribbonHtml(text, w) {
+  const h = 112; const f = Math.min(60, Math.floor((w - 160) / (text.length * 0.52)));
+  return `<svg class="ribbon-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${text}" style="overflow:visible"><defs><clipPath id="rb-clip"><path d="M44 14C${w / 3} 2 ${(2 * w) / 3} 2 ${w - 44} 14V86C${(2 * w) / 3} 74 ${w / 3} 74 44 86Z"/></clipPath></defs>
+<path d="M0 30L50 38V100L0 92L18 62Z" fill="#8A5A12" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M${w} 30L${w - 50} 38V100L${w} 92L${w - 18} 62Z" fill="#8A5A12" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+<path d="M44 14C${w / 3} 2 ${(2 * w) / 3} 2 ${w - 44} 14V86C${(2 * w) / 3} 74 ${w / 3} 74 44 86Z" fill="url(#t-gold)"/><g clip-path="url(#rb-clip)">${seamsSvg(30, 0, w - 60, 100, 21)}<path d="M44 20C${w / 3} 8 ${(2 * w) / 3} 8 ${w - 44} 20" stroke="#FFF3B0" stroke-width="4" fill="none" opacity=".7"/></g>
+<path d="M44 14C${w / 3} 2 ${(2 * w) / 3} 2 ${w - 44} 14V86C${(2 * w) / 3} 74 ${w / 3} 74 44 86Z" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+<text x="${w / 2}" y="58" text-anchor="middle" font-size="${f}" fill="#14286E" stroke="#F8E7A0" stroke-width="7" stroke-linejoin="round" paint-order="stroke fill" style="font-family:MedievalSharp,serif">${text}</text></svg>`;
+}

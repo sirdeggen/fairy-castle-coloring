@@ -1,5 +1,6 @@
 import { wobblePath, dabRadius } from './crayon.js';
 import { BRUSH_WIDTH, RAINBOW_STOPS, paintColor } from './paints.js';
+import { textures } from './art/textures.js';
 
 // Brush paint on canvas. Special paints are page-anchored patterns, so a long
 // scribble that arrives in pieces joins up seamlessly and looks the same when
@@ -8,7 +9,6 @@ import { BRUSH_WIDTH, RAINBOW_STOPS, paintColor } from './paints.js';
 // A stroke is wax on paper: a soft edge, the color, then a tooth that breaks
 // the fill. It is not a chain of identical stamps.
 
-const GOLD_STOPS = ['#fff3b0', '#D4A857', '#fff6c8', '#C9A77C', '#ffe58a'];
 const tiles = new Map();
 const cache = new WeakMap();
 const grains = new WeakMap();
@@ -85,12 +85,13 @@ export function drawStar(ctx, x, y, r) {
 }
 
 const MAKERS = {
-  rainbow: () => cycleTile(240, RAINBOW_STOPS),
-  gold: () => cycleTile(300, GOLD_STOPS),
+  rainbow: () => cycleTile(240, ['#F0A0A8', '#F2D27A', '#9FD6B0', '#8FB0E8', '#C0A0E0']),
+  gold: () => textures().canvases.gold || drawnTile(8, (ctx, size) => { ctx.fillStyle = '#D6A435'; ctx.fillRect(0, 0, size, size); }),
+  glitter: () => drawnTile(256, (ctx, size) => { ctx.drawImage(textures().canvases.gold, 0, 0); for (let i = 0; i < 34; i += 1) { ctx.fillStyle = i % 2 ? '#FFF6C8' : '#fff'; ctx.beginPath(); ctx.arc((i * 97) % size, (i * 61) % size, 1.2 + (i % 3) * 0.6, 0, Math.PI * 2); ctx.fill(); } }),
   stripes: () => drawnTile(56, (ctx, size) => {
-    ctx.fillStyle = '#F5EFE4';
+    ctx.fillStyle = '#D9381E';
     ctx.fillRect(0, 0, size, size);
-    ctx.fillStyle = '#C98A6A';
+    ctx.fillStyle = '#D6A435';
     for (const shift of [-size, 0, size]) {
       ctx.beginPath();
       ctx.moveTo(shift, 0);
@@ -102,28 +103,32 @@ const MAKERS = {
     }
   }),
   polka: () => drawnTile(44, (ctx, size) => {
-    ctx.fillStyle = '#9DB08F';
+    ctx.fillStyle = '#2E8B5B';
     ctx.fillRect(0, 0, size, size);
-    ctx.fillStyle = '#F5EFE4';
     for (const [x, y] of [[11, 11], [33, 33]]) {
+      ctx.fillStyle = '#F4E8CC';
       ctx.beginPath();
       ctx.arc(x, y, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#D9381E';
+      ctx.beginPath();
+      ctx.arc(x, y, 3, 0, Math.PI * 2);
       ctx.fill();
     }
   }),
   hearts: () => drawnTile(60, (ctx, size) => {
-    ctx.fillStyle = '#F5EFE4';
+    ctx.fillStyle = '#F4E8CC';
     ctx.fillRect(0, 0, size, size);
-    ctx.fillStyle = '#C98A6A';
+    ctx.fillStyle = '#D9381E';
     drawHeart(ctx, 15, 17, 13);
     drawHeart(ctx, 45, 47, 13);
   }),
   night: () => drawnTile(80, (ctx, size) => {
-    ctx.fillStyle = '#5E4632';
+    ctx.fillStyle = '#14286E';
     ctx.fillRect(0, 0, size, size);
-    sparkle(ctx, 20, 22, 9, '#F5EFE4');
-    sparkle(ctx, 62, 62, 7, '#D4A857');
-    ctx.fillStyle = '#E6D5B8';
+    sparkle(ctx, 20, 22, 9, '#F8E7A0');
+    sparkle(ctx, 62, 62, 7, '#D6A435');
+    ctx.fillStyle = '#F8E7A0';
     for (const [x, y, r] of [[58, 18, 2.6], [16, 60, 2.2], [40, 42, 1.6]]) {
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -136,29 +141,8 @@ let toothTile = null;
 
 function toothCanvas() {
   if (toothTile) return toothTile;
-  const size = 64;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  const image = ctx.createImageData(size, size);
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      let n = Math.imul(x, 374761393) + Math.imul(y, 668265263);
-      n = Math.imul(n ^ (n >>> 13), 1274126177);
-      n = (n ^ (n >>> 16)) >>> 0;
-      const speck = n % 11 === 0;
-      const v = 150 + (n % 80);
-      const k = (y * size + x) * 4;
-      image.data[k] = v;
-      image.data[k + 1] = v - 12;
-      image.data[k + 2] = v - 28;
-      image.data[k + 3] = speck ? 0 : 150 + (n % 70);
-    }
-  }
-  ctx.putImageData(image, 0, 0);
-  toothTile = canvas;
-  return canvas;
+  toothTile = textures().canvases.grain;
+  return toothTile;
 }
 
 function grainStyle(ctx) {
@@ -174,14 +158,14 @@ function styleFor(ctx, paint) {
     if (!own) cache.set(ctx, (own = new Map()));
     if (!own.has(paint)) {
       const grad = ctx.createLinearGradient(0, 0, 0, 750);
-      grad.addColorStop(0, '#E7B89A');
-      grad.addColorStop(0.55, '#C98A6A');
-      grad.addColorStop(1, '#93AAB7');
+      grad.addColorStop(0, '#F7C98B');
+      grad.addColorStop(0.45, '#F0A58A');
+      grad.addColorStop(1, '#7A6FB8');
       own.set(paint, grad);
     }
     return own.get(paint);
   }
-  if (!MAKERS[paint]) return paint === 'glitter' ? '#E7C4D4' : paintColor(paint);
+  if (!MAKERS[paint]) return paintColor(paint);
   let own = cache.get(ctx);
   if (!own) cache.set(ctx, (own = new Map()));
   if (!own.has(paint)) {
@@ -238,8 +222,8 @@ function sprinkle(ctx, pts, width) {
     carry += Math.hypot(x - prevX, y - prevY);
     if (carry > 34) {
       carry = 0;
-      ctx.fillStyle = '#F5EFE4';
-      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = '#FFF6C8';
+      ctx.globalAlpha = 0.7;
       ctx.beginPath();
       ctx.arc(x, y, Math.max(2, width * 0.08), 0, Math.PI * 2);
       ctx.fill();
@@ -288,7 +272,7 @@ export function traceStroke(ctx, stroke) {
   if (grain) {
     ctx.save();
     ctx.globalCompositeOperation = 'multiply';
-    ctx.globalAlpha = 0.42;
+    ctx.globalAlpha = 0.3;
     ctx.strokeStyle = grain;
     ctx.fillStyle = grain;
     ctx.lineWidth = width * 0.9;

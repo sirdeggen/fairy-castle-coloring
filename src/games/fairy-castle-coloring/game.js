@@ -11,8 +11,21 @@ import { createScore } from './score.js';
 import { resumePoint, afterRest, advance, chapterOf } from './story.js';
 import * as title from './scenes/title.js';
 import * as desk from './desk.js';
+import * as prologue from './scenes/prologue.js';
+import * as card from './scenes/card.js';
+import * as ritual from './scenes/ritual.js';
+import * as tilebox from './scenes/tilebox.js';
+import * as choice from './scenes/choice.js';
+import * as gift from './scenes/gift.js';
+import * as rest from './scenes/rest.js';
+import * as epilogue from './scenes/epilogue.js';
+import * as book from './scenes/book.js';
+import * as free from './scenes/free.js';
+import * as grownups from './scenes/grownups.js';
+import * as confirm from './scenes/confirm.js';
+import * as fact from './scenes/fact.js';
 
-const SCENES = { title, desk };
+const SCENES = { title, desk, prologue, card, ritual, tilebox, choice, gift, rest, epilogue, book, free, grownups, confirm, fact };
 export function registerScene(name, mod) { SCENES[name] = mod; }
 
 export function mount(root, { audio, onHome }) {

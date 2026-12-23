@@ -1,0 +1,54 @@
+// The tile box (chapter five's warm-up): which shapes fit together with no gaps? Try them on the weaver's floor. No score, no solution.
+import { advance } from '../story.js';
+import { placed, footer, speak } from './stage.js';
+import { potCell } from '../layout.js';
+import { INK, f1 } from '../art/svg.js';
+
+const SHAPES = ['square', 'triangle', 'hexagon', 'pentagon', 'circle'];
+const COL = { square: '#2E8B5B', triangle: '#D9381E', hexagon: '#D9A93A', pentagon: '#7A4FA8', circle: '#E3AC1E' };
+const S = 120; // the side of every tile
+const poly = (n, r, rot = -Math.PI / 2) => Array.from({ length: n }, (_, k) => [r * Math.cos(rot + (k * 2 * Math.PI) / n), r * Math.sin(rot + (k * 2 * Math.PI) / n)]);
+/** Slots of each lattice, in floor units: the places a tile of that kind can land. */
+export function slotsOf(shape, cols = 4, rows = 3) {
+  const out = []; const w = cols * S, h = rows * S;
+  if (shape === 'square') for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) out.push({ x: S / 2 + i * S, y: S / 2 + j * S });
+  else if (shape === 'triangle') { const th = S * 0.866; for (let j = 0; j < Math.floor(h / th); j++) for (let k = 0; k < cols * 2; k++) { const up = (k + j) % 2 === 0; out.push({ x: S / 2 + k * (S / 2), y: j * th + (up ? (2 * th) / 3 : th / 3), up }); } }
+  else if (shape === 'hexagon') { const a = S / 1.732; for (let j = 0; j < 4; j++) for (let i = 0; i < cols + 1; i++) out.push({ x: S / 2 + i * S - (j % 2 ? 0 : S / 2) + (j % 2 ? 0 : 0), y: a + j * a * 1.5 }); }
+  else { const g = S * 0.95; for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) out.push({ x: S / 2 + i * g + 4, y: S / 2 + j * g + 4 }); }
+  return out.filter((q) => q.x > 0 && q.x < w + S / 2 && q.y > 0 && q.y < h + S / 2);
+}
+export function tileSvg(shape, x, y, up = true) {
+  const a = S / 1.732; let d;
+  if (shape === 'square') d = `M${x - S / 2} ${y - S / 2}h${S}v${S}h-${S}z`;
+  else if (shape === 'triangle') { const th = S * 0.866; d = up ? `M${x} ${y - (2 * th) / 3}L${x + S / 2} ${y + th / 3}H${x - S / 2}Z` : `M${x} ${y + (2 * th) / 3}L${x + S / 2} ${y - th / 3}H${x - S / 2}Z`; }
+  else if (shape === 'hexagon') d = 'M' + poly(6, a, 0).map(([px, py]) => `${f1(x + py)} ${f1(y - px)}`).join('L') + 'Z';
+  else if (shape === 'pentagon') d = 'M' + poly(5, S * 0.55).map(([px, py]) => `${f1(x + px)} ${f1(y + py)}`).join('L') + 'Z';
+  else d = `M${x - S * 0.5} ${y}a${S * 0.5} ${S * 0.5} 0 1 0 ${S} 0a${S * 0.5} ${S * 0.5} 0 1 0 -${S} 0Z`;
+  return `<path d="${d}" fill="${COL[shape]}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="${d}" fill="url(#t-grain)" opacity=".3" style="mix-blend-mode:multiply"/>`;
+}
+const chipIcon = (shape) => `<svg viewBox="-40 -40 80 80" aria-hidden="true"><g transform="translate(0 0) scale(.5)">${tileSvg(shape, 0, 0)}</g></svg>`;
+export function show(ctx) {
+  const { box, save, portrait } = ctx; const W = ctx.BW, H = ctx.BH; ctx.at('tilebox', 5); ctx.backdrop('room5');
+  const fw = 4 * S, fh = 3 * S; const pad = 16; const scale = portrait ? 1.1 : 1.05; const fx = portrait ? (W - fw * scale) / 2 : 150, fy = portrait ? 130 : 110;
+  const potCells = SHAPES.map((_, i) => potCell(portrait, i));
+  box.innerHTML = `<div class="floorpatch" style="left:${fx - pad}px;top:${fy - pad}px;width:${fw * scale + pad * 2}px;height:${fh * scale + pad * 2}px"><svg class="floor" viewBox="0 0 ${fw} ${fh}" data-test="floor"><rect width="${fw}" height="${fh}" fill="#14286E"/><rect width="${fw}" height="${fh}" fill="url(#t-lapis)" opacity=".9"/><g class="tiles"></g></svg></div>`
+    + `<div class="panel" style="${portrait ? 'left:254px;top:560px;width:456px;height:230px' : 'left:738px;top:106px;width:276px;height:524px'}"></div>`
+    + SHAPES.map((s, i) => `<button class="pot chipb" data-test="chip:${s}" data-shape="${s}" style="left:${potCells[i].pot[0]}px;top:${potCells[i].pot[1] - (portrait ? 108 : 0)}px;width:72px;height:72px" aria-label="${s} tile">${chipIcon(s)}</button><span class="chiplab" style="left:${potCells[i].x}px;top:${potCells[i].pot[1] + 72 + 4 - (portrait ? 108 : 0)}px">${s[0].toUpperCase() + s.slice(1)}</span>`).join('')
+    + placed(ctx, 'person', 'audrey', 'thinking', portrait ? 0.1 : 0.08, portrait ? 0.97 : 0.95, portrait ? 0.3 : 0.4) + footer(ctx, { skip: true, nextHidden: true });
+  box.querySelectorAll('.chiplab').forEach((e) => { e.style.cssText += ';position:absolute;width:88px;text-align:center;font:700 15px/24px Andika,sans-serif;background:var(--vellum) #F4E8CC;border:2px solid #5A3A0A;border-radius:4px;color:#2B1D14'; });
+  ctx.chrome({ home: true, sound: true, voice: true, at: 'desk' });
+  let stop = speak(ctx, ['c5.tile1']); let cur = 'square'; const tiled = {}; const tried = new Set(); const floor = box.querySelector('.floor'); const g = floor.querySelector('.tiles'); let said = {};
+  const mark = () => box.querySelectorAll('.chipb').forEach((b) => b.classList.toggle('sel', b.dataset.shape === cur)); mark();
+  box.querySelectorAll('.chipb').forEach((b) => ctx.press(`chip:${b.dataset.shape}`, () => { cur = b.dataset.shape; mark(); }));
+  const say = (id) => { if (said[id]) return; said[id] = 1; stop(); stop = speak(ctx, [id]); };
+  function stamp(e) {
+    const r = floor.getBoundingClientRect(); const k = fw / r.width; const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k; const slots = slotsOf(cur); let best = null, bd = 1e9; for (const q of slots) { const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = q; } }
+    if (!best) return; const key = `${best.x.toFixed(0)},${best.y.toFixed(0)}`; tiled[key] = { shape: cur, x: best.x, y: best.y, up: best.up };
+    g.innerHTML = Object.values(tiled).map((t) => tileSvg(t.shape, t.x, t.y, t.up)).join(''); ctx.score.event('pot'); tried.add(cur);
+    if (cur === 'circle') say('c5.tile3'); if (cur === 'pentagon') say('c5.tile4');
+    const fit = ['square', 'triangle', 'hexagon'].filter((s2) => tried.has(s2)); if (fit.length === 3) { say('c5.tile2'); ctx.timer(() => say('c5.bees'), 3500); box.querySelector('[data-test=next]').style.display = ''; save.seen.rituals.tiles = 1; ctx.flush(); }
+  }
+  floor.addEventListener('pointerdown', (e) => { e.preventDefault(); stamp(e); });
+  ctx.press('skip', () => { save.seen.rituals.tiles = 1; ctx.flush(); const r = advance(save, 5); ctx.go(r.scene, r); }); ctx.press('next', () => { const r = advance(save, 5); ctx.go(r.scene, r); });
+  return { destroy: () => stop(), state: () => ({ tried: [...tried] }), next: () => { const nx = box.querySelector('[data-test=next]'); const pick = nx.style.display === 'none' ? box.querySelector('[data-test=skip]') : nx; const r = pick.getBoundingClientRect(); return { do: 'tap', from: { x: r.left + r.width / 2, y: r.top + r.height / 2 }, why: 'skip' }; } };
+}

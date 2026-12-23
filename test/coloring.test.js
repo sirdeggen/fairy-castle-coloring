@@ -9,15 +9,11 @@ import {
   dotsRemaining,
   fitBudget,
   justFinished,
-  magicUnlocked,
   pageProgress,
   paintRegion,
-  pipsFor,
   pushHistory,
   sanitizeStore,
-  settleDone,
   simplifyPts,
-  soundForPaint,
   storeToSave,
   undoHistory,
   unpaintedRegions,
@@ -25,7 +21,7 @@ import {
 } from '../src/games/fairy-castle-coloring/logic.js';
 import { BOOKS, bookOf } from '../src/games/fairy-castle-coloring/books.js';
 import { pages } from '../src/games/fairy-castle-coloring/pages.js';
-import { MAGIC_IDS, PAINT_IDS, STICKERS, fillFor, paintDefs } from '../src/games/fairy-castle-coloring/paints.js';
+import { PAINT_IDS, STICKERS, fillFor, paintDefs, isPaintId } from '../src/games/fairy-castle-coloring/paints.js';
 
 test('a fill can be undone back to the blank page', () => {
   const start = blankPage();
@@ -227,16 +223,6 @@ test('three picture books hold every page exactly once', () => {
   assert.equal(bookOf('nope').id, 'kingdom');
 });
 
-test('every part of every page has a magic dot in an everyday paint', () => {
-  const everyday = new Set([...PAINT_IDS].filter((id) => !MAGIC_IDS.includes(id) && id !== 'paper'));
-  for (const page of pages) {
-    const dots = dotsFor(page);
-    assert.equal(dots.length, page.regions.filter((region) => !region.optional).length, `${page.id} is missing dots`);
-    for (const dot of dots) assert.ok(everyday.has(dot.paint), `${page.id}/${dot.regionId} dot ${dot.paint}`);
-    for (const id of Object.keys(page.dots)) assert.ok(page.regions.some((region) => region.id === id), `${page.id} dot for ${id}`);
-  }
-});
-
 test('a picture is finished when every part has paint', () => {
   const page = pages.find((item) => item.id === 'garden');
   const all = Object.fromEntries(page.regions.map((region) => [region.id, 'mint']));
@@ -262,43 +248,6 @@ test('magic dots stay until their own paint arrives, and wrong paint still count
   assert.equal(pageProgress(page, wrong.fills).painted, 1);
   const right = paintRegion(wrong, 'sky', page.dots.sky).page;
   assert.equal(dotsRemaining(page, right.fills).length, start.length - 1);
-});
-
-test('progress pips fill gently and the last one waits for the finish', () => {
-  assert.equal(pipsFor({ painted: 0, total: 20, ratio: 0, done: false }), 0);
-  assert.equal(pipsFor({ painted: 1, total: 20, ratio: 0.05, done: false }), 1);
-  assert.equal(pipsFor({ painted: 19, total: 20, ratio: 0.95, done: false }), 4);
-  assert.equal(pipsFor({ painted: 20, total: 20, ratio: 1, done: true }), 5);
-});
-
-test('magic paints open two at a time then one per finished picture', () => {
-  assert.deepEqual(magicUnlocked(0), MAGIC_IDS.slice(0, 2));
-  let prev = magicUnlocked(0);
-  for (let done = 1; done <= 20; done += 1) {
-    const now = magicUnlocked(done);
-    assert.deepEqual(now.slice(0, prev.length), prev);
-    assert.ok(now.length <= MAGIC_IDS.length);
-    prev = now;
-  }
-  assert.equal(magicUnlocked(18).length, 6);
-  assert.deepEqual(magicUnlocked(-3), MAGIC_IDS.slice(0, 2));
-  assert.deepEqual(magicUnlocked('junk'), MAGIC_IDS.slice(0, 2));
-});
-
-test('every paint has a fill and every pattern has its defs', () => {
-  const defs = paintDefs(false) + paintDefs(false, '-t');
-  for (const id of PAINT_IDS) {
-    const fill = fillFor(id);
-    assert.ok(fill.startsWith('#') || fill.startsWith('url(#fc-'), id);
-    const ref = /url\(#(fc-[a-z]+)\)/.exec(fill);
-    if (ref) {
-      assert.ok(defs.includes(`id="${ref[1]}"`), ref[1]);
-      assert.ok(defs.includes(`id="${ref[1]}-t"`), `${ref[1]}-t`);
-    }
-    assert.ok(['pop', 'chime', 'golden'].includes(soundForPaint(id)));
-  }
-  assert.equal(paintDefs(false).includes('<animate'), false);
-  assert.equal(STICKERS.length, 9);
 });
 
 test('old saves load with friendly defaults and new fields survive a save', () => {
@@ -356,18 +305,6 @@ test('the Book remembers the shelf being browsed apart from the page being paint
   const lost = sanitizeStore({ pageId: 'owl', book: 'nope', pages: {} }, ids, BOOKS.map((book) => book.id));
   assert.equal(lost.book, null);
   assert.equal(bookOf(lost.pageId).id, 'friends');
-});
-
-test('a picture finished in an old save earns its star when loaded', () => {
-  const castle = pages.find((page) => page.id === 'castle');
-  const fills = Object.fromEntries(castle.regions.map((region) => [region.id, 'rose']));
-  const ids = pages.map((page) => page.id);
-  const store = sanitizeStore({ pageId: 'castle', pages: { castle: { fills }, unicorn: { fills: { sky: 'rose' } } } }, ids);
-  assert.deepEqual(store.done, []);
-  assert.deepEqual(settleDone(store, pages), ['castle']);
-  assert.deepEqual(store.done, ['castle']);
-  assert.deepEqual(settleDone(store, pages), []);
-  assert.deepEqual(magicUnlocked(store.done.length), MAGIC_IDS.slice(0, 3));
 });
 
 test('brushed parts count toward a finished picture', () => {

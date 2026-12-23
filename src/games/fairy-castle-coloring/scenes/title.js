@@ -21,11 +21,10 @@ export function show(ctx) {
       : plaqueHtml({ word: 'Begin', test: 'begin', icon: 'next', primary: true }) + plaqueHtml({ word: 'Free play', test: 'free-play', icon: 'brush' })}</div>`,
   ].join('');
   ctx.chrome({ home: true, sound: true, voice: true, grownups: true });
-  const on = (name, fn) => box.querySelector(`[data-test="${name}"]`)?.addEventListener('pointerdown', (e) => { e.preventDefault(); fn(); });
   ctx.press('begin', () => ctx.beginStory());
   ctx.press('continue', () => ctx.continueStory());
   ctx.press('new-game', () => ctx.go('confirm'));
   ctx.press('free-play', () => ctx.go('free'));
   ctx.press('grownups', () => ctx.go('grownups'));
-  return { destroy() {}, state: () => ({}) };
+  return { destroy() {}, state: () => ({}), next: () => { const e = box.querySelector('[data-test=continue]') || box.querySelector('[data-test=begin]'); const r = e.getBoundingClientRect(); return { do: 'tap', from: { x: r.left + r.width / 2, y: r.top + r.height / 2 }, why: 'begin or continue' }; } };
 }

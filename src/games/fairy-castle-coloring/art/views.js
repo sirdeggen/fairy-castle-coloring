@@ -2,7 +2,7 @@
 // Wall, arcade and window show the view; the desk is lapis leather with gold tooling; the left strip is the floor where Audrey stands.
 import { INK, f1, smooth, ridge, ground, poly, star, mulberry } from './svg.js';
 import { defsSvg } from './textures.js';
-import { viewBox, bleedRect, sky, stars, sun, glowDefs, cloud, tree, fir, tower, boxClip, grainOverlay, vineLine, castle, mist } from './parts.js';
+import { viewBox, bleedRect, sky, stars, sun, glowDefs, cloud, tree, fir, tower, boxClip, grainOverlay, vineLine, castle, mist, frame } from './parts.js';
 
 const CH = {
   1: { name: 'dawn', sky: [[0, '#6A4C9E'], [0.4, '#C98AB0'], [0.7, '#F0A58A'], [1, '#F7D49A']], far: '#8F79B8', near: '#3E7F6A', wall: ['#E8D9C0', '#BFA98A', '#7F6EA6'], glow: '#FFC866' },
@@ -12,7 +12,7 @@ const CH = {
   5: { name: 'hall', sky: [[0, '#14286E'], [0.6, '#3A4FA0'], [1, '#7E8FC8']], far: '#8C9AC8', near: '#DCE8FF', wall: ['#C89A74', '#8E5E40', '#4A2E2A'], glow: '#FFC866' },
   6: { name: 'night', sky: [[0, '#0C1A4A'], [0.5, '#14286E'], [1, '#3B3E96']], far: '#2A3A86', near: '#1B2C6B', wall: ['#8E9AC8', '#5E6CA8', '#2A3470'], glow: '#F8E7A0' },
 };
-const wallStone = (W, H, c, seed = 3) => {
+export const wallStone = (W, H, c, seed = 3) => {
   const b = bleedRect(W, H); const R = mulberry(seed); let s = `<rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" fill="${c[1]}"/>`;
   for (let y = b.y, row = 0; y < b.y + b.h; y += 38, row++) { for (let x = b.x - (row % 2) * 40; x < b.x + b.w; x += 80) { const sh = R(); s += `<rect x="${f1(x + 1)}" y="${f1(y + 1)}" width="78" height="36" rx="3" fill="${sh < 0.5 ? c[0] : c[1]}" opacity="${f1(0.35 + sh * 0.5)}" stroke="${INK}" stroke-opacity=".22" stroke-width="1.4"/>`; } }
   return s;
@@ -65,3 +65,64 @@ export function desk(n, W, H, portrait) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox(W, H)}" preserveAspectRatio="xMidYMid slice">${defsSvg()}<defs>${glowDefs(c.glow)}${gdefs}${defs}</defs>${s}${grainOverlay(W, H, 0.3)}</svg>`;
 }
 export const CHAPTER_VIEW = Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`desk${n}`, (W, H, portrait) => desk(n, W, H, portrait)]));
+
+// ---------- full-bleed chapter views (chapter cards) and the room (gift, rest, choices, rituals, the Book)
+const stoneArch = (x, y, w, h, fill = '#D8BE88') => `<path d="M${x} ${y + h}V${y + w / 2}A${w / 2} ${w / 2} 0 0 1 ${x + w} ${y + w / 2}V${y + h}Z" fill="${fill}" stroke="${INK}" stroke-width="3"/>`;
+/** The place of the chapter, full bleed, with its own foreground. */
+export function view(n, W, H, portrait) {
+  const c = CH[n]; const b = bleedRect(W, H); let s = ''; const seed = 30 + n;
+  s += landscape(n, b.x, b.y, b.w, b.h, seed);
+  const gy = H * (portrait ? 0.62 : 0.64);
+  if (n === 1) { s += castle(W * (portrait ? 0.06 : 0.28), gy - 20, portrait ? 0.7 : 0.66, { lit: true }); s += `<path d="${ground(ridge(b.x, b.x + b.w, gy + 40, 16, 4, 30), b.y + b.h)}" fill="#2E7D55" stroke="${INK}" stroke-width="2.6"/>`; s += mist(b.x, b.x + b.w, gy + 10, 8, '#F7DDE0', 0.6); for (let k = 0; k < 7; k++) s += tree(W * 0.05 + k * W * 0.15, gy + 80 + (k % 2) * 40, 0.8, 40 + k); }
+  if (n === 2) { s += `<path d="${ground(ridge(b.x, b.x + b.w, gy, 10, 4, 30), b.y + b.h)}" fill="#2E8B5B" stroke="${INK}" stroke-width="2.6"/>`; for (let r = 0; r < 5; r++) { const yy = gy + 30 + r * 46; s += `<path d="M${b.x} ${yy}H${b.x + b.w}" stroke="#145A3A" stroke-width="14" opacity=".35"/>`; for (let x = b.x + 20; x < b.x + b.w; x += 34) s += `<circle cx="${f1(x + (r % 2) * 17)}" cy="${f1(yy - 6)}" r="${f1(6 + r)}" fill="${['#E3AC1E', '#C9484A', '#F7F1E3', '#7A4FA8', '#F0765A'][(r + Math.floor(x / 34)) % 5]}" stroke="${INK}" stroke-width="1.4"/>`; } s += `<path d="M${W * 0.78} ${gy + 30}h150v-120l-75 -40l-75 40z" fill="#9A6B44" stroke="${INK}" stroke-width="3"/><rect x="${W * 0.78 + 50}" y="${gy - 70}" width="50" height="100" fill="#3A2A1E" stroke="${INK}" stroke-width="2.4"/><circle cx="${W * 0.78 + 40}" cy="${gy - 40}" r="10" fill="#FFC866" stroke="${INK}" stroke-width="2"/>`; }
+  if (n === 3) { s += `<rect x="${b.x}" y="${gy - 30}" width="${b.w}" height="${b.h}" fill="#9A8C80" stroke="${INK}" stroke-width="3"/>` + `<path d="M${b.x} ${gy - 30}${Array.from({ length: Math.ceil(b.w / 40) }, (_, i) => `h20v-18h20v18`).join('')}" fill="none"/>`; for (let x = b.x; x < b.x + b.w; x += 40) s += `<rect x="${f1(x)}" y="${gy - 46}" width="22" height="18" fill="#C9B79A" stroke="${INK}" stroke-width="2.4"/>`; s += tower({ x: W * 0.42, w: 120, top: gy - 190, base: gy + 30, roof: 'flat', seed: 4 }); s += `<path d="M${W * 0.42 + 30} ${gy + 30}V${gy - 40}A30 30 0 0 1 ${W * 0.42 + 90} ${gy - 40}V${gy + 30}Z" fill="#14286E" stroke="${INK}" stroke-width="3"/>`; for (let k = 0; k < 3; k++) { const fx = W * (0.12 + k * 0.3); s += `<path d="M${fx} ${gy - 30}V${gy - 150}" stroke="${INK}" stroke-width="4"/><path d="M${fx} ${gy - 150}C${fx + 30} ${gy - 164} ${fx + 50} ${gy - 136} ${fx + 80} ${gy - 150}V${gy - 110}C${fx + 50} ${gy - 96} ${fx + 30} ${gy - 124} ${fx} ${gy - 110}Z" fill="${['#D9381E', '#1F3FA8', '#D6A435'][k]}" stroke="${INK}" stroke-width="2.4"/>`; } }
+  if (n === 4) { s += `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="#5B3E6E" opacity=".35"/>`; for (let k = 0; k < 5; k++) { const x = W * (0.02 + k * 0.24); s += `<rect x="${x}" y="${H * 0.1}" width="46" height="${H * 0.8}" fill="#B9A0C8" stroke="${INK}" stroke-width="3"/>` + `<path d="M${x + 46} ${H * 0.1}Q${x + 120} ${H * 0.02} ${x + W * 0.24} ${H * 0.1}" fill="none" stroke="${INK}" stroke-width="3"/>`; } s += `<path d="M${W * 0.3} ${H * 0.1}L${W * 0.55} ${H * 0.1}L${W * 0.8} ${H}L${W * 0.1} ${H}Z" fill="#FFB65C" opacity=".35"/><circle cx="${W * 0.5}" cy="${H * 0.32}" r="${H * 0.2}" fill="none" stroke="url(#t-gold)" stroke-width="14"/><circle cx="${W * 0.5}" cy="${H * 0.32}" r="${H * 0.2 - 8}" fill="#0C1A4A" opacity=".5"/>`; s += `<rect x="${b.x}" y="${H * 0.78}" width="${b.w}" height="${b.h}" fill="#7A6A5A"/>`; }
+  if (n === 5) { s += `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="#6B3E2E"/>`; for (let y = b.y; y < H; y += 46) s += `<path d="M${b.x} ${y}H${b.x + b.w}" stroke="${INK}" stroke-opacity=".3" stroke-width="2"/>`; s += stoneArch(W * 0.06, H * 0.12, W * 0.2, H * 0.5, '#3A4FA0') + `<g clip-path="url(#win5)">${''}</g>`; s += `<path d="M${W * 0.62} ${H * 0.72}V${H * 0.3}Q${W * 0.62} ${H * 0.16} ${W * 0.74} ${H * 0.16}Q${W * 0.86} ${H * 0.16} ${W * 0.86} ${H * 0.3}V${H * 0.72}Z" fill="#2A1A14" stroke="${INK}" stroke-width="4"/><path d="M${W * 0.68} ${H * 0.72}Q${W * 0.74} ${H * 0.4} ${W * 0.8} ${H * 0.72}Z" fill="#FFB65C"/><path d="M${W * 0.71} ${H * 0.72}Q${W * 0.74} ${H * 0.5} ${W * 0.77} ${H * 0.72}Z" fill="#FFF3B0"/><rect x="${b.x}" y="${H * 0.74}" width="${b.w}" height="${b.h}" fill="#9A6B44"/>`; for (let k = 0; k < 10; k++) s += `<path d="M${W * 0.05 + k * 96} ${H * 0.74}l60 ${H * 0.26}" stroke="${INK}" stroke-opacity=".3" stroke-width="2"/>`; }
+  if (n === 6) { s += `<rect x="${b.x}" y="${H * 0.78}" width="${b.w}" height="${b.h}" fill="#3A4278" stroke="${INK}" stroke-width="3"/>`; for (let k = 0; k < 4; k++) { const x = W * (0.04 + k * 0.26); s += `<path d="M${x} ${H * 0.78}V${H * 0.3}A${W * 0.11} ${W * 0.11} 0 0 1 ${x + W * 0.22} ${H * 0.3}V${H * 0.78}" fill="none" stroke="${INK}" stroke-width="16" opacity=".9"/><path d="M${x} ${H * 0.78}V${H * 0.3}A${W * 0.11} ${W * 0.11} 0 0 1 ${x + W * 0.22} ${H * 0.3}V${H * 0.78}" fill="none" stroke="#5E6CA8" stroke-width="11"/>`; } s += `<path d="M${W * 0.5} ${H * 0.1}V${H * 0.3}" stroke="url(#t-gold)" stroke-width="8"/><path d="M${W * 0.4} ${H * 0.58}Q${W * 0.4} ${H * 0.28} ${W * 0.5} ${H * 0.28}Q${W * 0.6} ${H * 0.28} ${W * 0.6} ${H * 0.58}Z" fill="url(#t-gold)" stroke="${INK}" stroke-width="4"/>`; }
+  s += frame(W, H); s += grainOverlay(W, H, 0.28);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox(W, H)}" preserveAspectRatio="xMidYMid slice">${defsSvg()}<defs>${glowDefs(c.glow)}${boxClip(W, H)}</defs><g clip-path="url(#box)">${s.replace(frame(W, H), '').replace(grainOverlay(W, H, 0.28), '')}</g>${frame(W, H)}${grainOverlay(W, H, 0.28)}</svg>`;
+}
+/** The room: wall, two big windows onto the chapter's view, a tiled floor; things happen in front of it. */
+export function room(n, W, H, portrait) {
+  const c = CH[n]; const b = bleedRect(W, H); let s = wallStone(W, H, c.wall, n + 6); let defs = '';
+  s += `<rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" fill="url(#g-wall)"/>`;
+  const ws = portrait ? [[40, 90, 200, 420], [528, 90, 200, 420]] : [[70, 50, 240, 400], [714, 50, 240, 400]];
+  ws.forEach(([x, y, w, h], i) => { defs += `<clipPath id="rw${i}"><path d="${arch(x, y, w, h)}"/></clipPath>`; s += `<path d="${arch(x - 12, y - 12, w + 24, h + 16)}" fill="${c.wall[0]}" stroke="${INK}" stroke-width="3.4"/><g clip-path="url(#rw${i})">${landscape(n, x, y, w, h, 20 + i)}</g><path d="${arch(x, y, w, h)}" fill="none" stroke="${INK}" stroke-width="3.4"/><path d="${arch(x - 6, y - 6, w + 12, h + 8)}" fill="none" stroke="url(#t-gold)" stroke-width="5"/><path d="M${x + w / 2} ${y}V${y + h}M${x} ${y + h * 0.5}H${x + w}" stroke="${INK}" stroke-width="5" opacity=".75"/>`; });
+  const fy = H * (portrait ? 0.7 : 0.68); s += `<rect x="${f1(b.x)}" y="${fy}" width="${f1(b.w)}" height="${f1(b.y + b.h - fy)}" fill="#8A5A3A"/><path d="M${f1(b.x)} ${fy}H${f1(b.x + b.w)}" stroke="${INK}" stroke-width="4"/>`;
+  for (let k = 0; k < 9; k++) for (let m = -2; m < 14; m++) { const yy = fy + k * (H - fy) / 7, w2 = 80 + k * 14; const xx = m * w2 + (k % 2) * w2 / 2 - 40; s += `<path d="M${f1(xx)} ${f1(yy)}h${f1(w2)}l${f1(14)} ${f1((H - fy) / 7)}h${f1(-w2 - 14)}z" fill="${(k + m) % 2 ? '#D9B880' : '#B98A5A'}" stroke="${INK}" stroke-opacity=".4" stroke-width="1.4"/>`; }
+  s += `<rect x="${W * 0.25}" y="${fy + (H - fy) * 0.35}" width="${W * 0.5}" height="${(H - fy) * 0.5}" rx="8" fill="#14286E" stroke="url(#t-gold)" stroke-width="6" opacity=".92"/><rect x="${W * 0.25 + 14}" y="${fy + (H - fy) * 0.35 + 12}" width="${W * 0.5 - 28}" height="${(H - fy) * 0.5 - 24}" fill="none" stroke="#D9381E" stroke-width="3" stroke-dasharray="14 8"/>`;
+  const gdefs = `<linearGradient id="g-wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.glow}" stop-opacity=".25"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0C1A4A" stop-opacity=".35"/></linearGradient>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox(W, H)}" preserveAspectRatio="xMidYMid slice">${defsSvg()}<defs>${glowDefs(c.glow)}${boxClip(W, H)}${gdefs}${defs}</defs><g clip-path="url(#box)">${s}</g>${frame(W, H)}${grainOverlay(W, H, 0.3)}</svg>`;
+}
+Object.assign(CHAPTER_VIEW, Object.fromEntries([1, 2, 3, 4, 5, 6].flatMap((n) => [[`view${n}`, (W, H, p) => view(n, W, H, p)], [`room${n}`, (W, H, p) => room(n, W, H, p)]])));
+
+/** Prologue panel 2: the stair in the keep, first light in the window. */
+export function stair(W, H, portrait) {
+  const c = CH[1]; const b = bleedRect(W, H); let s = wallStone(W, H, ['#CDBFD4', '#9C8FB8', '#6C5E94'], 9);
+  s += `<rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" fill="url(#g-wall)"/>`;
+  const wx = portrait ? 440 : 700, wy = portrait ? 60 : 50, ww = portrait ? 230 : 230, wh = portrait ? 380 : 360;
+  s += `<defs><clipPath id="stw"><path d="${arch(wx, wy, ww, wh)}"/></clipPath></defs><path d="${arch(wx - 14, wy - 14, ww + 28, wh + 18)}" fill="#B8AAC8" stroke="${INK}" stroke-width="3.4"/><g clip-path="url(#stw)">${landscape(1, wx, wy, ww, wh, 5)}</g><path d="${arch(wx, wy, ww, wh)}" fill="none" stroke="${INK}" stroke-width="3.4"/><path d="M${wx + ww / 2} ${wy}V${wy + wh}" stroke="${INK}" stroke-width="5" opacity=".7"/>`;
+  s += `<path d="M${wx - 60} ${H}L${wx + ww * 0.5} ${wy + wh * 0.8}L${wx + ww + 200} ${wy + wh * 0.8}L${wx + ww + 200} ${H}Z" fill="#FFC866" opacity=".16"/>`;
+  const steps = 9; for (let i = 0; i < steps; i++) { const x = (portrait ? 20 : 40) + i * (portrait ? 70 : 90), y = H - 40 - i * (portrait ? 44 : 40); s += `<path d="M${x} ${y}h${portrait ? 120 : 150}v${H - y}h-${portrait ? 120 : 150}z" fill="${i % 2 ? '#B9AAC8' : '#C8BAD6'}" stroke="${INK}" stroke-width="3"/><path d="M${x} ${y}h${portrait ? 120 : 150}" stroke="#FFF3E0" stroke-width="4" opacity=".7"/>`; }
+  s += `<rect x="${portrait ? 560 : 880}" y="${portrait ? 520 : 470}" width="22" height="120" fill="#8B5E34" stroke="${INK}" stroke-width="3"/><path d="M${portrait ? 571 : 891} ${portrait ? 520 : 470}V${portrait ? 480 : 430}" stroke="${INK}" stroke-width="3"/><path d="M${portrait ? 560 : 880} ${portrait ? 480 : 430}q11 -26 22 0z" fill="#FFC866" stroke="#F29A3C" stroke-width="2"/>`;
+  const gdefs = `<linearGradient id="g-wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC866" stop-opacity=".25"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0C1A4A" stop-opacity=".4"/></linearGradient>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox(W, H)}" preserveAspectRatio="xMidYMid slice">${defsSvg()}<defs>${glowDefs(c.glow)}${boxClip(W, H)}${gdefs}</defs><g clip-path="url(#box)">${s}</g>${frame(W, H)}${grainOverlay(W, H, 0.3)}</svg>`;
+}
+/** The village green at dawn, the castle behind, for the epilogue. */
+export function green(W, H, portrait) {
+  const b = bleedRect(W, H); let s = sky(W, H, [[0, '#8E5FA8'], [0.3, '#E698A0'], [0.5, '#F7B98A'], [0.62, '#F7D49A'], [1, '#F7D49A']], 'gsky');
+  s += stars(W, H, 18, 7, { yMax: 0.2 }); s += sun(portrait ? 560 : 800, portrait ? 300 : 260, 50, { glow: '#FFC866' });
+  s += cloud(portrait ? 80 : 120, portrait ? 150 : 110, 0.9, '#F6D9E0') + cloud(portrait ? 420 : 520, portrait ? 220 : 160, 0.7, '#F9DDDC');
+  const hz = portrait ? 440 : 360;
+  s += `<path d="${ground(ridge(b.x, b.x + b.w, hz, 20, 5, 30), b.y + b.h)}" fill="#8F79B8" stroke="${INK}" stroke-width="2.4" opacity=".85"/>`;
+  s += castle(portrait ? 60 : 120, hz + 60, portrait ? 0.7 : 0.78, { lit: true });
+  s += `<path d="${ground(ridge(b.x, b.x + b.w, hz + 90, 12, 8, 30), b.y + b.h)}" fill="#2E8B5B" stroke="${INK}" stroke-width="2.6"/>`;
+  s += mist(b.x, b.x + b.w, hz + 70, 4, '#F7DDE0', 0.5);
+  const gy = hz + 190; s += `<path d="${ground(ridge(b.x, b.x + b.w, gy, 8, 3, 30), b.y + b.h)}" fill="#3E9B62" stroke="${INK}" stroke-width="2.6"/>`;
+  for (let k = 0; k < (portrait ? 4 : 6); k++) s += `<g transform="translate(${(portrait ? 90 : 60) + k * (portrait ? 190 : 160)} ${hz + 135})"><path d="M0 0h54v-34l-27 -22l-27 22z" fill="#F2E2B8" stroke="${INK}" stroke-width="2.4"/><path d="M-6 -30L27 -60L60 -30" fill="#D9381E" stroke="${INK}" stroke-width="2.4"/><rect x="21" y="-20" width="12" height="20" fill="#7A5230"/></g>`;
+  s += `<path d="M${W * 0.5} ${H}Q${W * 0.45} ${gy + 40} ${W * 0.6} ${gy}" stroke="#EAD7A8" stroke-width="60" fill="none" stroke-linecap="round" opacity=".8"/>`;
+  s += tree(portrait ? 40 : 30, H * 0.9, 1.1, 3, true) + tree(portrait ? 730 : 990, H * 0.9, 1.1, 4, true);
+  const gdefs = '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox(W, H)}" preserveAspectRatio="xMidYMid slice">${defsSvg()}<defs>${glowDefs('#FFC866')}${boxClip(W, H)}${gdefs}</defs><g clip-path="url(#box)">${s}</g>${frame(W, H)}${grainOverlay(W, H, 0.28)}</svg>`;
+}
+Object.assign(CHAPTER_VIEW, { stair, green });

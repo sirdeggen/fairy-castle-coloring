@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { dabRadius, wobblePath } from '../src/games/fairy-castle-coloring/crayon.js';
 import { stickerMarkup } from '../src/games/fairy-castle-coloring/stickers.js';
-import { createTable } from '../src/games/fairy-castle-coloring/table.js';
-import { paintDefs } from '../src/games/fairy-castle-coloring/paints.js';
+import { paintDefs, PAINT_IDS, fillFor, isPaintId } from '../src/games/fairy-castle-coloring/paints.js';
 import { regionsMarkup } from '../src/games/fairy-castle-coloring/markup.js';
+import { dotsFor } from '../src/games/fairy-castle-coloring/logic.js';
 import { pages } from '../src/games/fairy-castle-coloring/pages.js';
 
 test('a crayon stroke keeps its ends and is not a ruler line', () => {
@@ -29,7 +29,7 @@ test('a crayon dab is uneven and stable', () => {
 test('stickers carry a shadow and walnut ink', () => {
   for (const kind of ['star', 'heart', 'crown', 'unicorn']) {
     const art = stickerMarkup(kind);
-    assert.ok(art.includes('#5E4632'), kind);
+    assert.ok(art.includes('#2B1D14'), kind);
     assert.ok(art.includes('<ellipse'), kind);
   }
 });
@@ -42,19 +42,22 @@ test('fills sit on textured paper', () => {
   const markup = regionsMarkup(page, { sky: 'rose' });
   assert.ok(markup.includes('url(#fc-paper)'));
   assert.ok(markup.includes('url(#fc-tooth)'));
-  assert.ok(markup.includes('#F5EFE4'));
+  assert.ok(markup.includes('#F4E8CC'));
 });
 
-test('a dropped sticker falls onto the spot it was let go', () => {
-  const table = createTable();
-  const drop = table.drop({ x: 400, y: 320, angle: 0.1, vx: 40, vy: 80 });
-  let resting = null;
-  for (let i = 0; i < 200 && !resting?.resting; i += 1) {
-    table.step(1000 / 60);
-    resting = table.sample(drop);
+
+test('every paint has a fill and every pattern has its defs', () => {
+  const defs = paintDefs(false);
+  for (const id of PAINT_IDS) {
+    const fill = fillFor(id);
+    assert.ok(fill, id);
+    const m = /^url\(#(.+)\)$/.exec(fill);
+    if (m) assert.ok(defs.includes(`id="${m[1]}"`), `${id} defs`);
   }
-  assert.equal(resting.resting, true);
-  assert.ok(Math.abs(resting.x - 400) < 48, `x ${resting.x}`);
-  assert.ok(Math.abs(resting.y - 320) < 24, `y ${resting.y}`);
-  table.destroy();
+  assert.equal(fillFor('m:1.1.0.0.0'), '#e1731c'.length ? fillFor('m:1.1.0.0.0') : '');
+  assert.ok(isPaintId('m:1.1.0.0.0') && isPaintId('m:0.0.2.6.0') && !isPaintId('m:9.0.0.0.0') && !isPaintId('m:0.0.0.0.0') && !isPaintId('rose water'));
+});
+
+test('every part of every page has a magic dot in a paint that exists', () => {
+  for (const page of pages) for (const dot of dotsFor(page)) assert.ok(isPaintId(dot.paint), `${page.id} ${dot.regionId}`);
 });

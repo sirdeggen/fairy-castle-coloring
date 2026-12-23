@@ -20,6 +20,7 @@ import {
   sunFace,
 } from './art-kit.js';
 import { morePages } from './pages-more.js';
+import { extraPages } from './pages-extra.js';
 import { INK } from './paints.js';
 
 function castlePage() {
@@ -441,4 +442,5 @@ export const pages = [
   palacePage(),
   balloonPage(),
   ...morePages,
+  ...extraPages,
 ];

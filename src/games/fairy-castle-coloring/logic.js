@@ -1,4 +1,4 @@
-import { MAGIC_IDS, PAINT_IDS, SIZES, STICKER_IDS } from './paints.js';
+import { isPaintId, SIZES, STICKER_IDS } from './paints.js';
 
 export const LIMITS = {
   history: 30,
@@ -29,7 +29,7 @@ export function clonePage(page) {
 }
 
 export function paintRegion(page, regionId, paintId) {
-  if (!REGION_ID.test(regionId) || !PAINT_IDS.has(paintId)) {
+  if (!REGION_ID.test(regionId) || !isPaintId(paintId)) {
     return { page, changed: false };
   }
   const prev = page.fills[regionId] ?? null;
@@ -190,13 +190,13 @@ export function sanitizeStore(raw, pageIds, bookIds = []) {
     const fills = {};
     if (page.fills && typeof page.fills === 'object') {
       for (const [regionId, paintId] of Object.entries(page.fills)) {
-        if (REGION_ID.test(regionId) && PAINT_IDS.has(paintId)) fills[regionId] = paintId;
+        if (REGION_ID.test(regionId) && isPaintId(paintId)) fills[regionId] = paintId;
       }
     }
     const strokes = [];
     if (Array.isArray(page.strokes)) {
       for (const stroke of page.strokes) {
-        if (!stroke || !PAINT_IDS.has(stroke.paint) || !SIZES.has(stroke.size)) continue;
+        if (!stroke || !isPaintId(stroke.paint) || !SIZES.has(stroke.size)) continue;
         const pts = sanitizePoints(stroke.pts);
         if (!pts) continue;
         strokes.push({ paint: stroke.paint, size: stroke.size, pts });
@@ -266,52 +266,14 @@ export function unpaintedRegions(page, fills = {}, brushed = []) {
   return countableRegions(page).filter((id) => !isPainted(fills[id]) && !brush.has(id));
 }
 
-/**
- * Pictures finished before stars existed (or in an older save) still earn
- * theirs: every page whose parts all have paint joins `done`. Returns the
- * page ids that were added.
- */
-export function settleDone(store, pageList) {
-  const added = [];
-  for (const page of pageList) {
-    const saved = store.pages[page.id];
-    if (!saved || store.done.includes(page.id)) continue;
-    if (pageProgress(page, saved.fills).done) added.push(page.id);
-  }
-  store.done.push(...added);
-  return added;
-}
-
 /** Magic Dots: one suggested paint per part. */
 export function dotsFor(page) {
   const dots = page.dots || {};
   return countableRegions(page)
-    .filter((id) => PAINT_IDS.has(dots[id]))
+    .filter((id) => isPaintId(dots[id]))
     .map((id) => ({ regionId: id, paint: dots[id] }));
 }
 
 export function dotsRemaining(page, fills = {}) {
   return dotsFor(page).filter((dot) => fills[dot.regionId] !== dot.paint);
-}
-
-/** Two magic paints to start with, one more for every finished picture. */
-export function magicUnlocked(doneCount) {
-  const count = Math.max(0, Math.floor(Number(doneCount) || 0));
-  return MAGIC_IDS.slice(0, Math.min(MAGIC_IDS.length, 2 + count));
-}
-
-/**
- * Filled progress pips. The first shows up with the first paint and the last
- * only when the picture is finished, so the row never looks done too early.
- */
-export function pipsFor(progress, count = 5) {
-  if (progress.done) return count;
-  if (!progress.painted) return 0;
-  return Math.min(count - 1, Math.max(1, Math.floor(progress.ratio * count)));
-}
-
-export function soundForPaint(paintId) {
-  if (paintId === 'glitter') return 'chime';
-  if (paintId === 'rainbow' || MAGIC_IDS.includes(paintId)) return 'golden';
-  return 'pop';
 }
