@@ -78,7 +78,7 @@ export function createBoard(host, p, opts = {}) {
       const I = info[id]; const far = Math.max(Math.hypot(from.x - I.bb.x0, from.y - I.bb.y0), Math.hypot(from.x - I.bb.x1, from.y - I.bb.y0), Math.hypot(from.x - I.bb.x0, from.y - I.bb.y1), Math.hypot(from.x - I.bb.x1, from.y - I.bb.y1));
       const ns = 'http://www.w3.org/2000/svg'; const circ = document.createElementNS(ns, 'circle'); circ.setAttribute('cx', from.x); circ.setAttribute('cy', from.y); circ.setAttribute('r', 0); circ.setAttribute('fill', c); rg.bloom.appendChild(circ);
       const t0 = performance.now(); rg.el.classList.add('painted'); const prev = rg.value;
-      const step = (t) => { const k = Math.min(1, (t - t0) / 450); const e = 1 - (1 - k) ** 3; circ.setAttribute('r', far * e + 1); if (k < 1 && circ.isConnected) requestAnimationFrame(step); else { circ.remove(); } };
+      const step = (t) => { const k = Math.max(0, Math.min(1, (t - t0) / 450)); // a frame stamp can precede t0: never a negative radius const e = 1 - (1 - k) ** 3; circ.setAttribute('r', far * e + 1); if (k < 1 && circ.isConnected) requestAnimationFrame(step); else { circ.remove(); } };
       rg.value = v; rg.fill.setAttribute('fill', prev !== undefined && prev !== null ? colourOf(p, prev) : 'transparent'); rg.pool.setAttribute('stroke', deeper(c, 0.45)); rg.el.querySelector('.under').setAttribute('fill', colourOf(p, prev) || UNPAINTED);
       requestAnimationFrame(step); setTimeout(() => { if (regs[id].value === v) setColour(id, v); }, 470);
     },
