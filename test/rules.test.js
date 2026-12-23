@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { PUZZLES } from '../src/games/fairy-castle-coloring/puzzles.js';
+import { evaluate, solve, hint, chromatic, propagationOnly, ids, given } from '../src/games/fairy-castle-coloring/rules.js';
+
+const by = Object.fromEntries(PUZZLES.map((p) => [p.id, p]));
+
+test('every stored solution settles its puzzle', () => {
+  for (const p of PUZZLES) assert.ok(evaluate(p, p.solution).done, `${p.id} stored solution`);
+});
+test('the solution counts in the data are the solver counts', () => {
+  for (const p of PUZZLES) { if (p.solutions > 2e6) continue; assert.equal(solve(p, {}, { limit: 1e9 }).count, p.solutions, p.id); }
+});
+test('a puzzle with fewer paints than the stored solution is not done', () => {
+  const p = by.p16; const s = { ...p.solution }; s.m0 = s.m1;
+  assert.ok(!evaluate(p, s).done);
+});
+test('the maps need three, four and four paints and cannot be done by propagation alone', () => {
+  assert.equal(chromatic(by.p16), 3); assert.equal(chromatic(by.p17), 4); assert.equal(chromatic(by.p18), 4);
+  for (const id of ['p15', 'p16', 'p17', 'p18']) assert.equal(propagationOnly(by[id]), false, id);
+});
+test('p17: the one gold leaf can only go to two lands', () => {
+  const lands = new Set();
+  for (const s of solve(by.p17, {}, { keep: 20 }).kept) for (const [id, v] of Object.entries(s)) if (v === 'G') lands.add(id);
+  assert.deepEqual([...lands].sort(), ['m2', 'm6']);
+});
+test('only the stored colours of a given region count: a given cannot be changed', () => {
+  const p = by.p18; assert.ok(evaluate(p, { ...p.solution, m0: 'L' }).off.includes('m0'));
+});
+
+function rng(seed) { return () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }; }
+test('the hint ladder always finishes, every step is legal, from random and blocked colourings', () => {
+  for (const p of PUZZLES) {
+    const R = rng(p.d * 977 + 13);
+    for (let trial = 0; trial < 12; trial++) {
+      const free = ids(p).filter((id) => !(id in given(p)));
+      const state = { ...given(p) };
+      for (const id of free) if (R() < 0.35) state[id] = p.solution[id];
+      for (const id of free) if (R() < 0.12) { const other = free[Math.floor(R() * free.length)]; state[id] = p.solution[other]; }
+      let steps = 0;
+      while (!evaluate(p, state).done && steps++ < 120) {
+        const h = hint(p, state, 3);
+        if (h.assign) for (const [id, v] of Object.entries(h.assign)) { assert.ok(!(id in given(p)) && state[id] === undefined, `${p.id} assigns a free region`); state[id] = v; }
+        else if (h.lift) { assert.ok(h.lift.length, `${p.id} lifts something`); for (const id of h.lift) { assert.ok(state[id] !== undefined && !(id in given(p))); delete state[id]; } }
+        else assert.fail(`${p.id}: empty hint`);
+      }
+      assert.ok(evaluate(p, state).done, `${p.id} finished from trial ${trial}`);
+    }
+  }
+});
