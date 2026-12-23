@@ -120,7 +120,10 @@ export function makeControls(p, api) {
       const want = (tot * n) / d; const mark = horizontal ? el('path', { d: `M${rx + want * cell} ${ry + li * laneT - 3}V${ry + (li + 1) * laneT + 3}`, stroke: '#F8E7A0', 'stroke-width': 3, 'stroke-dasharray': '4 3' }) : el('path', { d: `M${rx + li * laneT - 3} ${ry + rh - want * cell}H${rx + (li + 1) * laneT + 3}`, stroke: '#F8E7A0', 'stroke-width': 3, 'stroke-dasharray': '4 3' });
       lg.appendChild(mark);
       const sw = horizontal ? [rx0 + 16, ry + li * laneT + laneT / 2] : [rx + li * laneT + laneT / 2, ry - 20]; g.appendChild(el('circle', { cx: sw[0], cy: sw[1], r: 11, fill: PAINT_HEX[k2], stroke: INK, 'stroke-width': 2.4 }));
-      const lab = el('text', { x: horizontal ? rx0 + 36 : rx + li * laneT + laneT / 2, y: horizontal ? ry + li * laneT + laneT / 2 + 8 : ry + rh + 28, 'text-anchor': horizontal ? 'start' : 'middle', 'font-size': 22, fill: '#2B1D14', stroke: '#F8E7A0', 'stroke-width': 4, 'paint-order': 'stroke', style: 'font-family:Andika,sans-serif;font-weight:700' }); lab.textContent = `${n}/${d}`; g.appendChild(lab);
+      // four or more lanes in a tall ruler: the fractions sit in a small 2 x 2 key under it, each beside its own swatch, so no two labels touch
+      const key = !horizontal && lanes.length > 3; const kx = rx0 - 6 + (li % 2) * 74, ky = ry + rh + 38 + Math.floor(li / 2) * 36;
+      if (key) g.appendChild(el('circle', { cx: kx + 12, cy: ky - 8, r: 10, fill: PAINT_HEX[k2], stroke: INK, 'stroke-width': 2.4 }));
+      const lab = el('text', { x: key ? kx + 28 : horizontal ? rx0 + 36 : rx + li * laneT + laneT / 2, y: key ? ky : horizontal ? ry + li * laneT + laneT / 2 + 8 : ry + rh + 28, 'text-anchor': horizontal || key ? 'start' : 'middle', 'font-size': 22, fill: '#2B1D14', stroke: '#F8E7A0', 'stroke-width': 4, 'paint-order': 'stroke', style: 'font-family:Andika,sans-serif;font-weight:700' }); lab.textContent = `${n}/${d}`; g.appendChild(lab);
       const cap = el('path', { d: horizontal ? `M${rx + want * cell + 4} ${ry + li * laneT + 2}h10v${laneT - 4}h-10z` : `M${rx + li * laneT + 2} ${ry + rh - want * cell - 14}h${laneT - 4}v10h-${laneT - 4}z`, fill: 'url(#t-gold)', stroke: INK, 'stroke-width': 1.6, opacity: 0 }); lg.appendChild(cap);
       lane[k2] = { squares, cap, lab };
     });

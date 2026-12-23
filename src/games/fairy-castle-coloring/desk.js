@@ -30,7 +30,7 @@ export function show(ctx, { puzzle: id }) {
   const resume = save.progress && save.progress.puzzle === p.id ? save.progress : null;
   let values = { ...G }; let shells = [null, null, null]; let active = 0; let brush = null; let undo = [];
   if (resume) { Object.assign(values, resume.state); shells = resume.shells.map(clone); undo = resume.undo.map((u) => ({ ...u })); brush = clone(resume.brush ?? null); }
-  let solved = false; let hintLevel = 0; let tries = {}; let idleAt = performance.now(); let stopRead = () => {}; let lastWig = 0; let destroyed = false;
+  let solved = false; let hintLevel = 0; let tries = {}; let idleAt = performance.now(); let stopRead = () => {}; let lastWig = -Infinity; let destroyed = false;
   const supply = p.supply || null; const supplyLeft = (code) => (supply && supply[code] !== undefined ? supply[code] - Object.entries(values).filter(([k, v]) => v === code && !(k in G)).length - Object.keys(G).filter((k) => G[k] === code).length : Infinity);
 
   // ---------- DOM

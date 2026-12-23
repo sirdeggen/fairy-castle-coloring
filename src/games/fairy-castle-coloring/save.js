@@ -64,7 +64,7 @@ export function sanitizeStory(raw) {
   const at = raw.at && typeof raw.at === 'object' ? raw.at : {};
   s.at = { scene: ['title', 'prologue', 'card', 'ritual', 'desk', 'tilebox', 'choice', 'gift', 'rest', 'book', 'epilogue'].includes(at.scene) ? at.scene : 'title', chapter: Number.isInteger(at.chapter) ? Math.max(1, Math.min(7, at.chapter)) : s.chapter, puzzle: byId.has(at.puzzle) ? at.puzzle : null };
   const pr = raw.progress && typeof raw.progress === 'object' ? raw.progress : null;
-  if (pr && byId.has(pr.puzzle) && !s.done.includes(pr.puzzle)) { const p = byId.get(pr.puzzle);
+  if (pr && byId.has(pr.puzzle)) { const p = byId.get(pr.puzzle);
     const shells = Array.isArray(pr.shells) ? pr.shells.slice(0, 3).map((r) => (validValue({ kind: 'match', pots: ['V', 'O', 'L', 'C', 'K'] }, '', r) ? r : null)) : [];
     const undo = Array.isArray(pr.undo) ? pr.undo.filter((u) => u && UNDO_KINDS.includes(u.t)).slice(-60) : [];
     const b = pr.brush; const brush = Array.isArray(b) ? (validValue({ kind: 'match', pots: ['V', 'O', 'L', 'C', 'K'] }, '', b) ? b.slice() : null) : typeof b === 'string' && /^[VOLCKMG]$/.test(b) ? b : null;
