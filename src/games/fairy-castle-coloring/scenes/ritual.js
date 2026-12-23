@@ -4,6 +4,8 @@ import { placed, footer, speak, lineEl } from './stage.js';
 import { sealHtml, plaqueHtml } from '../art/ui.js';
 import { potSvg, POT_NAME } from '../deskui.js';
 import { INK } from '../art/svg.js';
+import { woodTop } from '../art/scriptorium.js';
+import { benchHtml } from './bench.js';
 
 const KIND = { lapis: 'grind', malachite: 'grind', vermilion: 'grind', ochre: 'grind', chalk: 'grind', soot: 'soot', gold: 'gold' };
 const POT = { lapis: 'L', malachite: 'M', vermilion: 'V', ochre: 'O', chalk: 'C', soot: 'K', gold: 'G' };
@@ -17,7 +19,8 @@ export function show(ctx, { ritual = 'lapis', chapter, again = false, back = nul
   if (!again) ctx.at('ritual', ch); ctx.backdrop(`room${CH[ritual] || 1}`);
   const slab = portrait ? { x: 61, y: 225, w: 646, h: 390 } : { x: 225, y: 140, w: 492, h: 430 }; const cx = slab.x + slab.w / 2, cy = slab.y + slab.h / 2;
   const potPos = portrait ? { x: 520, y: 636 } : { x: 790, y: 300 };
-  let art = `<div class="slab" style="left:${slab.x}px;top:${slab.y}px;width:${slab.w}px;height:${slab.h}px"></div>`;
+  const bench = portrait ? [0, 196, W, 700] : [150, 128, 830, 512];
+  let art = benchHtml(bench, CH[ritual] || 1, portrait) + `<div class="slab" style="left:${slab.x}px;top:${slab.y}px;width:${slab.w}px;height:${slab.h}px"></div>`;
   art += `<div class="ritpot" data-test="ritpot" style="left:${potPos.x}px;top:${potPos.y}px">${potSvg(POT[ritual])}<span class="ritname">${POT_NAME[POT[ritual]]}</span><i class="mound"></i></div>`;
   art += `<svg class="ritsvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="left:0;top:0"></svg>`;
   box.innerHTML = art + placed(ctx, 'person', 'audrey', 'working', portrait ? 0.12 : 0.1, portrait ? 0.97 : 0.95, portrait ? 0.28 : 0.4) + footer(ctx, { skip: true, nextHidden: true });
@@ -30,7 +33,7 @@ export function show(ctx, { ritual = 'lapis', chapter, again = false, back = nul
     const nx = box.querySelector('[data-test=next]'); nx.style.display = '';
   };
   svg.style.pointerEvents = 'none'; const slabEl = box.querySelector('.slab'); slabEl.style.touchAction = 'none';
-  slabEl.innerHTML = `<svg viewBox="0 0 ${slab.w} ${slab.h}" width="${slab.w}" height="${slab.h}" aria-hidden="true" style="position:absolute;left:0;top:0"><rect x="14" y="14" width="${slab.w - 28}" height="${slab.h - 28}" rx="20" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3"/><ellipse cx="${slab.w / 2}" cy="${slab.h / 2 + 8}" rx="${slab.w * 0.36}" ry="${slab.h * 0.34}" fill="#6E6A7C" opacity=".5"/><ellipse cx="${slab.w / 2}" cy="${slab.h / 2}" rx="${slab.w * 0.34}" ry="${slab.h * 0.31}" fill="#A7A2B6" opacity=".9"/>${Array.from({ length: 140 }, (_, i) => `<circle cx="${(i * 97 + 31) % slab.w}" cy="${(i * 61 + 17) % slab.h}" r="${1 + (i % 3) * 0.7}" fill="${i % 3 ? '#fff' : '#3A3648'}" opacity="${0.18 + (i % 5) * 0.06}"/>`).join('')}<path d="M40 ${slab.h * 0.3}Q${slab.w * 0.3} ${slab.h * 0.2} ${slab.w * 0.5} ${slab.h * 0.32}T${slab.w - 40} ${slab.h * 0.26}" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none"/></svg>`;
+  slabEl.innerHTML = `<svg viewBox="0 0 ${slab.w} ${slab.h}" width="${slab.w}" height="${slab.h}" aria-hidden="true" style="position:absolute;left:0;top:0"><rect x="12" y="12" width="${slab.w - 24}" height="${slab.h - 24}" rx="14" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"/><ellipse cx="${slab.w / 2}" cy="${slab.h / 2 + 6}" rx="${slab.w * 0.37}" ry="${slab.h * 0.35}" fill="#5E5A70" opacity=".32"/><ellipse cx="${slab.w / 2}" cy="${slab.h / 2}" rx="${slab.w * 0.35}" ry="${slab.h * 0.325}" fill="#E7E3EE" stroke="#8E8A9C" stroke-width="3"/><ellipse cx="${slab.w / 2}" cy="${slab.h / 2 - 4}" rx="${slab.w * 0.31}" ry="${slab.h * 0.28}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>${[[0.08, 0.18, 0.4, 0.05, 0.62, 0.3, 0.95, 0.12], [0.02, 0.62, 0.3, 0.7, 0.55, 0.55, 0.9, 0.82], [0.18, 0.95, 0.3, 0.8, 0.45, 0.9, 0.7, 0.96]].map(([x0, y0, x1, y1, x2, y2, x3, y3], k) => `<path d="M${x0 * slab.w} ${y0 * slab.h}C${x1 * slab.w} ${y1 * slab.h} ${x2 * slab.w} ${y2 * slab.h} ${x3 * slab.w} ${y3 * slab.h}" stroke="#5E5A70" stroke-opacity="${0.5 - k * 0.1}" stroke-width="${2.6 - k * 0.5}" fill="none" stroke-linecap="round"/>`).join('')}${Array.from({ length: 90 }, (_, i) => `<circle cx="${(i * 97 + 31) % slab.w}" cy="${(i * 61 + 17) % slab.h}" r="${0.8 + (i % 3) * 0.6}" fill="${i % 3 ? '#fff' : '#3A3648'}" opacity="${0.14 + (i % 5) * 0.05}"/>`).join('')}</svg>`;
   const local = (e) => { const r = box.getBoundingClientRect(); const k = r.width / W; return [(e.clientX - r.left) / k, (e.clientY - r.top) / k]; };
   if (kind === 'grind') {
     mk('ellipse', { cx, cy: cy + 8, rx: 70, ry: 24, fill: '#000', opacity: 0.18 });

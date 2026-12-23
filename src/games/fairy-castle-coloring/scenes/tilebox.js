@@ -3,6 +3,7 @@ import { advance } from '../story.js';
 import { placed, footer, speak } from './stage.js';
 import { potCell } from '../layout.js';
 import { INK, f1 } from '../art/svg.js';
+import { trayHtml } from '../art/scriptorium.js';
 
 const SHAPES = ['square', 'triangle', 'hexagon', 'pentagon', 'circle'];
 const COL = { square: '#2E8B5B', triangle: '#D9381E', hexagon: '#D9A93A', pentagon: '#7A4FA8', circle: '#E3AC1E' };
@@ -11,11 +12,12 @@ const poly = (n, r, rot = -Math.PI / 2) => Array.from({ length: n }, (_, k) => [
 /** Slots of each lattice, in floor units: the places a tile of that kind can land. */
 export function slotsOf(shape, cols = 4, rows = 3) {
   const out = []; const w = cols * S, h = rows * S;
+  // every lattice reaches one tile past each edge, and the floor clips what hangs over: edge tiles are cut, so no sliver is ever left
   if (shape === 'square') for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) out.push({ x: S / 2 + i * S, y: S / 2 + j * S });
-  else if (shape === 'triangle') { const th = S * 0.866; for (let j = 0; j < Math.floor(h / th); j++) for (let k = 0; k < cols * 2; k++) { const up = (k + j) % 2 === 0; out.push({ x: S / 2 + k * (S / 2), y: j * th + (up ? (2 * th) / 3 : th / 3), up }); } }
-  else if (shape === 'hexagon') { const a = S / 1.732; for (let j = 0; j < 4; j++) for (let i = 0; i < cols + 1; i++) out.push({ x: S / 2 + i * S - (j % 2 ? 0 : S / 2) + (j % 2 ? 0 : 0), y: a + j * a * 1.5 }); }
+  else if (shape === 'triangle') { const th = S * 0.866; for (let j = -1; j <= Math.ceil(h / th); j++) for (let k = -2; k <= cols * 2 + 1; k++) { const up = (((k + j) % 2) + 2) % 2 === 0; out.push({ x: k * (S / 2), y: j * th + (up ? (2 * th) / 3 : th / 3), up }); } }
+  else if (shape === 'hexagon') { const a = S / 1.732; for (let j = -1; j <= Math.ceil(h / (a * 1.5)); j++) for (let i = -1; i <= cols + 1; i++) out.push({ x: i * S + (((j % 2) + 2) % 2 ? S / 2 : 0), y: a + j * a * 1.5 }); }
   else { const g = S * 0.95; for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) out.push({ x: S / 2 + i * g + 4, y: S / 2 + j * g + 4 }); }
-  return out.filter((q) => q.x > 0 && q.x < w + S / 2 && q.y > 0 && q.y < h + S / 2);
+  return out.filter((q) => q.x > -S / 2 && q.x < w + S / 2 && q.y > -S / 2 && q.y < h + S / 2);
 }
 export function tileSvg(shape, x, y, up = true) {
   const a = S / 1.732; let d;
@@ -31,8 +33,8 @@ export function show(ctx) {
   const { box, save, portrait } = ctx; const W = ctx.BW, H = ctx.BH; ctx.at('tilebox', 5); ctx.backdrop('room5');
   const fw = 4 * S, fh = 3 * S; const pad = 16; const scale = portrait ? 1.1 : 1.05; const fx = portrait ? (W - fw * scale) / 2 : 150, fy = portrait ? 130 : 110;
   const potCells = SHAPES.map((_, i) => potCell(portrait, i));
-  box.innerHTML = `<div class="floorpatch" style="left:${fx - pad}px;top:${fy - pad}px;width:${fw * scale + pad * 2}px;height:${fh * scale + pad * 2}px"><svg class="floor" viewBox="0 0 ${fw} ${fh}" data-test="floor"><rect width="${fw}" height="${fh}" fill="#14286E"/><rect width="${fw}" height="${fh}" fill="url(#t-lapis)" opacity=".9"/><g class="tiles"></g></svg></div>`
-    + `<div class="panel" style="${portrait ? 'left:254px;top:560px;width:456px;height:230px' : 'left:738px;top:106px;width:276px;height:524px'}"></div>`
+  box.innerHTML = `<div class="floorpatch" style="left:${fx - pad}px;top:${fy - pad}px;width:${fw * scale + pad * 2}px;height:${fh * scale + pad * 2}px"><svg class="floor" viewBox="0 0 ${fw} ${fh}" data-test="floor"><defs><clipPath id="floorclip"><rect width="${fw}" height="${fh}"/></clipPath></defs><rect width="${fw}" height="${fh}" fill="#2A1F16"/><rect width="${fw}" height="${fh}" fill="url(#t-grain)" opacity=".5"/><path d="M0 ${fh / 2}H${fw}M${fw / 2} 0V${fh}" stroke="#F8E7A0" stroke-opacity=".1" stroke-width="2" stroke-dasharray="4 12"/><g class="tiles" clip-path="url(#floorclip)"></g></svg></div>`
+    + (portrait ? trayHtml(254, 556, 464, 138) : trayHtml(738, 106, 276, 298))
     + SHAPES.map((s, i) => `<button class="pot chipb" data-test="chip:${s}" data-shape="${s}" style="left:${potCells[i].pot[0]}px;top:${potCells[i].pot[1] - (portrait ? 108 : 0)}px;width:72px;height:72px" aria-label="${s} tile">${chipIcon(s)}</button><span class="chiplab" style="left:${potCells[i].x}px;top:${potCells[i].pot[1] + 72 + 4 - (portrait ? 108 : 0)}px">${s[0].toUpperCase() + s.slice(1)}</span>`).join('')
     + placed(ctx, 'person', 'audrey', 'thinking', portrait ? 0.1 : 0.08, portrait ? 0.97 : 0.95, portrait ? 0.3 : 0.4) + footer(ctx, { skip: true, nextHidden: true });
   box.querySelectorAll('.chiplab').forEach((e) => { e.style.cssText += ';position:absolute;width:88px;text-align:center;font:700 15px/24px Andika,sans-serif;background:var(--vellum) #F4E8CC;border:2px solid #5A3A0A;border-radius:4px;color:#2B1D14'; });
@@ -41,14 +43,16 @@ export function show(ctx) {
   const mark = () => box.querySelectorAll('.chipb').forEach((b) => b.classList.toggle('sel', b.dataset.shape === cur)); mark();
   box.querySelectorAll('.chipb').forEach((b) => ctx.press(`chip:${b.dataset.shape}`, () => { if (cur !== b.dataset.shape) { for (const k of Object.keys(tiled)) delete tiled[k]; g.innerHTML = ''; } cur = b.dataset.shape; mark(); }));
   const say = (id) => { if (said[id]) return; said[id] = 1; stop(); stop = speak(ctx, [id]); };
-  function stamp(e) {
+  let lastKey = null;
+  function stamp(e, dragging = false) {
     const r = floor.getBoundingClientRect(); const k = fw / r.width; const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k; const slots = slotsOf(cur); let best = null, bd = 1e9; for (const q of slots) { const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = q; } }
-    if (!best) return; const key = `${best.x.toFixed(0)},${best.y.toFixed(0)}`; tiled[key] = { shape: cur, x: best.x, y: best.y, up: best.up };
+    if (!best) return; const key = `${best.x.toFixed(0)},${best.y.toFixed(0)}`; if (dragging && key === lastKey) return; lastKey = key; tiled[key] = { shape: cur, x: best.x, y: best.y, up: best.up };
     g.innerHTML = Object.values(tiled).map((t) => tileSvg(t.shape, t.x, t.y, t.up)).join(''); ctx.score.event('pot'); tried.add(cur);
     if (cur === 'circle') say('c5.tile3'); if (cur === 'pentagon') say('c5.tile4');
     const fit = ['square', 'triangle', 'hexagon'].filter((s2) => tried.has(s2)); if (fit.length === 3) { say('c5.tile2'); ctx.timer(() => say('c5.bees'), 3500); box.querySelector('[data-test=next]').style.display = ''; save.seen.rituals.tiles = 1; ctx.flush(); }
   }
-  floor.addEventListener('pointerdown', (e) => { e.preventDefault(); stamp(e); });
+  let down = false; floor.addEventListener('pointerdown', (e) => { e.preventDefault(); down = true; lastKey = null; floor.setPointerCapture?.(e.pointerId); stamp(e); });
+  floor.addEventListener('pointermove', (e) => { if (down) stamp(e, true); }); floor.addEventListener('pointerup', () => { down = false; }); floor.addEventListener('pointercancel', () => { down = false; });
   ctx.press('skip', () => { save.seen.rituals.tiles = 1; ctx.flush(); const r = advance(save, 5); ctx.go(r.scene, r); }); ctx.press('next', () => { const r = advance(save, 5); ctx.go(r.scene, r); });
   return { destroy: () => stop(), state: () => ({ tried: [...tried] }), next: () => { const nx = box.querySelector('[data-test=next]'); const pick = nx.style.display === 'none' ? box.querySelector('[data-test=skip]') : nx; const r = pick.getBoundingClientRect(); return { do: 'tap', from: { x: r.left + r.width / 2, y: r.top + r.height / 2 }, why: 'skip' }; } };
 }
