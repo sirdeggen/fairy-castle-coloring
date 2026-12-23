@@ -2,8 +2,8 @@ import { attrs } from './art-kit.js';
 import { regionParts } from './geometry.js';
 import { INK, PAPER, fillFor } from './paints.js';
 
-const HALO = 20;
-const LINE = 10;
+const HALO = 16;
+const LINE = 6.5; // a pen line, not a brush line: the free pages are manuscript line-art
 
 /**
  * Region fills in z-order. With `lines`, each part also carries its outline
@@ -63,6 +63,7 @@ export function linesMarkup(page, maskId = 'fc-linemask') {
     </defs>
     <rect x="0" y="0" width="1000" height="750" fill="${INK}" opacity=".4" mask="url(#${maskId})" transform="translate(2.2 2.2)"/>
     <rect x="0" y="0" width="1000" height="750" fill="${INK}" mask="url(#${maskId})"/>
+    ${pageBorder()}
   `;
 }
 
@@ -87,4 +88,10 @@ export function glowMarkup(page, ids, maskId = 'fc-glowmask', color = '#fff3a6')
     </defs>
     <rect x="0" y="0" width="1000" height="750" fill="${color}" mask="url(#${maskId})"/>
   `;
+}
+
+/** The ruled margin of a manuscript leaf: a double rule in the ink, a gold fillet, and a small flower and vine in each corner. Never takes a tap. */
+export function pageBorder() {
+  const corner = (x, y, sx, sy) => `<g transform="translate(${x} ${y}) scale(${sx} ${sy})"><path d="M0 0Q34 4 52 30Q30 22 0 34" fill="none" stroke="#2E8B5B" stroke-width="3.6" stroke-linecap="round"/><path d="M8 8Q18 26 42 34" fill="none" stroke="#2E8B5B" stroke-width="2.4" stroke-linecap="round"/><circle cx="52" cy="32" r="6" fill="#D9381E" stroke="${INK}" stroke-width="1.6"/><circle cx="12" cy="12" r="8" fill="#D6A435" stroke="${INK}" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="#F8E7A0"/></g>`;
+  return `<g class="pageborder" pointer-events="none"><rect x="10" y="10" width="980" height="730" fill="none" stroke="${INK}" stroke-width="2.4" stroke-opacity=".75"/><rect x="18" y="18" width="964" height="714" fill="none" stroke="${INK}" stroke-width="1.2" stroke-opacity=".6"/><rect x="14" y="14" width="972" height="722" fill="none" stroke="#D6A435" stroke-width="2.4" stroke-opacity=".8"/>${corner(22, 22, 1, 1)}${corner(978, 22, -1, 1)}${corner(22, 728, 1, -1)}${corner(978, 728, -1, -1)}</g>`;
 }

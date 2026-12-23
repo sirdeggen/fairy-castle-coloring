@@ -4,7 +4,7 @@ import { mixRGB, hex } from './mix.js';
 import { textures } from './art/textures.js';
 
 export const PAPER = '#F4E8CC';
-export const INK = '#2B1D14';
+export const INK = '#3A2414'; // sepia pen ink
 const MIX = /^m:([0-8])\.([0-8])\.([0-8])\.([0-8])\.([0-8])$/;
 
 export const PAINTS = [

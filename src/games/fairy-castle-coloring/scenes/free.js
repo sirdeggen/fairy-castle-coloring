@@ -16,7 +16,8 @@ import { mulberry } from '../art/svg.js';
 
 const CODE = { vermilion: 'V', ochre: 'O', lapis: 'L', chalk: 'C', soot: 'K', malachite: 'M', gold: 'G' };
 const IDX = { V: 0, O: 1, L: 2, C: 3, K: 4 };
-const TOOLS = [['fill', 'Fill', 'fill'], ['s', 'Small', 'size1'], ['m', 'Medium', 'size2'], ['l', 'Large', 'size3'], ['sticker', 'Stickers', 'sticker'], ['dots', 'Colour key', 'key'], ['wand', 'Show a part', 'wand']];
+const ARIA = { dots: 'Colour key', wand: 'Show a part' };
+const TOOLS = [['fill', 'Fill', 'fill'], ['s', 'Small', 'size1'], ['m', 'Medium', 'size2'], ['l', 'Large', 'size3'], ['sticker', 'Stickers', 'sticker'], ['dots', 'Key', 'key'], ['wand', 'Part', 'wand']];
 const byId = Object.fromEntries(pages.map((p) => [p.id, p]));
 
 export function show(ctx, { back = null } = {}) {
@@ -32,7 +33,7 @@ export function show(ctx, { back = null } = {}) {
   let h = portrait ? trayHtml(12, 758, 744, 246) : trayHtml(738, 106, 276, 420) + trayHtml(738, 524, 276, 104);
   h += `<div class="leaf" style="left:${R.leaf[0]}px;top:${R.leaf[1]}px;width:${R.leaf[2]}px;height:${R.leaf[3]}px">${leafFrame(R.leaf[2], R.leaf[3])}</div>`;
   h += `<div class="fp-board" style="left:${fb.x}px;top:${fb.y}px;width:${fb.w}px;height:${fb.h}px"><svg class="fp-fills" viewBox="0 0 1000 750"></svg><canvas class="fp-ink"></canvas><svg class="fp-lines" viewBox="0 0 1000 750"></svg><svg class="fp-top" viewBox="0 0 1000 750"></svg></div>`;
-  h += TOOLS.map(([id, word, icon], i) => { const [x, y] = toolPos(i); return `<button class="tool" data-test="tool:${id}" style="left:${x}px;top:${y}px" aria-label="${word}" aria-pressed="false">${iconSvg(icon, { size: 36 })}<span>${word}</span></button>`; }).join('');
+  h += TOOLS.map(([id, word, icon], i) => { const [x, y] = toolPos(i); return `<button class="tool" data-test="tool:${id}" style="left:${x}px;top:${y}px" aria-label="${ARIA[id] || word}" aria-pressed="false">${iconSvg(icon, { size: 36 })}<span>${word}</span></button>`; }).join('');
   h += POT_PAINTS.map((pp, i) => { const c = CODE[pp.id]; const pos = potPos(i); const cell = { pot: pos.pot, tag: pos.tag }; return `<button class="pot" data-test="pot:${c}" data-paint="${pp.id}" style="left:${cell.pot[0]}px;top:${cell.pot[1]}px" aria-label="${pp.name} pot">${potSvg(c)}</button><button class="potname" data-test="info:${c}" style="left:${cell.tag[0]}px;top:${cell.tag[1]}px" aria-label="About ${pp.name.toLowerCase()}"><span>${pp.name}</span><i aria-hidden="true">i</i></button>`; }).join('');
   h += [0, 1, 2].map((i) => `<button class="shell" data-test="shell:${i}" style="left:${shellPos(i)[0]}px;top:${shellPos(i)[1]}px" aria-label="Shell ${i + 1}">${shellSvg(null, false)}</button>`).join('');
   h += `<div class="toast" data-test="scroll"><p class="line" aria-live="polite"></p></div>`;

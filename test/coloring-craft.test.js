@@ -46,6 +46,13 @@ test('fills sit on textured paper', () => {
 });
 
 
+test('the paper tooth never hides a fill: it is a light multiply rect, not an opaque pattern', () => {
+  const defs = paintDefs(false); const tooth = defs.match(/<pattern id="fc-tooth"[^>]*>/)[0];
+  assert.ok(!/opacity/.test(tooth), 'a pattern element ignores opacity, so an attribute there is painted solid');
+  const markup = regionsMarkup(pages[0], { sky: 'rose' }); const rect = markup.match(/<rect class="fc-tooth"[^>]*>/)[0];
+  const o = +rect.match(/ opacity="([\d.]+)"/)[1]; assert.ok(o > 0 && o <= 0.3, `tooth opacity ${o}`); assert.ok(/mix-blend-mode:\s*multiply/.test(rect));
+});
+
 test('every paint has a fill and every pattern has its defs', () => {
   const defs = paintDefs(false);
   for (const id of PAINT_IDS) {
