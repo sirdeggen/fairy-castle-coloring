@@ -1,18 +1,8 @@
 export const meta = {
   id: 'fairy-castle-coloring',
   name: 'Castle',
-  hue: '#d7a6ff',
+  hue: '#1F3FA8',
   icon: `
-    <svg viewBox="0 0 160 150" aria-hidden="true">
-      <ellipse cx="80" cy="126" rx="58" ry="14" fill="#9DB08F"/>
-      <polygon points="28,86 50,48 72,86" fill="#C98A6A" stroke="#5E4632" stroke-width="3" stroke-linejoin="round"/>
-      <polygon points="88,78 114,36 140,78" fill="#93AAB7" stroke="#5E4632" stroke-width="3" stroke-linejoin="round"/>
-      <rect x="36" y="80" width="32" height="40" rx="4" fill="#F5EFE4" stroke="#5E4632" stroke-width="3"/>
-      <rect x="82" y="72" width="46" height="48" rx="6" fill="#E6D5B8" stroke="#5E4632" stroke-width="3"/>
-      <rect x="46" y="92" width="12" height="16" rx="2" fill="#93AAB7"/>
-      <rect x="96" y="86" width="14" height="20" rx="2" fill="#93AAB7"/>
-      <rect x="114" y="42" width="3" height="14" fill="#5E4632"/>
-      <path d="M114 42 h16 l-4 8 h-12 z" fill="#D4A857" stroke="#5E4632" stroke-width="2" stroke-linejoin="round"/>
-    </svg>
+    <svg viewBox="0 0 160 150" aria-hidden="true"><g transform="translate(9.6 4.6) scale(2.2)"><defs>    <linearGradient id="fcbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0C1A4A"/><stop offset="0.6" stop-color="#1F3FA8"/><stop offset="1" stop-color="#6C86D8"/></linearGradient>    <linearGradient id="fcau" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8E7A0"/><stop offset="0.45" stop-color="#D6A435"/><stop offset="1" stop-color="#8A5A12"/></linearGradient>  </defs>  <rect width="64" height="64" rx="14" fill="url(#fcbg)"/>  <rect x="2.5" y="2.5" width="59" height="59" rx="12" fill="none" stroke="url(#fcau)" stroke-width="2"/>  <circle cx="32" cy="36" r="17" fill="#F7C98B" opacity="0.85"/>  <circle cx="32" cy="38" r="10.5" fill="url(#fcau)"/>  <path d="M0 52 C14 44 26 48 32 46 C42 44 52 48 64 44 V64 H0Z" fill="#2E8B5B"/>  <path d="M0 57 C16 51 30 56 44 52 C52 50 58 52 64 51 V64 H0Z" fill="#145A3A"/>  <g fill="url(#fcau)" stroke="#2B1D14" stroke-width="1.1" stroke-linejoin="round">    <path d="M24 50 V30 h3 v-3 h3 v3 h4 v-3 h3 v3 h3 V50Z"/>    <path d="M17 51 V36 h3 v-2 h3 v2 h2 V51Z"/>    <path d="M39 51 V36 h2 v-2 h3 v2 h3 V51Z"/>  </g>  <path d="M24 30 L32 14 L40 30Z" fill="#D9381E" stroke="#2B1D14" stroke-width="1.1" stroke-linejoin="round"/>  <path d="M32 14 V7" stroke="#2B1D14" stroke-width="1.2"/><path d="M32 7 h8 l-2.5 2.5 L40 12 h-8Z" fill="#D6A435" stroke="#2B1D14" stroke-width="0.9" stroke-linejoin="round"/>  <path d="M28.5 50 V43 a3.5 3.5 0 0 1 7 0 V50Z" fill="#14286E"/>  <circle cx="14" cy="14" r="1.4" fill="#F8E7A0"/><circle cx="52" cy="20" r="1.1" fill="#F8E7A0"/><circle cx="9" cy="30" r="0.9" fill="#F8E7A0"/><circle cx="55" cy="36" r="1" fill="#F8E7A0"/></g></svg>
   `,
 };
