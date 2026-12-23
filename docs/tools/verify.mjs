@@ -1,7 +1,7 @@
 // Reads docs/DESIGN.md, checks what is in it, prints the report. Run: node docs/tools/verify.mjs [--write]
 // --write puts the report between the verify markers of the doc. Without it, the report is compared with the doc's copy.
 import fs from 'node:fs';
-import { solve, evaluate, hint, chromatic, propagationOnly, ids, periodsOf } from './rules.mjs';
+import { solve, evaluate, hint, chromatic, propagationOnly, ids, periodsOf, mixStep } from './rules.mjs';
 import { labOf, dE, TOL } from './colour.mjs';
 import { rng } from './voronoi.mjs';
 import { hex, mixRGB } from './colour.mjs';
@@ -12,6 +12,20 @@ const block = between('<!-- puzzle-data:start -->', '<!-- puzzle-data:end -->').
 const puzzles = block.split('\n').filter(Boolean).map((l) => JSON.parse(l));
 const out = []; const say = (s) => out.push(s); let bad = 0; const fail = (m) => { bad++; say(`FAIL ${m}`); };
 
+
+// ---- how big is the smallest paintable region on the leaf? Leaf boxes of section 6.5: landscape 584 x 553, portrait 676 x 584 (CSS px at 1024x768 and 768x1024)
+const LEAF = { landscape: [584, 553], portrait: [676, 584] };
+const circle = (cx, cy, r, n = 28) => Array.from({ length: n }, (_, k) => [cx + r * Math.cos((6.2832 * k) / n), cy + r * Math.sin((6.2832 * k) / n)]);
+function flatten(d) { const t = d.match(/[MLCZ]|-?\d+\.?\d*/g); const pts = []; let i = 0, cmd = '', x = 0, y = 0; while (i < t.length) { if (/[MLCZ]/.test(t[i])) cmd = t[i++]; if (cmd === 'Z') continue; if (cmd === 'M' || cmd === 'L') { x = +t[i++]; y = +t[i++]; pts.push([x, y]); } else if (cmd === 'C') { const c = [0, 1, 2, 3, 4, 5].map(() => +t[i++]); for (let s = 1; s <= 12; s++) { const u = s / 12, w = 1 - u; pts.push([w ** 3 * x + 3 * w * w * u * c[0] + 3 * w * u * u * c[2] + u ** 3 * c[4], w ** 3 * y + 3 * w * w * u * c[1] + 3 * w * u * u * c[3] + u ** 3 * c[5]]); } x = c[4]; y = c[5]; } } return pts; }
+function polysOf(r, p) { if (r.cells) return r.cells.map(([c, k]) => { const u = p.unit; return [[u.x + c * u.size, u.y + k * u.size], [u.x + (c + 1) * u.size, u.y + k * u.size], [u.x + (c + 1) * u.size, u.y + (k + 1) * u.size], [u.x + c * u.size, u.y + (k + 1) * u.size]]; }); return r.shapes.map((s) => s.t === 'rect' ? [[s.x, s.y], [s.x + s.w, s.y], [s.x + s.w, s.y + s.h], [s.x, s.y + s.h]] : s.t === 'circle' ? circle(s.cx, s.cy, s.r) : s.t === 'ellipse' ? circle(0, 0, 1).map(([a, b]) => [s.cx + a * s.rx, s.cy + b * s.ry]) : s.t === 'poly' ? s.pts : flatten(s.d)); }
+const inside = (pt, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if (yi > pt[1] !== yj > pt[1] && pt[0] < ((xj - xi) * (pt[1] - yi)) / (yj - yi) + xi) c = !c; } return c; };
+const edgeDist = (pt, poly) => { let m = 1e9; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [ax, ay] = poly[j], [bx, by] = poly[i]; const dx = bx - ax, dy = by - ay; const t = Math.max(0, Math.min(1, ((pt[0] - ax) * dx + (pt[1] - ay) * dy) / (dx * dx + dy * dy || 1))); m = Math.min(m, Math.hypot(pt[0] - ax - t * dx, pt[1] - ay - t * dy)); } return m; };
+function smallest(p) { // widest circle that fits in each region's visible part (later regions in z-order hide earlier ones), smallest over the regions
+  const order = p.kind === 'recede' ? p.regions.slice().reverse() : p.regions; let worst = [1e9, '']; const step = Math.max(3, Math.round(p.board.w / 200));
+  order.forEach((r, k) => { const own = polysOf(r, p); const occl = order.slice(k + 1).flatMap((q) => polysOf(q, p)); let best = 0;
+    const xs = own.flat().map((q) => q[0]), ys = own.flat().map((q) => q[1]); for (let x = Math.min(...xs); x <= Math.max(...xs); x += step) for (let y = Math.min(...ys); y <= Math.max(...ys); y += step) { const pt = [x, y]; const ins = own.filter((q) => inside(pt, q)); if (!ins.length || occl.some((q) => inside(pt, q))) continue; best = Math.max(best, Math.min(...ins.map((q) => edgeDist(pt, q)), ...occl.map((q) => edgeDist(pt, q)))); }
+    if (2 * best < worst[0]) worst = [2 * best, r.id]; }); return worst; }
+const sizeNote = (p) => { const [d, id] = smallest(p); const f = (box) => Math.round(d * Math.min(box[0] / p.board.w, box[1] / p.board.h)); const L = f(LEAF.landscape), P = f(LEAF.portrait); if (L < 64 || P < 64) fail(`${p.id}: smallest region ${id} is ${L} px (landscape) and ${P} px (portrait), under 64`); return `smallest region ${id}: ${L} px landscape, ${P} px portrait`; };
 say('| id | kind | d | solutions | fewest paints | needs a guess | stored solution valid | hint ladder from 40 random states | other facts |');
 say('|---|---|---|---|---|---|---|---|---|');
 for (const p of puzzles) {
@@ -23,12 +37,20 @@ for (const p of puzzles) {
   let paints = '-'; let guess = '-';
   if (p.kind === 'proper') { paints = chromatic(p); guess = propagationOnly(p) ? 'no' : 'yes'; if (p.id === 'p17' && paints !== 4) fail('p17 must need 4 paints'); if (p.id === 'p16' && paints !== 3) fail('p16 must be 3-colourable'); }
   else if (p.kind === 'match') paints = `${p.pots.length} pots`; else if (p.kind === 'fraction' || p.kind === 'symmetry' || p.kind === 'period') paints = new Set(Object.values(p.solution)).size;
-  let note = '';
-  if (p.kind === 'proper') { const adj = {}; ids(p).forEach((i) => (adj[i] = [])); p.edges.forEach(([a, b]) => { adj[a].push(b); adj[b].push(a); }); const g = { ...(p.given || {}) }; let stuck = false; for (const id of ids(p)) { if (g[id]) continue; const used = new Set(adj[id].map((q) => g[q])); const c = p.palette.find((x) => !used.has(x)); if (!c) { stuck = true; break; } g[id] = c; } note = `painting in reading order with the first free paint ${stuck ? 'fails' : 'works'}; ${p.regions.length} lands, ${p.edges.length} borders${p.supply ? `; gold for ${p.supply.G} lands` : ''}`; if (p.id === 'p16' && !stuck) fail('p16: greedy must fail'); }
-  if (p.kind === 'period') { const kept = solve(p, {}, { keep: 500 }).kept; const us = new Set(); kept.forEach((k) => periodsOf(p, p.regions.map((r) => k[r.id])).forEach((q) => us.add(q))); note = `unit lengths that occur: ${[...us].sort((a, b) => a - b).join(', ')}`; }
-  if (p.kind === 'match') { let rej = 0, tot = 0; for (const r of p.regions) { const base = r.target; for (let i = 0; i < 5; i++) for (const dlt of [-1, 1]) { const q = base.slice(); q[i] += dlt; if (q[i] < 0 || !p.pots.includes('VOLCK'[i])) continue; tot++; if (dE(labOf(q), labOf(base)) > TOL) rej++; } } note = `one drop more or less is rejected ${Math.round((100 * rej) / tot)}% of the time; tolerance dE ${TOL}`; }
-  if (p.kind === 'fraction') note = `areas ${p.regions.map((r) => r.area).join(', ')} (total ${p.regions.reduce((s, r) => s + r.area, 0)})`;
-  if (p.kind === 'symmetry') note = `${p.orbits.length} orbits, ${p.orbits.filter((o) => !o.some((id) => id in (p.given || {}))).length} free`;
+  let note = sizeNote(p);
+  if (p.id !== 'p01' && s.count < 2) fail(`${p.id}: needs at least 2 solutions`);
+  if (p.kind === 'period' && p.maxUnit !== Math.floor(p.regions.length / p.repeats)) fail(`${p.id}: maxUnit must be floor(length / repeats)`);
+  if (p.kind === 'proper') { const adj = {}; ids(p).forEach((i) => (adj[i] = [])); p.edges.forEach(([a, b]) => { adj[a].push(b); adj[b].push(a); }); const g = { ...(p.given || {}) }; let stuck = false; const left = { ...(p.supply || {}) }; Object.values(g).forEach((k) => { if (k in left) left[k]--; }); for (const id of ids(p)) { if (g[id]) continue; const used = new Set(adj[id].map((q) => g[q])); const c = p.palette.find((x) => !used.has(x) && !(x in left && left[x] <= 0)); if (c in left) left[c]--; if (!c) { stuck = true; break; } g[id] = c; } note += `; painting in reading order with the first free paint ${stuck ? 'fails' : 'works'}; ${p.regions.length} lands, ${p.edges.length} borders${p.supply ? `; gold for ${p.supply.G} ${p.supply.G === 1 ? 'land' : 'lands'} only` : ''}`; if (p.id === 'p16' && !stuck) fail('p16: greedy must fail'); }
+  if (p.kind === 'period') { const kept = solve(p, {}, { keep: 500 }).kept; const us = new Set(); kept.forEach((k) => periodsOf(p, p.regions.map((r) => k[r.id])).forEach((q) => us.add(q))); note += `; unit lengths that occur: ${[...us].sort((a, b) => a - b).join(', ')}`; }
+  if (p.kind === 'match') { let rej = 0, tot = 0; for (const r of p.regions) { const base = r.target; for (let i = 0; i < 5; i++) for (const dlt of [-1, 1]) { const q = base.slice(); q[i] += dlt; if (q[i] < 0 || !p.pots.includes('VOLCK'[i])) continue; tot++; if (dE(labOf(q), labOf(base)) > TOL) rej++; } } note += `; one drop more or less is rejected ${Math.round((100 * rej) / tot)}% of the time; tolerance dE ${TOL}`; }
+  if (p.kind === 'fraction') note += `; areas ${p.regions.map((r) => r.area).join(', ')} (total ${p.regions.reduce((s, r) => s + r.area, 0)})`;
+  if (p.kind === 'symmetry') note += `; ${p.orbits.length} orbits, ${p.orbits.filter((o) => !o.some((id) => id in (p.given || {}))).length} free`;
+  if (p.kind === 'recede') { const sweep = [0.12, 0.13, 0.14, 0.15, 0.16].map((m) => `${m}: ${solve({ ...p, margin: m }, {}, { limit: 1e9 }).count.toLocaleString('en-US')}`).join(', '); note += `; solutions by margin (used ${p.margin || 0.12}): ${sweep}`; }
+  if (p.kind === 'match' || p.kind === 'recede' || p.kind === 'shade') { // hint level 2 steps, followed literally from random shells, must finish the region
+    const R2 = rng(p.id.charCodeAt(2) * 17 + 3); let worstMix = 0; const regionsOf = p.kind === 'match' ? p.regions.map((r) => r.id) : ids(p);
+    for (const id of regionsOf) for (let t = 0; t < 12; t++) { const want = p.solution[id]; let shell = p.shells === 0 ? [0, 0, 0, 0, 0] : [0, 0, 0, 0, 0].map((_, i) => (R2() < 0.4 && p.pots.includes('VOLCK'[i]) ? Math.floor(R2() * 3) : 0)); let n = 0; for (; n < 30; n++) { const st = mixStep(want, shell, p.shells === 0); if (st.do === 'pot') { shell = [0, 0, 0, 0, 0]; shell['VOLCK'.indexOf(st.pot)] = 1; break; } if (st.do === 'clean') shell = [0, 0, 0, 0, 0]; else if (st.do === 'drop') { shell = shell.slice(); shell['VOLCK'.indexOf(st.pot)] += 1; if (shell.reduce((a, b) => a + b, 0) > 8) { fail(`${p.id}: hint 2 overfilled the shell`); break; } } else break; }
+      const probe = p.kind === 'match' ? { ...p, regions: p.regions } : null; const ok2 = p.kind === 'match' ? evaluate(p, { ...Object.fromEntries(p.regions.map((r) => [r.id, p.solution[r.id]])) }).done : true; if (!ok2) fail(`${p.id}: stored solution fails`); const dd = p.kind === 'match' ? dE(labOf(shell), labOf(p.regions.find((r) => r.id === id).target)) : 0; if (p.kind === 'match' && dd > TOL) fail(`${p.id}: following hint 2 from a random shell gave dE ${dd.toFixed(1)} for ${id}`); worstMix = Math.max(worstMix, n); }
+    note += `; hint 2 from random shells finishes in at most ${worstMix} steps`; }
   // hint ladder: from random partial colourings (some blocked), "show me" repeatedly must reach a state where the rules hold
   const R = rng(p.id.charCodeAt(2) * 31 + 7); let worst = 0; let blocked = 0; let ok = true;
   const dom = p.kind === 'match' || p.kind === 'recede' || p.kind === 'shade' ? null : p.palette;
@@ -54,9 +76,9 @@ if (text.includes('<!-- lines:start -->')) {
   lines = between('<!-- lines:start -->', '<!-- lines:end -->').split('\n').filter((l) => /^\| [a-z0-9.]+ \|/.test(l) && !l.startsWith('| id |')).map((l) => l.split('|').map((x) => x.trim()).slice(1, 4));
   const words = (s) => s.replace(/[^\p{L}\p{N}' -]/gu, '').split(/\s+/).filter(Boolean).length;
   const seen = new Set(); let longest = ['', '', 0];
-  for (const [id, who, t] of lines) { if (seen.has(id)) fail(`duplicate line id ${id}`); seen.add(id); const n = words(t); if (n > 12) fail(`line ${id} has ${n} words`); if (/\.\.\.|…/.test(t)) fail(`line ${id} has an ellipsis`); if (n > longest[2]) longest = [id, t, n]; }
+  for (const [id, who, t] of lines) { if (seen.has(id)) fail(`duplicate line id ${id}`); seen.add(id); const n = words(t); if (n > 12) fail(`line ${id} has ${n} words`); if (who !== '-' && who !== 'narrator' && !['mommy', 'daddy', 'mia', 'olivia', 'bella', 'hugh', 'luke', 'tristan'].includes(who)) fail(`line ${id}: unknown speaker ${who}`); if (/\.\.\.|…/.test(t)) fail(`line ${id} has an ellipsis`); if (n > longest[2]) longest = [id, t, n]; }
   say(''); say(`Lines: ${lines.length}. Longest: ${longest[0]} with ${longest[2]} words ("${longest[1]}").`);
-  const who = new Set(lines.map((l) => l[1])); say(`Speakers: ${[...who].join(', ')}.`);
+  const who = new Set(lines.map((l) => l[1]).filter((x) => x !== '-')); say(`Speakers: ${[...who].join(', ')}.`);
 }
 say(`Result: ${bad ? `${bad} FAILURES` : 'all checks pass'}.`);
 const report = out.join('\n');

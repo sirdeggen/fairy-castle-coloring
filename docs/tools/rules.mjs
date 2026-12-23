@@ -7,6 +7,7 @@ import { classes, labOf, dE, warmth, hueDeg, farness, TOL, MARGIN as DEFAULT_MAR
 
 const cache = new Map();
 const cls = (pots) => { const k = pots.join(''); if (!cache.has(k)) cache.set(k, classes(pots).map((r) => ({ r, lab: labOf(r) }))); return cache.get(k); };
+const pureOf = (pots) => pots.map((q) => { const r = [0, 0, 0, 0, 0]; r['VOLCK'.indexOf(q)] = 1; return { r, lab: labOf(r) }; });
 const hdist = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
 const marginOf = (p) => p.margin || DEFAULT_MARGIN;
 export const ids = (p) => (p.layers ? p.layers : p.objects ? p.objects.flatMap((o) => ['top', 'left', 'right'].map((f) => `${o.id}.${f}`)) : p.regions.map((r) => r.id));
@@ -15,12 +16,12 @@ export const given = (p) => p.given || {};
 // ---------- colour kinds: candidate sets
 const matchOK = (p, id, recipe) => dE(labOf(recipe), labOf(p.regions.find((r) => r.id === id).target)) <= TOL;
 export const chroma = (lab) => Math.hypot(lab[1], lab[2]);
-// every landscape layer must be a real colour (chroma 22 or more); pins ask for warm or cool
-function pinOK(pin, lab) { if (chroma(lab) < 22) return false; if (!pin) return true; const w = warmth(lab), f = farness(lab); return (pin.warm ? w >= 0.45 : true) && (pin.cool ? w <= 0.0 : true) && (pin.minF === undefined || f >= pin.minF) && (pin.maxF === undefined || f <= pin.maxF); }
+// pins: a layer carries a flame tag (warm) or a snowflake tag (cool) that she can see on its flat
+function pinOK(pin, lab) { if (!pin) return true; const w = warmth(lab); return (pin.warm ? w >= 0.45 : true) && (pin.cool ? w <= 0.0 : true); }
 // shade rule for one object, faces are recipes
 export function shadeOK(base, f, tol = 12) {
   const [t, l, r] = [labOf(f.top), labOf(f.left), labOf(f.right)]; const b = labOf(base);
-  return dE(l, b) <= tol && t[0] >= l[0] + 8 && l[0] >= r[0] + 8 && hdist(hueDeg(t), hueDeg(l)) <= 35 && hdist(hueDeg(r), hueDeg(l)) <= 60 && chroma(r) >= 15 && warmth(r) <= warmth(l) - 0.15;
+  return dE(l, b) <= tol && t[0] >= l[0] + 8 && l[0] >= r[0] + 8 && warmth(r) <= warmth(l) - 0.15;
 }
 
 // ---------- evaluation: returns { done, open: [region ids still wanting a colour or off], gaps }
@@ -79,7 +80,7 @@ export function solve(p, partial = {}, { limit = 1e7, keep = 0 } = {}) {
   if (p.kind === 'match') {
     const per = {}; let n = 1; let first = {};
     for (const r of p.regions) {
-      const pool = start[r.id] !== undefined ? (matchOK(p, r.id, start[r.id]) ? [start[r.id]] : []) : cls(p.pots).filter((c) => dE(c.lab, labOf(r.target)) <= TOL).map((c) => c.r);
+      const pool = start[r.id] !== undefined ? (matchOK(p, r.id, start[r.id]) ? [start[r.id]] : []) : (p.shells === 0 ? pureOf(p.pots) : cls(p.pots)).filter((c) => dE(c.lab, labOf(r.target)) <= TOL).map((c) => c.r);
       per[r.id] = pool.length; n *= pool.length; first[r.id] = pool.slice().sort((a, b) => a.reduce((x, y) => x + y, 0) - b.reduce((x, y) => x + y, 0))[0];
     }
     return { count: n, first: n ? first : null, per, kept: [] };
@@ -111,8 +112,8 @@ export function solve(p, partial = {}, { limit = 1e7, keep = 0 } = {}) {
       const key = (f) => `${o.id}.${f}`; const base = labOf(o.base);
       const lefts = (fx(start[key('left')]) || pool).filter((c) => dE(c.lab, base) <= 12); let cnt = 0;
       for (const l of lefts) {
-        const T = (fx(start[key('top')]) || pool).filter((t) => t.lab[0] >= l.lab[0] + 8 && hdist(hueDeg(t.lab), hueDeg(l.lab)) <= 35);
-        const R = (fx(start[key('right')]) || pool).filter((r) => l.lab[0] >= r.lab[0] + 8 && hdist(hueDeg(r.lab), hueDeg(l.lab)) <= 60 && chroma(r.lab) >= 15 && warmth(r.lab) <= warmth(l.lab) - 0.15);
+        const T = (fx(start[key('top')]) || pool).filter((t) => t.lab[0] >= l.lab[0] + 8);
+        const R = (fx(start[key('right')]) || pool).filter((r) => l.lab[0] >= r.lab[0] + 8 && warmth(r.lab) <= warmth(l.lab) - 0.15);
         if (T.length && R.length) { cnt += T.length * R.length; if (!first[key('top')]) { first[key('top')] = T[0].r; first[key('left')] = l.r; first[key('right')] = R[0].r; } }
       }
       n *= cnt;
@@ -144,7 +145,11 @@ export function solve(p, partial = {}, { limit = 1e7, keep = 0 } = {}) {
   if (p.kind === 'period') {
     const seen = new Set(); const n = rid.length;
     for (let q = 2; q <= p.maxUnit; q++) { if (p.ring && n % q) continue;
-      const rec = (i, unit) => { if (i === q) { const seq = rid.map((_, j) => unit[j % q]); if (!rid.every((id, j) => !start[id] || start[id] === seq[j])) return; if (new Set(seq).size < (p.minColours || 1)) return; const key = seq.join(''); if (!seen.has(key)) { seen.add(key); add(Object.fromEntries(rid.map((id, j) => [id, seq[j]]))); } return; } for (const k of dom) rec(i + 1, [...unit, k]); };
+      const forced = Array(q).fill(null); let clash = false;
+      rid.forEach((id, i) => { if (start[id]) { const j = i % q; if (forced[j] && forced[j] !== start[id]) clash = true; forced[j] = start[id]; } });
+      if (clash) continue;
+      const rec = (j, unit) => { if (j === q) { const seq = rid.map((_, i) => unit[i % q]); if (new Set(seq).size < (p.minColours || 1)) return; const key = seq.join(''); if (!seen.has(key)) { seen.add(key); add(Object.fromEntries(rid.map((id, i) => [id, seq[i]]))); } return; }
+        for (const k of forced[j] ? [forced[j]] : dom) rec(j + 1, [...unit, k]); };
       rec(0, []); }
     return res;
   }
@@ -152,7 +157,8 @@ export function solve(p, partial = {}, { limit = 1e7, keep = 0 } = {}) {
     const adj = Object.fromEntries(rid.map((id) => [id, []])); for (const [a, b] of p.edges) { adj[a].push(b); adj[b].push(a); }
     const s = { ...start }; const cnt = {}; for (const id of rid) if (s[id]) cnt[s[id]] = (cnt[s[id]] || 0) + 1;
     for (const [a, b] of p.edges) if (s[a] && s[a] === s[b]) return res;
-    const ok = (id, k) => !adj[id].some((q) => s[q] === k) && (!p.supply || (cnt[k] || 0) < p.supply[k]);
+    if (p.supply && Object.entries(p.supply).some(([k, m]) => (cnt[k] || 0) > m)) return res;
+    const ok = (id, k) => !adj[id].some((q) => s[q] === k) && (!p.supply || p.supply[k] === undefined || (cnt[k] || 0) < p.supply[k]);
     const rec = () => { if (res.count >= limit) return; // pick the most constrained unpainted region
       let best = null, bd = null; for (const id of rid) if (!s[id]) { const d = dom.filter((k) => ok(id, k)); if (!best || d.length < bd.length) { best = id; bd = d; if (!d.length) return; } }
       if (!best) { add(s); return; }
@@ -178,7 +184,7 @@ export function propagationOnly(p) {
 //  level 2 "a partial step": { focus, value }         the paint (or the next drop, for mixing) that belongs there
 //  level 3 "show me": { assign: {id: value} }  or  { lift: [ids] } when her own paint blocks every solution
 // Rule: a hint extends her colouring if any completion exists; otherwise it names the fewest of her own regions to lift.
-export function hint(p, state, level) {
+export function hint(p, state, level, ctx = {}) {
   const mine = Object.fromEntries(Object.entries(state).filter(([id, v]) => v !== undefined && v !== null && !(id in given(p))));
   const all = solve(p, mine, { limit: 1 });
   if (all.count > 0) {
@@ -186,7 +192,7 @@ export function hint(p, state, level) {
     // match / recede / shade: paint the region that is hardest first; discrete kinds: the one with the fewest options
     const pick = pickRegion(p, mine, todo, sol); const val = sol[pick];
     if (level === 1) return { focus: [pick] };
-    if (level === 2) return { focus: [pick], value: p.kind === 'match' || p.kind === 'recede' || p.kind === 'shade' ? nextDrop(val, mine[pick]) : val };
+    if (level === 2) return mixing(p) ? { focus: [pick], value: val, step: mixStep(val, ctx.shell || [0, 0, 0, 0, 0], p.shells === 0) } : { focus: [pick], value: val };
     return { assign: { [pick]: val } };
   }
   // blocked: lift as few of her own regions as we can find. One, then two, then greedy from the ones in conflict.
@@ -197,7 +203,16 @@ export function hint(p, state, level) {
   for (const id of lifted.slice()) { const without = lifted.filter((x) => x !== id); if (without.length && free(without)) lifted.splice(lifted.indexOf(id), 1); }
   return level === 3 ? { lift: lifted } : { focus: lifted };
 }
-function nextDrop(recipe, have) { const need = recipe.slice(); return need.map((n) => n).findIndex((n) => n > 0); } // the pot to tap first
+const mixing = (p) => p.kind === 'match' || p.kind === 'recede' || p.kind === 'shade';
+// What to do next to get the recipe `target` into the shell: tap a pot, clean, or load the brush. Works from whatever is in the shell now.
+export function mixStep(target, shell, noShell = false, cap = 8) {
+  const g = (a, b) => (b ? g(b, a % b) : a); const d = target.reduce(g, 0) || 1; const need = target.map((x) => x / d); const POT = 'VOLCK';
+  if (noShell) return { do: 'pot', pot: POT[need.findIndex((n) => n > 0)] }; // p01: a tap on a pot loads the brush
+  if (!shell.some((x) => x)) return { do: 'drop', pot: POT[need.findIndex((n) => n > 0)] };
+  const sn = need.reduce((a, b) => a + b, 0);
+  for (let k = 1; k * sn <= cap; k++) if (shell.every((x, i) => x <= k * need[i])) { const def = need.map((n, i) => k * n - shell[i]); const m = Math.max(...def); return m > 0 ? { do: 'drop', pot: POT[def.indexOf(m)] } : { do: 'load' }; }
+  return { do: 'clean' };
+}
 function pickRegion(p, mine, todo, sol) {
   if (p.kind === 'symmetry') return todo.slice().sort((a, b) => p.orbits.find((o) => o.includes(a)).filter((x) => mine[x]).length < p.orbits.find((o) => o.includes(b)).filter((x) => mine[x]).length ? 1 : -1)[0];
   return todo[0];
