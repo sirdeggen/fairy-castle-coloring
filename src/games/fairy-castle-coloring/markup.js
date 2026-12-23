@@ -1,6 +1,7 @@
 import { attrs } from './art-kit.js';
 import { regionParts } from './geometry.js';
-import { INK, PAPER, fillFor } from './paints.js';
+import { INK, PAPER, fillFor, paintColor, BRUSH_WIDTH } from './paints.js';
+import { stickerMarkup } from './stickers.js';
 
 const HALO = 16;
 const LINE = 6.5; // a pen line, not a brush line: the free pages are manuscript line-art
@@ -94,4 +95,11 @@ export function glowMarkup(page, ids, maskId = 'fc-glowmask', color = '#fff3a6')
 export function pageBorder() {
   const corner = (x, y, sx, sy) => `<g transform="translate(${x} ${y}) scale(${sx} ${sy})"><path d="M0 0Q34 4 52 30Q30 22 0 34" fill="none" stroke="#2E8B5B" stroke-width="3.6" stroke-linecap="round"/><path d="M8 8Q18 26 42 34" fill="none" stroke="#2E8B5B" stroke-width="2.4" stroke-linecap="round"/><circle cx="52" cy="32" r="6" fill="#D9381E" stroke="${INK}" stroke-width="1.6"/><circle cx="12" cy="12" r="8" fill="#D6A435" stroke="${INK}" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="#F8E7A0"/></g>`;
   return `<g class="pageborder" pointer-events="none"><rect x="10" y="10" width="980" height="730" fill="none" stroke="${INK}" stroke-width="2.4" stroke-opacity=".75"/><rect x="18" y="18" width="964" height="714" fill="none" stroke="${INK}" stroke-width="1.2" stroke-opacity=".6"/><rect x="14" y="14" width="972" height="722" fill="none" stroke="#D6A435" stroke-width="2.4" stroke-opacity=".8"/>${corner(22, 22, 1, 1)}${corner(978, 22, -1, 1)}${corner(22, 728, 1, -1)}${corner(978, 728, -1, -1)}</g>`;
+}
+
+/** What was kept besides the fills, for the Shelf's small pictures: the brush strokes as pen paths in their paint, then the stickers. */
+export function keptMarkup(cur) {
+  const strokes = (cur.strokes || []).map((st) => { const p = st.pts || []; if (p.length < 2) return ''; let d = `M${p[0]} ${p[1]}`; for (let i = 2; i + 1 < p.length; i += 2) d += `L${p[i]} ${p[i + 1]}`; if (p.length === 2) d += 'l.5 .5'; return `<path d="${d}" fill="none" stroke="${paintColor(st.paint)}" stroke-width="${BRUSH_WIDTH[st.size] || 34}" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/>`; }).join('');
+  const stickers = (cur.stickers || []).map((k) => `<g transform="translate(${k.x} ${k.y}) rotate(${k.rot || 0}) scale(1.1)">${stickerMarkup(k.kind)}</g>`).join('');
+  return strokes + stickers;
 }
