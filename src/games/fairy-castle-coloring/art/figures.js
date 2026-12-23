@@ -12,7 +12,7 @@ const GOLD = '#D6A435', GOLD_DEEP = '#8A5A12';
 // figures breathe and blink, so their grain is plain low-opacity paint: no blend modes on anything that animates
 const grain = (d, o = 0.28) => `<path d="${d}" fill="url(#t-grain)" opacity="${(o * 0.35).toFixed(3)}"/>`;
 /** A filled shape with a grain overlay and an ink keyline. */
-const shape = (d, fill, { w = 3, grainOpacity = 0.28, extra = '' } = {}) => `<path d="${d}" fill="${fill}"/>${grain(d, grainOpacity)}${extra}<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const shape = (d, fill, { w = 3, grainOpacity = 0.28, extra = '' } = {}) => `<path d="${d}" fill="${fill}"/>${grain(d, grainOpacity)}${extra}<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" transform="translate(.9 1)" fill="none" stroke="${GOLD_DEEP}" stroke-width="${f1(w * 0.3)}" stroke-opacity=".5" stroke-linejoin="round"/>`;
 const gem = (x, y, r, c = '#D9381E') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${INK}" stroke-width="1.6"/><circle cx="${x - r * 0.3}" cy="${y - r * 0.3}" r="${r * 0.3}" fill="#fff" opacity=".6"/>`;
 
 // ---- who wears what
@@ -28,6 +28,23 @@ const OUT = {
   tristan: { kind: 'tunic', top: '#8B6B4A', trim: '#6B4630', legs: '#5A4332', shoe: '#2B1D14', flour: true, head: 1 },
 };
 
+// ---- what makes each person look like themselves: head width and height, a nose, a brow, freckles, a wider or narrower body
+const LOOK = {
+  audrey: { sx: 1, sy: 1, nose: 'button' }, mommy: { sx: 0.95, sy: 1.02, nose: 'long', brow: 2 }, hugh: { sx: 1.05, sy: 0.98, nose: 'snub', freckles: true, brow: 1.8 }, bella: { sx: 1.08, sy: 0.97, nose: 'snub', freckles: true, body: 1.12 },
+  daddy: { sx: 1.16, sy: 1.0, nose: 'long', brow: 3.6, moustache: true, body: 1.16 }, mia: { sx: 0.93, sy: 1.04, nose: 'button', brow: 2 }, olivia: { sx: 0.97, sy: 1.02, nose: 'long', brow: 2.2 }, luke: { sx: 0.95, sy: 1.06, nose: 'long', brow: 2.8, body: 0.95 }, tristan: { sx: 1.12, sy: 0.98, nose: 'button', brow: 2.4, body: 1.1 },
+};
+/** Hats and hoods: what sits behind the face, what sits on top, and whether it hides the hair cap. */
+function headgear(id, hairC, o) {
+  const band = (c) => `<path d="M64 74C70 50 150 50 156 74" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  if (id === 'hugh') return { back: '', hideHair: false, front: shape('M60 58C64 30 92 22 112 22C136 22 160 34 158 58C176 62 188 72 184 84C170 70 150 66 110 66C70 66 50 72 36 84C32 72 44 62 60 58Z', '#6E8F3A', { w: 2.8 }) + `<path d="M62 58C90 66 130 66 158 58" stroke="${GOLD}" stroke-width="6" fill="none"/><path d="M122 24C140 8 168 18 172 44C166 34 150 28 136 30" fill="#6E8F3A" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>` };
+  if (id === 'mia') return { back: shape('M50 108C36 40 76 4 112 4C148 4 186 40 170 108L172 152C150 142 70 142 48 152Z', o.cloak, { w: 3 }), hideHair: true, front: `<path d="M70 56C90 46 130 46 150 56L152 70C132 60 88 60 68 70Z" fill="${hairC}" stroke="${INK}" stroke-width="2.2"/><path d="M60 100C48 52 84 22 110 22C140 22 172 52 160 100" stroke="${darken(o.cloak, 0.25)}" stroke-width="9" fill="none" stroke-linecap="round" opacity=".9"/><path d="M60 100C48 52 84 22 110 22C140 22 172 52 160 100" stroke="${GOLD}" stroke-width="2" fill="none" stroke-dasharray="1 9" stroke-linecap="round"/>` };
+  if (id === 'olivia') return { back: '', hideHair: false, front: shape('M58 88C54 42 84 22 110 22C138 22 166 42 162 88C154 64 138 54 110 54C84 54 66 64 58 88Z', '#F7F1E3', { w: 2.8 }) + [[84, 40], [110, 34], [136, 40], [96, 50], [124, 50]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="#C9484A"/>`).join('') + shape('M154 54L180 46L176 70Z', '#F7F1E3', { w: 2.4 }) };
+  if (id === 'luke') return { back: '', hideHair: true, front: shape('M62 62C58 22 88 8 112 8C140 8 164 22 158 62Z', '#8E5A3A', { w: 2.8 }) + `<path d="M62 52C90 60 130 60 158 52L158 66C130 74 90 74 62 66Z" fill="#B27A52" stroke="${INK}" stroke-width="2.6"/><circle cx="110" cy="4" r="8" fill="#B27A52" stroke="${INK}" stroke-width="2.4"/><path d="M96 28C104 22 120 22 130 28" stroke="#D9A07A" stroke-width="3.4" fill="none" opacity=".6" stroke-linecap="round"/>` };
+  if (id === 'tristan') return { back: '', hideHair: true, front: shape('M66 56C56 12 86 -8 110 -4C138 -8 166 14 154 56Z', '#F7F1E3', { w: 2.8 }) + `<path d="M64 50C90 58 130 58 156 50L154 64C130 72 90 72 66 64Z" fill="#E8DCC0" stroke="${INK}" stroke-width="2.6"/><path d="M84 10C88 26 86 40 82 50M110 0C112 20 112 38 110 52M136 10C132 26 134 40 138 50" stroke="#CDB98C" stroke-width="2.4" fill="none"/>` };
+  if (id === 'mommy') return { back: '', hideHair: false, front: band(GOLD) + `<path d="M64 74C70 50 150 50 156 74" stroke="${INK}" stroke-width="1.6" fill="none" opacity=".6" transform="translate(0 3.5)"/>` };
+  return { back: '', front: '', hideHair: false };
+}
+
 // ---- poses: arm angles are degrees from straight down, positive to the viewer's right, 180 straight up
 export const POSES = {
   idle: { aL: [-12, -6], aR: [12, 6], mouth: 'smile', eyes: 'open' },
@@ -41,6 +58,9 @@ export const POSES = {
   offer: { aL: [-12, -6], aR: [74, 96], mouth: 'smile', eyes: 'open' },
   point: { aL: [-12, -6], aR: [78, 82], mouth: 'smile', eyes: 'open' },
   sit: { aL: [-20, -10], aR: [20, 10], mouth: 'smile', eyes: 'open' },
+  mixing: { aL: [-34, -64], aR: [30, 78], mouth: 'tongue', eyes: 'down', tilt: 5, propRot: -100 },
+  showing: { aL: [-62, -118], aR: [58, 164], mouth: 'big', eyes: 'happy', tilt: -2 },
+  pointing: { aL: [-14, -6], aR: [84, 96], mouth: 'smile', eyes: 'upright', tilt: 3 },
 };
 
 const SH = { x: 110, y: 148 }; // shoulder line centre
@@ -48,13 +68,14 @@ function limb(x0, y0, [a1, a2], l1, l2, sleeve, { cuff = null, w = 22 } = {}) {
   const r = (a) => (a * Math.PI) / 180; const ex = x0 + l1 * Math.sin(r(a1)), ey = y0 + l1 * Math.cos(r(a1)); const hx = ex + l2 * Math.sin(r(a2)), hy = ey + l2 * Math.cos(r(a2));
   const d = `M${f1(x0)} ${f1(y0)}L${f1(ex)} ${f1(ey)}L${f1(hx)} ${f1(hy)}`;
   let s = `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 5}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${sleeve}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  s += `<path d="M${f1(ex - 3)} ${f1(ey - 2)}L${f1(ex + 4)} ${f1(ey + 4)}" stroke="${darken(sleeve, 0.2)}" stroke-width="3" opacity=".5" stroke-linecap="round" fill="none"/>`;
+  s += `<path d="M${f1(ex - 7)} ${f1(ey - 3)}Q${f1(ex)} ${f1(ey + 3)} ${f1(ex + 7)} ${f1(ey - 2)}M${f1(ex - 6)} ${f1(ey + 5)}Q${f1(ex)} ${f1(ey + 10)} ${f1(ex + 6)} ${f1(ey + 5)}" stroke="${darken(sleeve, 0.28)}" stroke-width="2.6" opacity=".6" stroke-linecap="round" fill="none"/><path d="M${f1(x0 + (ex - x0) * 0.3 - 5)} ${f1(y0 + (ey - y0) * 0.3)}L${f1(x0 + (ex - x0) * 0.5 - 3)} ${f1(y0 + (ey - y0) * 0.5)}" stroke="${lighten(sleeve, 0.35)}" stroke-width="3" opacity=".5" stroke-linecap="round"/>`;
   if (cuff) { const cx = ex + l2 * 0.78 * Math.sin(r(a2)), cy = ey + l2 * 0.78 * Math.cos(r(a2)); const nx = Math.cos(r(a2)), ny = -Math.sin(r(a2)); s += `<path d="M${f1(cx - nx * 10)} ${f1(cy - ny * 10)}L${f1(cx + nx * 10)} ${f1(cy + ny * 10)}" stroke="${cuff}" stroke-width="4" stroke-linecap="butt" fill="none"/>`; }
   return { svg: s, hand: [hx, hy], elbow: [ex, ey], ang: a2 };
 }
-function hand(x, y, a, tint = SKIN) { // a fist with a thumb; a is the forearm angle
+function hand(x, y, a, tint = SKIN) { // a hand with a thumb and three fingers; a is the forearm angle (degrees from straight down)
   const r = (a * Math.PI) / 180; const tx = x + 9 * Math.cos(r), ty = y - 9 * Math.sin(r);
-  return `<circle cx="${f1(x)}" cy="${f1(y)}" r="11.5" fill="${tint}" stroke="${INK}" stroke-width="2.6"/><ellipse cx="${f1(tx * 0.4 + x * 0.6)}" cy="${f1(ty * 0.4 + y * 0.6)}" rx="4.4" ry="6.2" transform="rotate(${f1(-a + 30)} ${f1(tx * 0.4 + x * 0.6)} ${f1(ty * 0.4 + y * 0.6)})" fill="${tint}" stroke="${INK}" stroke-width="2"/>`;
+  const fingers = [-26, 0, 26].map((k) => { const q = ((a + k) * Math.PI) / 180; const fx = x + 20 * Math.sin(q), fy = y + 20 * Math.cos(q); return `<path d="M${f1(x)} ${f1(y)}L${f1(fx)} ${f1(fy)}" stroke="${INK}" stroke-width="10.4" stroke-linecap="round"/><path d="M${f1(x)} ${f1(y)}L${f1(fx)} ${f1(fy)}" stroke="${tint}" stroke-width="6.4" stroke-linecap="round"/>`; }).join('');
+  return `${fingers}<circle cx="${f1(x)}" cy="${f1(y)}" r="11" fill="${tint}" stroke="${INK}" stroke-width="2.6"/><ellipse cx="${f1(tx * 0.4 + x * 0.6)}" cy="${f1(ty * 0.4 + y * 0.6)}" rx="4.4" ry="6.2" transform="rotate(${f1(-a + 30)} ${f1(tx * 0.4 + x * 0.6)} ${f1(ty * 0.4 + y * 0.6)})" fill="${tint}" stroke="${INK}" stroke-width="2"/><circle cx="${f1(x)}" cy="${f1(y)}" r="8" fill="${tint}"/>`;
 }
 
 // ---- hair: back layer (behind the head) and front layer (cap and fringe)
@@ -81,14 +102,15 @@ function hairFront(style, c) {
   return s;
 }
 
-function face(pose, { adult = false } = {}) {
+function face(pose, { adult = false, nose = 'button', browW = 2, freckles = false, moustache = false, hairC = '#6E4128' } = {}) {
   const eye = (x) => {
     const m = pose.eyes;
     if (m === 'happy') return `<path d="M${x - 8} 84Q${x} 74 ${x + 8} 84" stroke="${INK}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
     const dy = m === 'up' || m === 'upright' ? -3.5 : m === 'down' ? 3 : 0, dx = m === 'up' ? -2 : m === 'upright' ? 3 : 0;
     return `<g class="eye"><ellipse cx="${x}" cy="80" rx="7.4" ry="8.4" fill="#fff" stroke="${INK}" stroke-width="1.8"/><circle cx="${x + dx}" cy="${80 + dy}" r="5.4" fill="#3A2416"/><circle cx="${x + dx + 1.8}" cy="${78 + dy - 0.6}" r="1.9" fill="#fff"/></g>`;
   };
-  const brow = (x, s) => `<path d="M${x - 8} ${68 + (pose.eyes === 'up' ? -3 : 0)}Q${x} ${64 + (pose.eyes === 'up' ? -4 : 0)} ${x + 8} ${68 + (pose.eyes === 'up' ? -2 * s : 0)}" stroke="${INK}" stroke-width="2" fill="none" opacity=".55" stroke-linecap="round"/>`;
+  const brow = (x, s) => `<path d="M${x - 8} ${68 + (pose.eyes === 'up' ? -3 : 0)}Q${x} ${64 + (pose.eyes === 'up' ? -4 : 0)} ${x + 8} ${68 + (pose.eyes === 'up' ? -2 * s : 0)}" stroke="${INK}" stroke-width="${browW}" fill="none" opacity=".6" stroke-linecap="round"/>`;
+  const noseSvg = nose === 'long' ? `<path d="M108 84Q106 96 100 97Q110 101 120 97Q114 96 112 84" stroke="${INK}" stroke-width="2" fill="none" opacity=".6" stroke-linecap="round" stroke-linejoin="round"/>` : nose === 'snub' ? `<path d="M104 94Q110 99 116 94" stroke="${INK}" stroke-width="2.2" fill="none" opacity=".6" stroke-linecap="round"/><circle cx="110" cy="91" r="2.4" fill="#E8836C" opacity=".5"/>` : `<path d="M107 90Q110 96 113 91" stroke="${INK}" stroke-width="2" fill="none" opacity=".55" stroke-linecap="round"/>`;
   let mouth;
   switch (pose.mouth) {
     case 'big': mouth = `<path d="M96 98Q110 116 124 98Q110 102 96 98Z" fill="#8A2A1E" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M101 102Q110 108 119 102" fill="#F4A9A0" opacity=".8"/>`; break;
@@ -97,7 +119,7 @@ function face(pose, { adult = false } = {}) {
     case 'o': mouth = `<ellipse cx="110" cy="102" rx="5" ry="6" fill="#8A2A1E" stroke="${INK}" stroke-width="2.2"/>`; break;
     default: mouth = `<path d="M98 98Q110 109 122 98" stroke="${INK}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
   }
-  return `<g class="face">${brow(86, 1)}${brow(134, -1)}<ellipse cx="78" cy="94" rx="11" ry="8" fill="#E8836C" opacity=".22"/><ellipse cx="142" cy="94" rx="11" ry="8" fill="#E8836C" opacity=".22"/>${eye(90)}${eye(130)}<path d="M107 90Q110 96 113 91" stroke="${INK}" stroke-width="2" fill="none" opacity=".55" stroke-linecap="round"/>${mouth}</g>`;
+  return `<g class="face">${brow(86, 1)}${brow(134, -1)}<ellipse cx="78" cy="94" rx="11" ry="8" fill="#E8836C" opacity=".22"/><ellipse cx="142" cy="94" rx="11" ry="8" fill="#E8836C" opacity=".22"/>${eye(90)}${eye(130)}${noseSvg}${freckles ? [[72, 99], [78, 102], [84, 99], [136, 99], [142, 102], [148, 99]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.5" fill="#B5704A" opacity=".7"/>`).join('') : ''}${mouth}${moustache ? `<path d="M96 97Q103 91 110 95Q117 91 124 97Q116 101 110 98Q104 101 96 97Z" fill="${darken(hairC, 0.15)}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>` : ''}</g>`;
 }
 
 // ---- props held in the hand: drawn at the hand with a rotation
@@ -132,9 +154,9 @@ export function figure(id, poseName = 'idle', opts = {}) {
   if (!gown) {
     const lc = o.legs;
     s += `<path d="M92 ${hemY - 10}L88 452M128 ${hemY - 10}L132 452" stroke="${INK}" stroke-width="33" stroke-linecap="round" fill="none"/><path d="M92 ${hemY - 10}L88 452M128 ${hemY - 10}L132 452" stroke="${lc}" stroke-width="27" stroke-linecap="round" fill="none"/>`;
-    for (const [x, d] of [[88, -1], [132, 1]]) s += shape(`M${x - 17} 448C${x - 17} 436 ${x + 17} 436 ${x + 17} 448L${x + 17 + d * 12} 466C${x + 17 + d * 12} 472 ${x - 17 + d * 6} 474 ${x - 17} 472Z`, o.shoe, { w: 2.8 });
+    for (const [x, d] of [[88, -1], [132, 1]]) s += shape(`M${x - 17} 448C${x - 17} 436 ${x + 17} 436 ${x + 17} 448L${x + 17 + d * 12} 466C${x + 17 + d * 12} 472 ${x - 17 + d * 6} 474 ${x - 17} 472Z`, o.shoe, { w: 2.8 }) + `<path d="M${x - 17} 472C${x - 17 + d * 6} 476 ${x + 17 + d * 12} 472 ${x + 17 + d * 12} 467" stroke="${darken(o.shoe, 0.5)}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M${x - 8} 441Q${x} 436 ${x + 9} 441" stroke="${lighten(o.shoe, 0.4)}" stroke-width="2.4" fill="none" opacity=".7"/>`;
   } else {
-    for (const x of [92, 128]) s += shape(`M${x - 14} 462C${x - 14} 452 ${x + 14} 452 ${x + 14} 462L${x + 16} 472C${x + 4} 476 ${x - 12} 476 ${x - 16} 472Z`, o.shoe, { w: 2.6 });
+    for (const x of [92, 128]) s += shape(`M${x - 14} 462C${x - 14} 452 ${x + 14} 452 ${x + 14} 462L${x + 16} 472C${x + 4} 476 ${x - 12} 476 ${x - 16} 472Z`, o.shoe, { w: 2.6 }) + `<path d="M${x - 16} 473C${x - 4} 478 ${x + 8} 478 ${x + 16} 473" stroke="${darken(o.shoe, 0.5)}" stroke-width="4.4" fill="none" stroke-linecap="round"/>`;
   }
   // dress, tunic or gown
   const torso = gown
@@ -163,12 +185,13 @@ export function figure(id, poseName = 'idle', opts = {}) {
   s += aL.svg + aR.svg;
   // neck, head
   const tilt = pose.tilt || 0;
-  const head = `<g transform="translate(110 122) scale(${hs}) rotate(${tilt}) translate(-110 -122)"><g class="headbob">`
+  const L = LOOK[id] || LOOK.audrey; const gear = headgear(id, hairC, o);
+  const head = `<g transform="translate(110 122) scale(${f1(hs * L.sx)} ${f1(hs * L.sy)}) rotate(${tilt}) translate(-110 -122)"><g class="headbob">`
     + `<path d="M96 112L96 130Q110 140 124 130L124 112Z" fill="${SKIN}" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/><path d="M98 126Q110 134 122 126" stroke="#C99A78" stroke-width="3.2" fill="none" opacity=".55"/>`
-    + (style === 'long' ? '' : hairBack(style, hairC, o))
+    + (style === 'long' ? '' : hairBack(style, hairC, o)) + gear.back
     + `<g transform="translate(0 0)"><ellipse cx="60" cy="86" rx="8" ry="11" fill="${SKIN}" stroke="${INK}" stroke-width="2.4"/><ellipse cx="160" cy="86" rx="8" ry="11" fill="${SKIN}" stroke="${INK}" stroke-width="2.4"/>`
     + `<path d="M64 80C64 44 84 28 110 28C138 28 156 46 156 80C156 112 136 130 110 130C84 130 64 112 64 80Z" fill="${SKIN}" stroke="${INK}" stroke-width="3.2"/>${grain('M64 80C64 44 84 28 110 28C138 28 156 46 156 80C156 112 136 130 110 130C84 130 64 112 64 80Z', 0.15)}</g>`
-    + face(pose, { adult }) + hairFront(style, hairC)
+    + face(pose, { adult, nose: L.nose, browW: L.brow || 2, freckles: !!L.freckles, moustache: !!L.moustache, hairC }) + (gear.hideHair ? '' : hairFront(style, hairC)) + gear.front
     + (id === 'hugh' ? `<path d="M70 52C84 40 100 36 112 36" stroke="${darken(hairC, 0.2)}" stroke-width="2" fill="none" opacity=".5"/>` : '')
     + `</g></g>`;
   if (o.scarf && id === 'hugh') s += shape('M84 134Q110 150 136 134L140 152Q110 168 80 152Z', o.scarf, { w: 2.8 });
@@ -177,7 +200,7 @@ export function figure(id, poseName = 'idle', opts = {}) {
   if (handProp) { const h = propHand === 'L' ? aL : aR; s += prop(handProp, h.hand, h.ang, pose.propRot ?? 14); }
   if (opts.extra) s += opts.extra(aL, aR);
   const sh = `<ellipse cx="110" cy="470" rx="${gown ? 76 : 56}" ry="8" fill="${INK}" opacity=".28"/>`;
-  return `<svg class="fig fig-${id} ${opts.cls || ''}" viewBox="0 0 220 480" style="overflow:visible" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${sh}<g class="body">${s}</g></svg>`;
+  return `<svg class="fig fig-${id} ${opts.cls || ''}" viewBox="0 0 220 480" style="overflow:visible" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${sh}<g class="body"><g transform="translate(110 0) scale(${LOOK[id]?.body || 1} 1) translate(-110 0)">${s}</g></g></svg>`;
 }
 
 const SPIRAL = (() => { let d = ''; for (let t = 0; t <= 3 * Math.PI * 2; t += 0.25) { const r = 3 + 32 * (t / (3 * Math.PI * 2)); d += `${d ? 'L' : 'M'}${f1(64 + r * Math.cos(t + 2.6))} ${f1(58 + r * Math.sin(t + 2.6))}`; } return d; })();
