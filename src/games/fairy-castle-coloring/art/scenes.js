@@ -23,7 +23,7 @@ function title(W, H, portrait) {
   let s = '';
   s += `<g clip-path="url(#box)">`;
   s += sky(W, H, [[0, '#0C1A4A'], [0.2, '#14286E'], [0.34, '#33378C'], [0.43, '#6A4C9E'], [0.5, '#B27AAE'], [0.54, '#E698A0'], [0.58, '#F7B98A'], [0.62, '#F7D49A'], [1, '#F7D49A']]);
-  s += stars(W, H, portrait ? 70 : 90, 11, { yMax: 0.42 });
+  s += stars(W, H, portrait ? 40 : 52, 11, { yMax: 0.2 });
   s += `<rect x="${f1(b.x)}" y="${f1(hz - 50)}" width="${f1(b.w)}" height="120" fill="url(#g-horizon)"/>`;
   s += sun(sx, sy, sr, { glow: '#FFC866' });
   s += cloud(portrait ? 380 : 640, portrait ? 170 : 120, 1.1, '#F6D9E0') + cloud(portrait ? 190 : 90, portrait ? 110 : 90, 0.7, '#EFCFE0') + cloud(portrait ? 560 : 860, portrait ? 320 : 250, 0.7, '#F9DDDC');

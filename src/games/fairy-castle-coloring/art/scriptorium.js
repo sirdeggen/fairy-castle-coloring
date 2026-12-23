@@ -70,6 +70,8 @@ export function propsSvg(n, { w = 264, h = 250 } = {}) {
   const parts = n === 1 || n === 6 ? candle(206, 140, lit) : trinket; // a candle takes the trinket's place in the first and last chapter
   return `<svg class="props" viewBox="0 0 264 250" width="${w}" height="${h}" aria-hidden="true"><defs><radialGradient id="pg-glow"><stop offset="0" stop-color="#FFC866" stop-opacity=".8"/><stop offset=".45" stop-color="#FFC866" stop-opacity=".25"/><stop offset="1" stop-color="#FFC866" stop-opacity="0"/></radialGradient></defs>${scraps(120, 40)}${inkwell(64, 188)}${parts}</svg>`;
 }
+/** The candle alone, lit or not, as its own small picture. */
+export const candleSvg = (lit = true) => `<svg class="props" viewBox="-60 -80 120 180" width="60" height="90" aria-hidden="true"><defs><radialGradient id="pg-glow2"><stop offset="0" stop-color="#FFC866" stop-opacity=".8"/><stop offset=".45" stop-color="#FFC866" stop-opacity=".25"/><stop offset="1" stop-color="#FFC866" stop-opacity="0"/></radialGradient></defs>${candle(0, 0, lit).replace('url(#pg-glow)', 'url(#pg-glow2)')}</svg>`;
 /** A tall pen jar for the narrow gap beside the portrait tray. */
 export function quillJarSvg() {
   return `<svg class="props" viewBox="0 0 80 130" width="64" height="104" aria-hidden="true"><ellipse cx="40" cy="120" rx="30" ry="6" fill="#000" opacity=".3"/><path d="M16 118Q10 70 18 56H62Q70 70 64 118Q40 126 16 118Z" fill="#1F3FA8" stroke="${INK}" stroke-width="3"/><path d="M14 84Q40 94 66 84" stroke="url(#t-gold)" stroke-width="4" fill="none"/>${feather(70, '#F7F1E3', -14, 30, 62)}${feather(64, '#2F56C4', 10, 46, 62)}</svg>`;

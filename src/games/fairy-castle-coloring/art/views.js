@@ -93,6 +93,14 @@ export function view(n, W, H, portrait) {
   s += frame(W, H); s += grainOverlay(W, H, 0.28);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox(W, H)}" preserveAspectRatio="xMidYMid slice">${defsSvg()}<defs>${glowDefs(c.glow)}${boxClip(W, H)}</defs><g clip-path="url(#box)">${s.replace(frame(W, H), '').replace(grainOverlay(W, H, 0.28), '')}</g>${frame(W, H)}${grainOverlay(W, H, 0.28)}</svg>`;
 }
+/** A woven rug: a lapis border with a gold line, a vermilion field with a lattice of diamonds, fringe at both ends. */
+function rug(x, y, w, h) {
+  let s = `<rect x="${f1(x + 6)}" y="${f1(y + 8)}" width="${f1(w)}" height="${f1(h)}" rx="6" fill="#000" opacity=".25"/>`;
+  for (let k = 0; k < 14; k++) s += `<path d="M${f1(x - 2)} ${f1(y + 6 + (k * (h - 12)) / 13)}h-12M${f1(x + w + 2)} ${f1(y + 6 + (k * (h - 12)) / 13)}h12" stroke="#E9DCC0" stroke-width="3" stroke-linecap="round"/>`;
+  s += `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="6" fill="#1F3FA8" stroke="${INK}" stroke-width="3.4"/><rect x="${f1(x + 10)}" y="${f1(y + 8)}" width="${f1(w - 20)}" height="${f1(h - 16)}" rx="3" fill="#8E1F0E" stroke="url(#t-gold)" stroke-width="3"/>`;
+  const cw = 34, ch = (h - 16) / 2; for (let c = 0; c < Math.floor((w - 40) / cw); c++) for (let r = 0; r < 2; r++) { const cx = x + 28 + c * cw + (r % 2) * (cw / 2), cy = y + 8 + ch * (r + 0.5); s += `<path d="M${f1(cx)} ${f1(cy - ch * 0.42)}l${f1(cw * 0.36)} ${f1(ch * 0.42)}l${f1(-cw * 0.36)} ${f1(ch * 0.42)}l${f1(-cw * 0.36)} ${f1(-ch * 0.42)}z" fill="${(c + r) % 2 ? '#F8D870' : '#F7F1E3'}" stroke="${INK}" stroke-width="1.6" stroke-opacity=".7"/>`; }
+  return s;
+}
 /** The room: wall, two big windows onto the chapter's view, a tiled floor; things happen in front of it. */
 export function room(n, W, H, portrait) {
   const c = CH[n]; const b = bleedRect(W, H); let s = wallStone(W, H, c.wall, n + 6); let defs = '';
@@ -101,7 +109,7 @@ export function room(n, W, H, portrait) {
   ws.forEach(([x, y, w, h], i) => { defs += `<clipPath id="rw${i}"><path d="${arch(x, y, w, h)}"/></clipPath>`; s += `<path d="${arch(x - 12, y - 12, w + 24, h + 16)}" fill="${c.wall[0]}" stroke="${INK}" stroke-width="3.4"/><g clip-path="url(#rw${i})">${landscape(n, x, y, w, h, 20 + i)}</g><path d="${arch(x, y, w, h)}" fill="none" stroke="${INK}" stroke-width="3.4"/><path d="${arch(x - 6, y - 6, w + 12, h + 8)}" fill="none" stroke="url(#t-gold)" stroke-width="5"/><path d="M${x + w / 2} ${y}V${y + h}M${x} ${y + h * 0.5}H${x + w}" stroke="${INK}" stroke-width="5" opacity=".75"/>`; });
   const fy = H * (portrait ? 0.7 : 0.68); s += `<rect x="${f1(b.x)}" y="${fy}" width="${f1(b.w)}" height="${f1(b.y + b.h - fy)}" fill="#8A5A3A"/><path d="M${f1(b.x)} ${fy}H${f1(b.x + b.w)}" stroke="${INK}" stroke-width="4"/>`;
   for (let k = 0; k < 9; k++) for (let m = -2; m < 14; m++) { const yy = fy + k * (H - fy) / 7, w2 = 80 + k * 14; const xx = m * w2 + (k % 2) * w2 / 2 - 40; s += `<path d="M${f1(xx)} ${f1(yy)}h${f1(w2)}l${f1(14)} ${f1((H - fy) / 7)}h${f1(-w2 - 14)}z" fill="${(k + m) % 2 ? '#D9B880' : '#B98A5A'}" stroke="${INK}" stroke-opacity=".4" stroke-width="1.4"/>`; }
-  s += `<rect x="${W * 0.25}" y="${fy + (H - fy) * 0.35}" width="${W * 0.5}" height="${(H - fy) * 0.5}" rx="8" fill="#14286E" stroke="url(#t-gold)" stroke-width="6" opacity=".92"/><rect x="${W * 0.25 + 14}" y="${fy + (H - fy) * 0.35 + 12}" width="${W * 0.5 - 28}" height="${(H - fy) * 0.5 - 24}" fill="none" stroke="#D9381E" stroke-width="3" stroke-dasharray="14 8"/>`;
+  s += rug(W * 0.25, fy + (H - fy) * 0.35, W * 0.5, (H - fy) * 0.5);
   const gdefs = `<linearGradient id="g-wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.glow}" stop-opacity=".25"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0C1A4A" stop-opacity=".35"/></linearGradient>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox(W, H)}" preserveAspectRatio="xMidYMid slice">${defsSvg()}<defs>${glowDefs(c.glow)}${boxClip(W, H)}${gdefs}${defs}</defs><g clip-path="url(#box)">${s}</g>${frame(W, H)}${grainOverlay(W, H, 0.3)}</svg>`;
 }
