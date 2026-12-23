@@ -232,3 +232,31 @@
 .plaque.narrow .in { padding: 0 10px; gap: 6px; }
 .plaque.narrow .w { font-size: 24px; }
 .plaque.narrow .pi svg { width: 30px; height: 30px; }
+
+/* ---------- atmosphere: transforms and opacity only */
+.fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.fx > * { position: absolute; pointer-events: none; }
+.fx .mist { left: -20%; width: 140%; background: radial-gradient(ellipse at 50% 50%, rgba(247, 221, 224, .5), transparent 68%); animation: drift 40s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translateX(-5%); } to { transform: translateX(5%); } }
+.fx .rain { left: 0; top: -100%; width: 100%; height: 200%; background: repeating-linear-gradient(103deg, transparent 0 30px, rgba(234, 242, 245, .3) 30px 31.4px); animation: rainfall .9s linear infinite; }
+.fx .rain.r2 { background: repeating-linear-gradient(103deg, transparent 0 47px, rgba(234, 242, 245, .22) 47px 48.2px); animation-duration: 1.3s; }
+@keyframes rainfall { to { transform: translateY(50%); } }
+.fx .cloudfx { left: -240px; height: 40px; border-radius: 40px; background: radial-gradient(ellipse, rgba(255, 255, 255, .55), transparent 70%); animation: crossx 120s linear infinite; }
+@keyframes crossx { to { transform: translateX(1500px); } }
+.fx .shaft { background: linear-gradient(105deg, transparent 20%, rgba(255, 182, 92, .16) 45%, transparent 70%); animation: ringglow 8s ease-in-out infinite; }
+.fx .mote { width: 4px; height: 4px; border-radius: 2px; background: #FFE9A8; opacity: .7; animation: moteup 20s linear infinite; }
+@keyframes moteup { from { transform: translate(0, 0); opacity: 0; } 20% { opacity: .8; } to { transform: translate(60px, -140px); opacity: 0; } }
+.fx .flake { top: -10px; border-radius: 50%; background: #fff; opacity: .85; animation: snowfall 12s linear infinite; }
+@keyframes snowfall { from { transform: translate(0, -10px); } 50% { transform: translate(24px, 380px); } to { transform: translate(-8px, 780px); } }
+.fx .glowfx { border-radius: 50%; background: radial-gradient(circle, rgba(255, 200, 102, .38), transparent 66%); mix-blend-mode: screen; animation: flick 1.5s steps(1) infinite; }
+@keyframes flick { 0% { opacity: .85; } 17% { opacity: 1; } 36% { opacity: .78; } 55% { opacity: .95; } 74% { opacity: .82; } 90% { opacity: 1; } }
+.fx .twink { width: 5px; height: 5px; border-radius: 50%; background: #F8E7A0; box-shadow: 0 0 6px #F8E7A0; animation: twink 5s ease-in-out infinite; }
+.fx .twink.g1 { animation-delay: -1.7s; } .fx .twink.g2 { animation-delay: -3.4s; }
+@keyframes twink { 50% { opacity: .15; } }
+.fx .birdfx { left: -60px; width: 28px; height: 10px; border-top: 3px solid #2B1D14; border-radius: 50% 50% 0 0; animation: crossx 40s linear infinite; }
+.glint { animation: glint 12s ease-in-out infinite; }
+@keyframes glint { 0% { transform: translateX(0) skewX(-18deg); } 42%, 100% { transform: translateX(820px) skewX(-18deg); } }
+.sunglint { position: absolute; pointer-events: none; }
+.sunglint .glint { animation-name: glintsun; }
+@keyframes glintsun { 0% { transform: translateX(0) skewX(-18deg); } 45%, 100% { transform: translateX(240px) skewX(-18deg); } }
+.fc.paused *, .fc.paused *::before, .fc.paused *::after { animation-play-state: paused !important; }

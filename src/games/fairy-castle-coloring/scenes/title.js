@@ -20,6 +20,9 @@ export function show(ctx) {
       ? plaqueHtml({ word: 'New game', test: 'new-game', icon: 'again' }) + plaqueHtml({ word: 'Continue', test: 'continue', icon: 'next', primary: true, cls: 'wide', caption: resumeLabel(save), label: `Continue, ${resumeLabel(save, true)}` }) + plaqueHtml({ word: 'Free play', test: 'free-play', icon: 'brush' })
       : plaqueHtml({ word: 'Begin', test: 'begin', icon: 'next', primary: true }) + plaqueHtml({ word: 'Free play', test: 'free-play', icon: 'brush' })}</div>`,
   ].join('');
+  ctx.fx(7);
+  const sunC = ctx.portrait ? [120, 232, 54] : [284, 322, 62];
+  box.insertAdjacentHTML('beforeend', `<svg class="sunglint" style="left:${sunC[0] - sunC[2]}px;top:${sunC[1] - sunC[2]}px;width:${sunC[2] * 2}px;height:${sunC[2] * 2}px" viewBox="0 0 ${sunC[2] * 2} ${sunC[2] * 2}" aria-hidden="true"><clipPath id="sg"><circle cx="${sunC[2]}" cy="${sunC[2]}" r="${sunC[2] - 2}"/></clipPath><g clip-path="url(#sg)"><rect class="glint" x="-120" y="-10" width="90" height="${sunC[2] * 2 + 20}" fill="url(#g-glint)" transform="skewX(-18)"/></g></svg>`);
   ctx.chrome({ home: true, sound: true, voice: true, grownups: true });
   ctx.press('begin', () => ctx.beginStory());
   ctx.press('continue', () => ctx.continueStory());

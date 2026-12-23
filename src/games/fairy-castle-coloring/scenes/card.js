@@ -14,6 +14,7 @@ export function show(ctx, { chapter = 1 } = {}) {
     + placed(ctx, 'person', C.person, 'idle', portrait ? 0.78 : 0.84, portrait ? 0.92 : 0.93, 0.34)
     + placed(ctx, 'pip', 'pip', 'idle', portrait ? 0.4 : 0.31, portrait ? 0.94 : 0.94, 0.15)
     + footer(ctx);
+  ctx.fx(n);
   ctx.chrome({ home: true, sound: true, voice: true });
   const stop = speak(ctx, [`c${n}.card`, ...C.intro]);
   ctx.score.prepare(C.intro);

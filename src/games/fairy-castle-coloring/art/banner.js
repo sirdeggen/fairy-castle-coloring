@@ -9,7 +9,7 @@ export function bannerHtml(l1, l2, cls = '') {
 <path d="M52 64L70 116L52 148Z" fill="#5A3A0A"/><path d="M548 64L530 116L548 148Z" fill="#5A3A0A"/>
 <path d="M46 28C190 8 410 8 554 28V132C410 112 190 112 46 132Z" fill="url(#t-gold)"/>
 <g clip-path="url(#bn-clip)">${seamsSvg(40, 0, 520, 150, 12)}<path d="M46 34C190 14 410 14 554 34" stroke="#FFF3B0" stroke-width="5" fill="none" opacity=".7"/><path d="M46 126C190 106 410 106 554 126" stroke="#5A3A0A" stroke-width="5" fill="none" opacity=".5"/></g>
-<path d="M46 28C190 8 410 8 554 28V132C410 112 190 112 46 132Z" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+<g clip-path="url(#bn-clip)"><rect class="glint" x="-200" y="-20" width="150" height="190" fill="url(#g-glint)" transform="skewX(-18)"/></g><path d="M46 28C190 8 410 8 554 28V132C410 112 190 112 46 132Z" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
 <path d="M58 40C190 22 410 22 542 40V120C410 102 190 102 58 120Z" fill="none" stroke="#5A3A0A" stroke-width="1.6" opacity=".6"/>
 <text x="300" y="86" text-anchor="middle" font-size="70" fill="#14286E" stroke="#F8E7A0" stroke-width="7" stroke-linejoin="round" paint-order="stroke fill" style="font-family:MedievalSharp,serif">${l1}</text>
 <text x="300" y="86" text-anchor="middle" font-size="70" fill="none" stroke="${INK}" stroke-width="1.2" opacity=".5" style="font-family:MedievalSharp,serif" transform="translate(1 1)">${l1}</text>
@@ -24,6 +24,6 @@ export function ribbonHtml(text, w) {
   return `<svg class="ribbon-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${text}" style="overflow:visible"><defs><clipPath id="rb-clip"><path d="M44 14C${w / 3} 2 ${(2 * w) / 3} 2 ${w - 44} 14V86C${(2 * w) / 3} 74 ${w / 3} 74 44 86Z"/></clipPath></defs>
 <path d="M0 30L50 38V100L0 92L18 62Z" fill="#8A5A12" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M${w} 30L${w - 50} 38V100L${w} 92L${w - 18} 62Z" fill="#8A5A12" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
 <path d="M44 14C${w / 3} 2 ${(2 * w) / 3} 2 ${w - 44} 14V86C${(2 * w) / 3} 74 ${w / 3} 74 44 86Z" fill="url(#t-gold)"/><g clip-path="url(#rb-clip)">${seamsSvg(30, 0, w - 60, 100, 21)}<path d="M44 20C${w / 3} 8 ${(2 * w) / 3} 8 ${w - 44} 20" stroke="#FFF3B0" stroke-width="4" fill="none" opacity=".7"/></g>
-<path d="M44 14C${w / 3} 2 ${(2 * w) / 3} 2 ${w - 44} 14V86C${(2 * w) / 3} 74 ${w / 3} 74 44 86Z" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+<g clip-path="url(#rb-clip)"><rect class="glint" x="-200" y="-20" width="130" height="150" fill="url(#g-glint)" transform="skewX(-18)"/></g><path d="M44 14C${w / 3} 2 ${(2 * w) / 3} 2 ${w - 44} 14V86C${(2 * w) / 3} 74 ${w / 3} 74 44 86Z" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
 <text x="${w / 2}" y="58" text-anchor="middle" font-size="${f}" fill="#14286E" stroke="#F8E7A0" stroke-width="7" stroke-linejoin="round" paint-order="stroke fill" style="font-family:MedievalSharp,serif">${text}</text></svg>`;
 }

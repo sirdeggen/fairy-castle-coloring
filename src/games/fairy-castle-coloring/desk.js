@@ -210,7 +210,8 @@ export function show(ctx, { puzzle: id }) {
     touch(); ctx.score.event('pot'); brush = code; updateBrushTip(); setAudrey('working'); settleAudreyLater();
     const potEl = $(`[data-test="pot:${code}"]`); potEl.classList.add('dip'); ctx.timer(() => potEl.classList.remove('dip'), 180);
   }
-  box.addEventListener('pointerdown', onDown); box.addEventListener('pointermove', onMove); box.addEventListener('pointerup', onUp); box.addEventListener('pointercancel', () => { drag = null; ghost.hidden = true; });
+  const onCancel = () => { drag = null; ghost.hidden = true; };
+  box.addEventListener('pointerdown', onDown); box.addEventListener('pointermove', onMove); box.addEventListener('pointerup', onUp); box.addEventListener('pointercancel', onCancel);
   // taps on the board (regions)
   const host = $('.boardhost');
   host.addEventListener('pointerdown', (e) => { if (e.button > 0) return; const id = board.regionAt(e.clientX, e.clientY, 14); if (id) { e.preventDefault(); tapRegion(id, board.toBoard(e.clientX, e.clientY)); } else ctl.tapEmpty?.(e); });
@@ -234,6 +235,7 @@ export function show(ctx, { puzzle: id }) {
   refreshShells(); updateBrushTip();
   if (!resume && !solved) { ctx.score.prepare(START[p.id]); stopRead = ctx.read(START[p.id], $('.scroll .line')); } else if (resume) { $('.scroll .line').textContent = LINES[START[p.id][0]].text; ctx.lastLine = START[p.id][0]; }
   box.classList.toggle('shells', nShells > 0);
+  ctx.fx(ch);
 
   // ---------- the test hook
   const centre = (el) => { const q = el.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; };
@@ -269,7 +271,7 @@ export function show(ctx, { puzzle: id }) {
     return steps;
   }
   const api = {
-    destroy() { destroyed = true; clearInterval(idle); stopRead(); ghost.remove(); ctl.destroy?.(); },
+    destroy() { destroyed = true; clearInterval(idle); stopRead(); ghost.remove(); ctl.destroy?.(); box.removeEventListener('pointerdown', onDown); box.removeEventListener('pointermove', onMove); box.removeEventListener('pointerup', onUp); box.removeEventListener('pointercancel', onCancel); },
     state: () => ({ puzzle: p.id, kind: p.kind, solved, painted: Object.fromEntries(Object.entries(values).filter(([k, v]) => !(k in G) && v !== undefined && v !== null)), shells: shells.map(clone), brush: clone(brush), hintLevel }),
     plan,
     next() { if (solved) { const r = $('[data-test=next]').getBoundingClientRect(); return { do: 'tap', from: { x: r.left + r.width / 2, y: r.top + r.height / 2 }, why: 'next' }; } const s = plan(); return s[0] || null; },

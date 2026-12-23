@@ -88,6 +88,7 @@ export function defsSvg(prefix = '') {
 <linearGradient id="${prefix}g-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8E7A0"/><stop offset=".45" stop-color="#D6A435"/><stop offset="1" stop-color="#8A5A12"/></linearGradient>
 <linearGradient id="${prefix}g-shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6BC52"/><stop offset="1" stop-color="#C9972C"/></linearGradient>
 <linearGradient id="${prefix}g-pearl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1ECFA"/><stop offset="1" stop-color="#C9C2E2"/></linearGradient>
+<linearGradient id="${prefix}g-glint" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFAD8" stop-opacity="0"/><stop offset=".5" stop-color="#FFFAD8" stop-opacity=".75"/><stop offset="1" stop-color="#FFFAD8" stop-opacity="0"/></linearGradient>
 <filter id="${prefix}wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6"/></filter>
 </defs>`;
 }

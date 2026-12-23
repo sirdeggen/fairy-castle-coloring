@@ -17,7 +17,7 @@ export function show(ctx, { from = 'title', chapter = 1, page = null, back = nul
     + `<div class="tabs" data-test="tabs"></div>` + scrollHtml({ rect: Object.assign([portrait ? 60 : 150, 0, portrait ? 648 : 724, 76], { bottom: H - 98 }) }).replace('class="scroll"', 'class="scroll bookscroll"');
   ctx.chrome({ home: true, sound: true, voice: true, at: 'desk' });
   const add = (icon, word, test, x, y) => box.insertAdjacentHTML('beforeend', sealHtml({ icon, word, test, size: test === 'prev' || test === 'nextpage' ? 72 : 64, w: test === 'prev' || test === 'nextpage' ? 84 : 76 }).replace('style="', `style="left:${x}px;top:${y}px;`));
-  add('back', 'Back', 'prev', portrait ? 10 : 18, H * 0.4); add('next', 'Next page', 'nextpage', W - (portrait ? 94 : 102), H * 0.4); add('brush', 'Free play', 'free', W - 24 - 76 - 160, 12); add('close', 'Close', 'close', W - 24 - 76, 12);
+  add('back', 'Back', 'prev', portrait ? 22 : 18, H * 0.4); add('next', 'Next page', 'nextpage', W - (portrait ? 106 : 102), H * 0.4); add('brush', 'Free play', 'free', W - 24 - 76 - 160, 12); add('close', 'Close', 'close', W - 24 - 76, 12);
   const wraps = [...box.querySelectorAll('.bk .bpscale')]; const tabs = box.querySelector('.tabs'); const bookEl = box.querySelector('.bookwrap'); let mendSeals = [];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function spread() { // landscape: left page and right page; the cover stands alone on the right

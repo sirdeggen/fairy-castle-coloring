@@ -18,6 +18,7 @@ export function show(ctx, { given = false } = {}) {
     + `<div class="folk">${FOLK.slice(0, 6).map((id, i) => placed(ctx, 'person', id, 'idle', portrait ? 0.14 + i * 0.14 : 0.2 + i * 0.1, portrait ? 0.7 + (i % 2) * 0.04 : 0.78 + (i % 2) * 0.04, portrait ? 0.18 : 0.24, { cls: 'folkone', test: `folk:${id}` })).join('')}</div>`
     + scrollHtml({ rect: Object.assign([portrait ? 40 : 120, 0, portrait ? 688 : 780, 72], { bottom: H - y + 14 }) }) + pl('One last look', 'look', 'ep:look', 0) + pl('Give the book', 'gift', 'ep:give', 1) + pl('Free play', 'brush', 'free-play', 2);
   box.querySelectorAll('.folkone').forEach((e) => { e.style.opacity = '0'; });
+  ctx.fx(7);
   ctx.chrome({ home: true, sound: true, voice: true });
   let stop = speak(ctx, given ? ['ep.5'] : ['ep.1', 'ep.2', 'ep.3']); ctx.score.prepare(['ep.1', 'ep.2', 'ep.3']);
   ctx.press('ep:look', () => ctx.go('book', { from: 'epilogue', page: 'cover' }));

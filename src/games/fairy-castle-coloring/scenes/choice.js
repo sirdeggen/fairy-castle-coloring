@@ -19,6 +19,7 @@ export function show(ctx, { choice = 'spill', chapter = 2 } = {}) {
   const pq = (a, test, x, y) => plaqueHtml({ word: a[0], icon: a[1], test }).replace('class="plaque', `style="left:${x}px;top:${y}px;width:${pwide}px;height:88px;min-width:0" class="plaque`);
   box.innerHTML = demo + placed(ctx, 'person', C.person, cfg.pose === 'sorry' ? 'idle' : 'thinking', portrait ? 0.78 : 0.78, portrait ? 0.62 : 0.72, 0.42) + placed(ctx, 'pip', 'pip', cfg.pose === 'sorry' ? 'sorry' : 'idle', portrait ? 0.22 : 0.24, portrait ? 0.62 : 0.72, 0.2)
     + footer(ctx, { next: null }) + pq(cfg.a, 'choice:a', px1, py1) + pq(cfg.b, 'choice:b', px2, py2);
+  ctx.fx(n);
   ctx.chrome({ home: true, sound: true, voice: true, at: 'desk' });
   let stop = speak(ctx, cfg.q); let chosen = false; ctx.score.prepare(cfg.q);
   const choose = (opt) => {
@@ -27,7 +28,7 @@ export function show(ctx, { choice = 'spill', chapter = 2 } = {}) {
     if (choice === 'spill') { swap(box, 'pip', 'pip', opt[2] === 'helped' ? 'glad' : 'tired'); box.querySelector('.spill').style.transition = 'opacity 1.6s'; box.querySelector('.spill').style.opacity = 0; }
     if (choice === 'gold') box.querySelector('.goldleaf').classList.add(opt[2] === 'banner' ? 'to-banner' : 'to-cover');
     if (choice === 'smudge' && opt[2] === 'mended') box.querySelector('.smudgepage svg').insertAdjacentHTML('beforeend', `<g transform="translate(108 150)" fill="url(#t-gold)" stroke="${INK}" stroke-width="1.6">${Array.from({ length: 6 }, (_, i) => `<ellipse rx="5" ry="10" cy="-9" transform="rotate(${i * 60})"/>`).join('')}<circle r="5" fill="#D9381E"/></g>`);
-    box.insertAdjacentHTML('beforeend', plaqueHtml({ word: 'Next', icon: 'next', test: 'next', primary: true }).replace('class="plaque', `style="left:744px;top:656px;width:264px;height:84px;min-width:0${portrait ? ';left:534px;width:226px;top:816px' : ''}" class="plaque`)); ctx.press('next', () => { const r = advance(save, n); ctx.go(r.scene, r); });
+    box.insertAdjacentHTML('beforeend', plaqueHtml({ word: 'Next', icon: 'next', test: 'next', primary: true }).replace('class="plaque', `style="left:744px;top:656px;width:264px;height:84px;min-width:0${portrait ? ';left:528px;width:224px;top:816px' : ''}" class="plaque`)); ctx.press('next', () => { const r = advance(save, n); ctx.go(r.scene, r); });
   };
   ctx.press('choice:a', () => choose(cfg.a)); ctx.press('choice:b', () => choose(cfg.b));
   return { destroy: () => stop(), state: () => ({ choice, chosen }), next: () => { const e = box.querySelector(chosen ? '[data-test=next]' : '[data-test="choice:a"]'); const r = e.getBoundingClientRect(); return { do: 'tap', from: { x: r.left + r.width / 2, y: r.top + r.height / 2 }, why: 'choose' }; } };

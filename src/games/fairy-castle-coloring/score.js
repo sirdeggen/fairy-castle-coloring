@@ -39,7 +39,29 @@ export function createScore(audio, settings) {
     chapter: (c, d, t) => { tone(c, d, t, { f: 146.83, dur: 3, gain: 0.015, attack: 1 }); tone(c, d, t, { f: 220, dur: 3, gain: 0.015, attack: 1 }); [0, 2, 4].forEach((k, j) => pluck(c, d, t, k, 0.4 + j * 0.16, 0.025)); },
     fff: (c, d, t) => noise(c, d, t, { dur: 0.4, lo: 500, gain: 0.02 }),
   };
-  const ambient = { stop() {} };
+  // ---- ambient beds: one at a time, a few nodes and a slow scheduler, no samples; quiet, off with the Sound seal
+  let bed = null; let bedChapter = 0; let bedSerial = 0;
+  const startBed = (n) => {
+    const serial = ++bedSerial; if (!settings.sound || !settings.ambient) return;
+    withMix(audio, (ctx, dest) => {
+      if (serial !== bedSerial) return;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.008, ctx.currentTime + 2); g.connect(dest);
+      const nodes = []; const timers = [];
+      const osc = (f, gain, type = 'sine', attack = 0) => { const o = ctx.createOscillator(), og = ctx.createGain(); o.type = type; o.frequency.value = f; og.gain.setValueAtTime(attack ? 0.0001 : gain, ctx.currentTime); if (attack) og.gain.exponentialRampToValueAtTime(gain, ctx.currentTime + attack); o.connect(og); og.connect(g); o.start(); nodes.push(o); return o; };
+      const noiseBuf = () => { const len = ctx.sampleRate * 2; const b = ctx.createBuffer(1, len, ctx.sampleRate); const d = b.getChannelData(0); let last = 0; for (let i = 0; i < len; i++) { last = last * 0.96 + (Math.random() * 2 - 1) * 0.2; d[i] = last; } return b; };
+      const noiseSrc = (type, f, gain) => { const s = ctx.createBufferSource(); s.buffer = noiseBuf(); s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; const ng = ctx.createGain(); ng.gain.value = gain; s.connect(fl); fl.connect(ng); ng.connect(g); s.start(); nodes.push(s); return ng; };
+      const every = (min, max, fn) => { const loop = () => { timers.push(setTimeout(() => { if (serial === bedSerial) { try { fn(); } catch { /* ignore */ } loop(); } }, min + Math.random() * (max - min))); }; loop(); };
+      const blip = (f0, f1, dur, gain) => { const t = ctx.currentTime; const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); og.gain.setValueAtTime(gain, t); og.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(og); og.connect(g); o.start(t); o.stop(t + dur + 0.05); };
+      if (n === 1 || n === 7) { osc(73.4, 0.5); osc(110, 0.35); every(3000, 9000, () => blip(3200, 4400, 0.09, 0.5)); }
+      if (n === 2) { noiseSrc('lowpass', 3000, 1.2); every(1500, 5000, () => blip(1400, 700, 0.07, 0.5)); }
+      if (n === 3) { const w = noiseSrc('bandpass', 400, 1.4); const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.15; lg.gain.value = 0.7; lfo.connect(lg); lg.connect(w.gain); lfo.start(); nodes.push(lfo); }
+      if (n === 4) { osc(293.66, 0.45, 'sine', 4); osc(440.0 * 1.003, 0.45, 'sine', 4); osc(698.46 * 0.997, 0.3, 'sine', 4); }
+      if (n === 5) { osc(98, 0.25); every(80, 700, () => { const t = ctx.currentTime; const len = Math.floor(ctx.sampleRate * (0.02 + Math.random() * 0.06)); const b = ctx.createBuffer(1, len, ctx.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; const s2 = ctx.createBufferSource(); s2.buffer = b; const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 1500; const bg = ctx.createGain(); bg.gain.value = 0.6; s2.connect(fl); fl.connect(bg); bg.connect(g); s2.start(t); }); }
+      if (n === 6) { osc(73.4, 0.4); const c = osc(4200, 0.18); const am = ctx.createOscillator(), amg = ctx.createGain(); am.frequency.value = 9; amg.gain.value = 0.18; am.connect(amg); amg.connect(c.frequency); void amg; am.start(); nodes.push(am); every(38000, 42000, () => { osc(392, 0.2, 'sine').stop(ctx.currentTime + 2); }); }
+      bed = { stop() { try { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setValueAtTime(g.gain.value, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4); } catch { /* ignore */ } timers.forEach(clearTimeout); setTimeout(() => { nodes.forEach((x) => { try { x.stop(); } catch { /* ignore */ } }); try { g.disconnect(); } catch { /* ignore */ } }, 500); } };
+    });
+  };
+  const stopBed = () => { bedSerial++; bed?.stop(); bed = null; };
   return {
     voice,
     event(name, arg) { const fn = EVENTS[name]; if (fn) mix((c, d, t) => fn(c, d, t, arg)); },
@@ -53,7 +75,9 @@ export function createScore(audio, settings) {
     },
     prepare(ids) { try { for (const id of ids) { const l = LINES[id]; if (l && l.who !== '-') voice.prepare([l.text], { who: l.who }); } } catch { /* optional */ } },
     cancel() { last = ''; try { voice.cancel(); } catch { /* ignore */ } },
-    setAmbient() {},
-    destroy() { try { voice.cancel(); } catch { /* ignore */ } },
+    /** One bed at a time, cross-faded; the Sound seal turns it off. */
+    setAmbient(n) { if (n === bedChapter && bed) return; bedChapter = n; stopBed(); startBed(n); },
+    refreshAmbient() { stopBed(); if (settings.sound) startBed(bedChapter); },
+    destroy() { stopBed(); try { voice.cancel(); } catch { /* ignore */ } },
   };
 }

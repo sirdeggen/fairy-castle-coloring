@@ -6,6 +6,7 @@ import { textures } from './art/textures.js';
 import { bakeScene } from './art/scenes.js';
 import { BLEED } from './art/parts.js';
 import { sealHtml } from './art/ui.js';
+import { fxHtml } from './art/fx.js';
 import { loadSave, storeSave, fresh } from './save.js';
 import { createScore } from './score.js';
 import { resumePoint, afterRest, advance, chapterOf } from './story.js';
@@ -50,6 +51,8 @@ export function mount(root, { audio, onHome }) {
     at(sc, chapter, puzzle = null) { save.at = { scene: sc, chapter, puzzle }; if (chapter > save.chapter && chapter <= 7) save.chapter = chapter; save.story = true; storeSave(save); },
     go(name, params = {}) { show(name, params); },
     backdrop(id) { setBackdrop(id); },
+    /** Atmosphere layers behind the scene's own pieces (the scene calls this after it has filled the box). */
+    fx(n) { score.setAmbient(n); box.insertAdjacentHTML('afterbegin', fxHtml(n, size.BW, size.BH, { portrait })); },
     press(name, fn, opts) { box.querySelectorAll(`[data-test="${name}"]`).forEach((el) => bindPress(el, (e) => { score.event('seal'); fn(e); }, opts)); },
     chrome(o = {}) {
       const s = save.settings; let h = '';
@@ -68,7 +71,7 @@ export function mount(root, { audio, onHome }) {
       }
       box.insertAdjacentHTML('beforeend', h);
       ctx.press('home', () => { score.cancel(); onHome(); });
-      ctx.press('sound', () => { s.sound = !s.sound; storeSave(save); swapToggle('sound', s.sound, 'sound', 'soundOff'); });
+      ctx.press('sound', () => { s.sound = !s.sound; storeSave(save); score.refreshAmbient(); swapToggle('sound', s.sound, 'sound', 'soundOff'); });
       ctx.press('voice', () => { s.voice = !s.voice; if (!s.voice) score.cancel(); storeSave(save); swapToggle('voice', s.voice, 'voice', 'voiceOff'); });
     },
     /** Show lines one after another in a scroll element, speaking each; stops when the scene is left. Returns a cancel function. */
@@ -100,7 +103,9 @@ export function mount(root, { audio, onHome }) {
   }
   function layout() {
     const r = fc.getBoundingClientRect(); const W = r.width || innerWidth, H = r.height || innerHeight;
-    const p = H > W; const BW = p ? 768 : 1024, BH = p ? 1024 : 768; const s = Math.min(W / BW, H / BH);
+    const p = H > W; const BW = p ? 768 : 1024, BH = p ? 1024 : 768; let s = Math.min(W / BW, H / BH);
+    // a stage up to 6% narrower than the box (744 wide iPad mini) crops the box's 24 px margin instead of shrinking every target below 64 px
+    if (s < 1 && s > 0.94 && s === W / BW && H >= BH) s = 1;
     const ox = (W - BW * s) / 2, oy = (H - BH * s) / 2; size = { s, ox, oy, BW, BH };
     box.style.width = `${BW}px`; box.style.height = `${BH}px`; box.style.transform = `translate(${ox}px, ${oy}px) scale(${s})`;
     bgwrap.style.left = `${ox - BW * s * BLEED}px`; bgwrap.style.top = `${oy - BH * s * BLEED}px`; bgwrap.style.width = `${BW * s * (1 + 2 * BLEED)}px`; bgwrap.style.height = `${BH * s * (1 + 2 * BLEED)}px`;
@@ -122,7 +127,7 @@ export function mount(root, { audio, onHome }) {
   ro.observe(fc);
   const onResize = () => { const flipped = layout(); if (flipped) { bgKey = ''; show(sceneName, sceneParams); } };
   addEventListener('resize', onResize); addEventListener('orientationchange', onResize);
-  const flushHidden = () => { if (document.visibilityState === 'hidden') storeSave(save); };
+  const flushHidden = () => { fc.classList.toggle('paused', document.visibilityState === 'hidden'); if (document.visibilityState === 'hidden') storeSave(save); };
   document.addEventListener('visibilitychange', flushHidden); addEventListener('pagehide', flushHidden);
   layout();
   const rect = (name) => {

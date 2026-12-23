@@ -21,6 +21,7 @@ export function show(ctx, { chapter = 1 } = {}) {
     + `<div class="pl gl-rest" data-id="gilda" style="left:${px + pw / 2 - 60}px;top:${py + ph - 70}px;width:120px;height:85px">${gilda(pauseNow ? 'sleepy' : 'glad')}</div>`
     + pl('Stay and look', 'look', 'rest:stay') + pl('Next chapter', 'next', 'rest:next') + pl('Free play', 'brush', 'rest:free')
     + scrollHtml({ rect: Object.assign([portrait ? 40 : 120, 0, portrait ? 688 : 780, 72], { bottom: H - y + 14 }) });
+  ctx.fx(n);
   ctx.chrome({ home: true, sound: true, voice: true });
   box.insertAdjacentHTML('beforeend', sealHtml({ icon: 'book', word: 'Book', test: 'book' }).replace('style="', `style="left:${W - 24 - 76 - 160}px;top:12px;`));
   const stop = speak(ctx, pauseNow ? [`c${n}.rest`, 'pz.1'] : [`c${n}.rest`]);
