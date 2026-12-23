@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Fairy Castle Coloring: figure gallery (dev tool)</title>
+<!-- Run `npm run dev` and open /docs/tools/gallery.html?set=audrey|people|animals to look at every figure in every pose. -->
+<link rel="stylesheet" href="/src/style.css">
+<style>
+  body { position: static; overflow: auto; background: #D9C9A0; height: auto; touch-action: auto; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; }
+  .cell { width: 200px; text-align: center; font: 14px Andika, sans-serif; }
+  .cell svg { width: 200px; height: 436px; background: #F4E8CC; }
+  .small svg { height: 160px; }
+</style>
+<div id="app" style="position:static"></div>
+<script type="module">
+  import { installDefs } from '/src/games/fairy-castle-coloring/art/defs.js';
+  import { figure, gilda, pip, POSES, PEOPLE } from '/src/games/fairy-castle-coloring/art/figures.js';
+  installDefs();
+  const q = new URLSearchParams(location.search); const set = q.get('set') || 'people';
+  const cell = (svg, label, cls = '') => `<div class="cell ${cls}">${svg}<br>${label}</div>`;
+  let h = '';
+  if (set === 'audrey') h = Object.keys(POSES).map((p) => cell(figure('audrey', p), p)).join('');
+  if (set === 'people') h = PEOPLE.map((id) => cell(figure(id, q.get('pose') || 'idle'), id)).join('');
+  if (set === 'animals') h = ['idle', 'speaking', 'glad', 'thinking', 'sleepy'].map((p) => cell(gilda(p), 'gilda ' + p, 'small')).join('') + ['idle', 'carrying', 'sorry', 'glad', 'tired'].map((p) => cell(pip(p), 'pip ' + p, 'small')).join('');
+  document.querySelector('#app').innerHTML = `<div class="row">${h}</div>`;
+</script>
