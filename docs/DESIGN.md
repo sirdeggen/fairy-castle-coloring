@@ -197,7 +197,8 @@ The table below is the complete spoken and shown text of the game. Every line is
 | c2.rit1 | narrator | Hold the dish over the flame. Soot is black paint. | soot ritual |
 | c2.rit2 | narrator | Soot makes colours darker. Use only a drop. | soot ritual end |
 | p04.ask | narrator | Far things look cooler and paler. Paint three steps of distance. | p04 start |
-| p04.tags | narrator | The flame wants warm. The snowflake wants cool. | p04 start, after the ask; again at p05 |
+| p04.tags | narrator | The snowflake wants cool. | p04 start, after the ask |
+| p05.tags | narrator | The flame wants warm. The snowflake wants cool. | p05 start, after the ask |
 | e.depth | narrator | Warm colours come forward. Cool colours go back. | first time two layers separate |
 | p04.done | narrator | The hills are far away now. | p04 settled |
 | p05.spill | narrator | Pip knocked over the ochre. He is very sorry. | p05 start |
@@ -488,7 +489,7 @@ Each kind has its own material that shows the fault. None uses red, buzzers or c
 |---|---|
 | match: colour within dE 9 | sample dot, ring and melt |
 | recede: each layer 0.12 (p04) or 0.13 (p05) farther than the one in front | depth flats separate; stuck together otherwise |
-| recede pin `warm` or `cool` | flame or snowflake tag on that flat; unlined until it agrees; lines `p04.tags` |
+| recede pin `warm` or `cool` | flame or snowflake tag on that flat; unlined until it agrees; lines `p04.tags`, `p05.tags` (p04 has only the snowflake, on the hills; p05 has both) |
 | shade: left within dE 12 of the ordinary colour | sample dot on the left face |
 | shade: top 8 L lighter, right 8 L darker than left | edges draw crisp or melt |
 | shade: right face 0.15 cooler than left | snowflake tag on the right face |
@@ -521,7 +522,7 @@ The **Hint** seal (lantern, "Hint", 64 px) always works and costs nothing. Each 
 
 | Level | Voice | What she sees |
 |---|---|---|
-| 1 look here | `h.1` | A soft glow (gold, breathing) on one region (or a whole orbit, or one layer). Which: the unpainted region the solver finds with the fewest options; for mixing, the region whose sample dot is farthest off. |
+| 1 look here | `h.1` | A soft glow (gold, breathing) on one region (or a whole orbit, or one layer). Which, exactly as `pickRegion()` in `rules.mjs`: the first unpainted region in the puzzle's own order; in symmetry puzzles the unpainted cell whose orbit already has the most painted twins. A region she painted off-colour is not unpainted: it takes the blocked path below, which glows it first. |
 | 2 a partial step | `h.2.<kind>` | The answer for that one region shown but not applied: a ghost chip of the paint beside it. In mixing puzzles the step is worked out from what is **in the shell now** (`mixStep()` in `rules.mjs`): if the shell is empty, or can still become the recipe by adding drops, the pot with the biggest shortfall pulses; if it holds something that cannot (a wrong drop is in), the **Clean** seal pulses; if the shell already holds the recipe, the shell pulses (tap it to load the brush), then the region. In p01 (no shell) the pot to tap pulses. `verify.mjs` follows these steps literally from 12 random shells for every colour region and checks the region ends within tolerance and no shell ever overflows. |
 | 3 show me | `h.3` | Gilda does that one region, with a visible bloom, and the move goes on the undo stack. |
 
@@ -577,7 +578,7 @@ Per kind:
 | p14 | 5 | 7 | Round the Corners | border | a closed border needs a unit that fits a whole number of times | A frame of eighteen beads round a leaf, six given (gold on every third bead, then lapis and malachite far apart); the unit repeats three times or more, so units of 3 or 6 fit and 4 never closes. |
 | p15 | 5 | 7 | The Honeycomb Floor | floor | a tessellation; three paints, no touching hexagons alike | Nineteen hexagons; two golds, two steps apart, are given. |
 | p16 | 6 | 8 | Nine Fields, Three Paints | map | no two neighbours alike; look ahead | A map of nine fields, three paints, one field given. Greedy painting fails. |
-| p17 | 6 | 9 | The Priory Ring | map | some maps need a fourth paint, and the gold is scarce | Twelve lands; the Priory (`m6`) has five fields round it. There is gold for one land only: which land needs it? Three paints cannot do it (proved), and exactly two lands can take the gold. |
+| p17 | 6 | 9 | The Priory Ring | map | some maps need a fourth paint, and the gold is scarce | Twelve lands; the Priory (`m6`) has five fields round it. There is gold for one land only: which land needs it? Three paints cannot do it (proved), and exactly two lands can take the gold: the Priory itself (`m6`) or the field `m2` (the report lists them). |
 | p18 | 6 | 10 | Luke's Night Map | map | four paints with a small supply of gold | Sixteen lands, four already painted (one in each paint), gold for three lands only. |
 
 Tessellation also has a small warm-up in chapter 5, the **tile box** (section 4.10).
@@ -589,7 +590,7 @@ Tessellation also has a small warm-up in chapter 5, the **tile box** (section 4.
 * p07 to p09 move from counting equal pieces (p07) to renaming (p08: a half is four eighths) to unequal pieces (p09), where a half is made of several pieces and the squares must be counted. p09 has exactly two solutions and needs thirds and eighths at once (the ruled grid has 24 squares because 24 = 3 x 8).
 * p10 to p12 move from one fold, to two, to turning: she must find which cells belong together. In p12 she must satisfy a turn and a flip at once.
 * p13 shows that more than one unit can fit (3 or 4 beads); p14 shows that on a closed border the unit must divide the length (units of 3 or 6 work, a unit of 4 never closes, and a unit of 9 repeats only twice); p15 shows that a plane pattern appears from the rule: the three colours form a repeating pattern of their own.
-* p16 can be solved only by thinking ahead (painting in reading order with the first free paint fails: the report confirms). p17 cannot be done with three paints (the report proves four are needed) and the single gold leaf makes it a search for the one place the fourth paint must go: of its 12 solutions only two lands can hold the gold. p18 adds a supply of gold, four fixed lands, and needs a guess or case split (naked-single propagation does not finish it).
+* p16 can be solved only by thinking ahead (painting in reading order with the first free paint fails: the report confirms). p17 cannot be done with three paints (the report proves four are needed) and the single gold leaf makes it a search for the one place the fourth paint must go: of its 12 solutions only two lands can hold the gold (`m2` or the Priory `m6`). p18 adds a supply of gold, four fixed lands, and needs a guess or case split (naked-single propagation does not finish it).
 
 ### 4.3 Solutions, difficulty, and honesty about the numbers
 
@@ -673,7 +674,7 @@ Desk rectangles (x, y, w, h) checked: no overlaps, inside the safe area, Audrey 
 | p17 | proper | 9 | 12 | 4 | yes | yes | ok, worst 13 steps, 39 lifts | smallest region m0: 85 px landscape, 99 px portrait; painting in reading order with the first free paint fails; 12 lands, 24 borders; gold for 1 land only; in the 12 solutions the G paint (beyond the given lands) lands on m2, m6 |
 | p18 | proper | 10 | 7 | 4 | yes | yes | ok, worst 13 steps, 39 lifts | smallest region m0: 82 px landscape, 95 px portrait; painting in reading order with the first free paint fails; 16 lands, 33 borders; gold for 3 lands only; in the 7 solutions the G paint (beyond the given lands) lands on m10, m13, m2, m7, m9 |
 
-Lines: 220. Longest: pr.7 with 12 words ("I am Gilda. I live in the margin of the first page.").
+Lines: 221. Longest: pr.7 with 12 words ("I am Gilda. I live in the margin of the first page.").
 Speakers: narrator, mommy, hugh, bella, daddy, mia, olivia, luke, tristan.
 Result: all checks pass.
 <!-- verify:end -->
