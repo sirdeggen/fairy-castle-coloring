@@ -425,10 +425,10 @@ Layout rules (sizes in CSS px at 1024x768; they scale with the stage, minimums a
 
 * Home seal: top-left, 84 px, always, with the word "Home".
 * Top-right row of seals, 64 px minimum with a word under each: **Hint**, **Undo**, **Book** (opens the Library), and on mixing puzzles **Clean** (empty the active shell).
-* Leaf: a square or 4:3 board, never less than 520 px on the long side on an iPad, centred in its area, framed by the vine border (section 6.7).
-* Shelf: pots are 72 px circles with a label tab (name in Andika 700, 16 px). Shells are 80 px.
+* Leaf: a square or 4:3 board in a box of **584 x 553 px landscape and 676 x 584 px portrait** (at 1024x768 and 768x1024; other sizes scale these), centred, framed by the vine border (section 6.7). `verify.mjs` fits every puzzle board into those two boxes and reports the smallest paintable region (4.9); every one is at least 64 px in both.
+* Shelf: pots are 72 px circles, laid out three to a row. Under each pot hangs its **name tag**, 88 px wide and 64 px tall (name in Andika 700, 16 px), and the tag is the button that opens the pot's fact card; nothing overlaps the pot. A row is therefore 136 px tall, and the free-play shelf (seven pots, three rows) fits the 522 px shelf with the three 80 px shells beneath. Shells are 80 px.
 * Scroll: Andika 24 px, speaker seal 64 px at its left; the line is never cut or ellipsised (the longest line by characters is `p09.ask`, 70; the scroll grows upward to four lines at 390 px wide; test it at every viewport).
-* Safe-area insets respected on all four sides. No page scrolling.
+* Safe-area insets respected on all four sides. No page scrolling. Targets are 64 px or more on every iPad size (84 for Home, Next and the main plaques). On a phone 390 px wide the same layout stacks like portrait and targets may shrink to 56 px at the very smallest; the bible asks only that the game be usable there.
 
 ### 3.2 Pigments and mixing (chapters 1 and 2, free play)
 
@@ -522,7 +522,7 @@ The **Hint** seal (lantern, "Hint", 64 px) always works and costs nothing. Each 
 | Level | Voice | What she sees |
 |---|---|---|
 | 1 look here | `h.1` | A soft glow (gold, breathing) on one region (or a whole orbit, or one layer). Which: the unpainted region the solver finds with the fewest options; for mixing, the region whose sample dot is farthest off. |
-| 2 a partial step | `h.2.<kind>` | The answer for that one region shown but not applied: a ghost chip of the paint beside it; in mixing puzzles the pot to tap first pulses and one ghost drop sits in the shell. |
+| 2 a partial step | `h.2.<kind>` | The answer for that one region shown but not applied: a ghost chip of the paint beside it. In mixing puzzles the step is worked out from what is **in the shell now** (`mixStep()` in `rules.mjs`): if the shell is empty, or can still become the recipe by adding drops, the pot with the biggest shortfall pulses; if it holds something that cannot (a wrong drop is in), the **Clean** seal pulses; if the shell already holds the recipe, the shell pulses (tap it to load the brush), then the region. In p01 (no shell) the pot to tap pulses. `verify.mjs` follows these steps literally from 12 random shells for every colour region and checks the region ends within tolerance and no shell ever overflows. |
 | 3 show me | `h.3` | Gilda does that one region, with a visible bloom, and the move goes on the undo stack. |
 
 **Hints extend her colouring, or point at the part that blocks it.** If any solution contains everything she has painted (non-given regions), the hint is about an unpainted region of such a solution. If none does (her own paint is in the way), then:
@@ -591,10 +591,6 @@ Tessellation also has a small warm-up in chapter 5, the **tile box** (section 4.
 * p13 shows that more than one unit can fit (3 or 4 beads); p14 shows that on a closed border the unit must divide the length (units of 3 or 6 work, a unit of 4 never closes, and a unit of 9 repeats only twice); p15 shows that a plane pattern appears from the rule: the three colours form a repeating pattern of their own.
 * p16 can be solved only by thinking ahead (painting in reading order with the first free paint fails: the report confirms). p17 cannot be done with three paints (the report proves four are needed) and the single gold leaf makes it a search for the one place the fourth paint must go: of its 12 solutions only two lands can hold the gold. p18 adds a supply of gold, four fixed lands, and needs a guess or case split (naked-single propagation does not finish it).
 
-### 4.10 The tile box (chapter 5 warm-up, not a puzzle)
-
-On the first visit to chapter 5, before p13, the weaver's floor is empty (a 4 by 3 patch of lapis plain floor). On the shelf sit five tile chips: square, triangle, hexagon, pentagon (regular), circle. Tap a chip, then tap the floor: the tile stamps at the nearest slot of its own lattice (square: spacing = side; triangle: alternating up/down rows; hexagon: honeycomb; pentagon and circle: spacing = diameter * 0.95, so gaps remain). Gaps show the dark floor below. Lines `c5.tile1` to `c5.tile4` and `c5.bees` fire as described in the table. A **Next** plaque appears after she has stamped the three fitting shapes; she may also continue at once with **Skip**. Free of any score, state, or solution.
-
 ### 4.3 Solutions, difficulty, and honesty about the numbers
 
 Difficulty is my judgement of how much a bright five-year-old must hold in mind, calibrated by the solver numbers of section 4.9:
@@ -648,7 +644,7 @@ One puzzle per line. Do not edit by hand: run `node docs/tools/gen.mjs` then `no
 
 ### 4.9 Verification report (generated)
 
-Produced by `node docs/tools/verify.mjs --write`, which reads the block above. "solutions" is the exact count of distinct complete answers. "fewest paints" is the chromatic number for maps and the number of paints the stored solution uses for the rest. "needs a guess" says whether naked-single propagation alone cannot finish the map. The hint column runs the ladder (level 3 repeatedly) from 40 random partial colourings per puzzle, many of them blocked by her own wrong paint, and reports the worst number of steps and the number of "lift" steps; every step is checked to be legal (assigns only a free, unpainted region, never a given; the colouring still has a solution afterwards; lifts only painted regions).
+Produced by `node docs/tools/verify.mjs --write`, which reads the block above. "solutions" is the exact count of distinct complete answers. "fewest paints" is the chromatic number for maps and the number of paints the stored solution uses for the rest. "needs a guess" says whether naked-single propagation alone cannot finish the map. "other facts" gives, per puzzle: the smallest paintable region in CSS pixels on the leaf (landscape 584 x 553 and portrait 676 x 584 boxes; the verifier fails anything under 64), for colour puzzles how often one drop more or less is rejected and whether hint level 2 followed literally from random shells finishes, for landscapes the solution count at five margins, for periods the unit lengths that occur, for maps whether painting in reading order fails and how much gold there is. The hint column runs the ladder (level 3 repeatedly) from 40 random partial colourings per puzzle, many of them blocked by her own wrong paint, and reports the worst number of steps and the number of "lift" steps; every step is checked to be legal (assigns only a free, unpainted region, never a given; the colouring still has a solution afterwards; lifts only painted regions).
 
 <!-- verify:start -->
 | id | kind | d | solutions | fewest paints | needs a guess | stored solution valid | hint ladder from 40 random states | other facts |
@@ -676,6 +672,11 @@ Lines: 220. Longest: pr.7 with 12 words ("I am Gilda. I live in the margin of th
 Speakers: narrator, mommy, hugh, bella, daddy, mia, olivia, luke, tristan.
 Result: all checks pass.
 <!-- verify:end -->
+
+### 4.10 The tile box (chapter 5 warm-up, not a puzzle)
+
+On the first visit to chapter 5, before p13, the weaver's floor is empty (a 4 by 3 patch of lapis plain floor). On the shelf sit five tile chips: square, triangle, hexagon, pentagon (regular), circle. Tap a chip, then tap the floor: the tile stamps at the nearest slot of its own lattice (square: spacing = side; triangle: alternating up/down rows; hexagon: honeycomb; pentagon and circle: spacing = diameter * 0.95, so gaps remain). Gaps show the dark floor below. Lines `c5.tile1` to `c5.tile4` and `c5.bees` fire as described in the table. A **Next** plaque appears after she has stamped the three fitting shapes; she may also continue at once with **Skip**. Free of any score, state, or solution.
+
 
 ## 5. What she builds, how it is kept, and free play
 
@@ -860,10 +861,10 @@ Audrey is 52% of the stage height, looking up at the castle, brush in her right 
 |       |  +--------------------------------------------------+ | (ruler)  |
 | Pip   |  (Gilda, sc) [ scroll: the line, speaker seal ]       | (Fold)   |
 +--------------------------------------------------------------------------+
-        leaf x 15-72%, y 14-86%;  shelf x 74-99%, y 14-82%;  scroll y 88-98%;  Next plaque bottom-right of the leaf
+        leaf x 15-72%, y 14-86% (584 x 553 px);  shelf x 74-99%, y 14-82%;  scroll y 88-98%;  Next plaque bottom-right of the leaf
 ```
 
-**The desk portrait**: top 11% seals; leaf x 6-94%, y 12-62% (a square of 676 px at 768 W); shelf as a tray y 64-80% (pots in one row, each 72 px, with the label tabs under), shells y 80-88%; scroll y 89-98%; Audrey at x 1-23%, y 60-88% (26% of H) behind the tray's left end, Gilda on the scroll's left end, Pip at the right edge of the tray. The fraction ruler lies along the leaf's right edge in landscape and under it in portrait; Fold, Turn, Flip seals sit on the leaf's lower corners (64 px).
+**The desk portrait**: top 11% seals; leaf x 6-94%, y 11-68% (the 676 x 584 px box); shelf as a tray y 69-79% (pots in one row, each 72 px, with the 64 px name tags under), shells y 79-88%; scroll y 89-98%; Audrey at x 1-23%, y 60-88% (26% of H) behind the tray's left end, Gilda on the scroll's left end, Pip at the right edge of the tray. The fraction ruler lies along the leaf's right edge in landscape and under it in portrait; Fold, Turn, Flip seals sit on the leaf's lower corners (64 px).
 
 **Chapter views** (what the arch frame shows). Each is baked as a full-bleed miniature; its light source, weather and the one thing that moves are fixed here. Palette dominants make each chapter look different from the others.
 
@@ -906,6 +907,16 @@ The person is at least 30% of H, Audrey at least 26%. The page on the lectern is
 
 **Choice card**: the person and Pip in the middle (each 40% H), two equal plaques side by side below (portrait: stacked), the question on the scroll above them. Each plaque has a picture 56 px and a word.
 
+**Other scenes, landscape and portrait.** All have Home top-left (84 px), the scroll at the foot, a Skip or Next seal where noted, and the chapter's light.
+
+| Scene | Landscape | Portrait |
+|---|---|---|
+| Chapter card | the chapter's view full-bleed; a gold-leaf ribbon across the middle (x 12-88%, y 38-52%) lettered with `t.cN` in MedievalSharp 56; the subtitle `bk.cN` in Andika 24 on a vellum tab beneath (y 54-60%); the person in their place at the right (x 66-92%, y 40-92%, 34% H); Audrey at the left (x 6-22%, y 44-92%, 48% H); Next plaque bottom-right | the view full-bleed; the ribbon x 6-94%, y 30-40%, title wrapping to two lines if needed; subtitle y 42-47%; the person right-lower (x 58-96%, y 54-92%); Audrey left-lower (x 3-38%, y 56-94%, 38% H); Next plaque bottom-right |
+| Ritual (grind, gold, soot) | the close desk of the chapter: slab or block centre (x 22-70%, y 24-78%), the pot at the right (x 76-92%, y 36-64%) with its name tag, Audrey at the left (x 2-18%, y 44-92%), Gilda at the lower left of the scroll, Skip seal top-right | slab centre (x 8-92%, y 22-60%), the pot below it at the right (y 62-76%), Audrey at the lower left (x 2-30%, y 64-94%, 30% H), the scroll at the foot |
+| Tile box | the hall floor patch (4 by 3 cells, x 15-72%, y 18-80%), five tile chips on the shelf at the right (x 76-98%), Audrey left, scroll at the foot, Next plaque after three fitting tiles | patch at the top (x 6-94%, y 12-56%), chips in a row below (y 58-70%), Audrey lower left, scroll at the foot |
+| Gift | the page crosses the room: Pip (left, 16% H) leaping toward the person (right, 40% H); the lectern with the empty book at the centre; Audrey at the left watching (x 2-20%, 50% H) | Pip at the top left leaping down to the person at the lower right; the book on its lectern centre; Audrey lower left |
+| Epilogue (green at dawn) | the green below the castle at pink-gold dawn; the book on its lectern (x 38-62%, y 40-80%, lit); Tristan and his cart at the left (x 4-26%), Mommy at the right of the lectern (x 66-80%), the villagers arriving along a path from the right edge (each 24% H); Audrey at the lectern's left (x 26-38%, 48% H); plaques at the foot | the castle top, the green below, the lectern centre; Audrey left, Mommy right, Tristan and the cart lower left, villagers filing in from the right; plaques in a row at the foot |
+
 **The Book (landscape / portrait)**
 
 ```
@@ -946,7 +957,7 @@ In portrait the book shows one page at a time. The Book sits on the chapter-1 le
 
 **The scroll (text holder).** An unrolled vellum scroll, lapis cord ends, the line in Andika 24 px at 1.35 line height, a speaker seal (64 px) at the left, the speaker's name on a vermilion tag hanging off the top edge in MedievalSharp 20 px. It grows upward to as many lines as needed (the longest line by characters, `p09.ask` at 70, takes three lines at 390 px wide and two at 768); text never overlaps art and is never cut.
 
-**Pots and shells.** A pot is a small glazed lapis bowl (72 px) seen from above with a heaped mound of its pigment (tile-textured, with a highlight) and a label tab. Pots have a tiny "i" seal (64 px touch area) that opens the fact card. Shells are mother-of-pearl scallops, 80 px, pearly gradient `#F1ECFA` to `#C9C2E2`, with the pool of the mixture inside.
+**Pots and shells.** A pot is a small glazed lapis bowl (72 px) seen from above with a heaped mound of its pigment (tile-textured, with a highlight) and, below it, a name tag (88 x 64 px, a tiny "i" at its corner) that opens the fact card. Shells are mother-of-pearl scallops, 80 px, pearly gradient `#F1ECFA` to `#C9C2E2`, with the pool of the mixture inside.
 
 **Gold pot in p18.** A small bowl with N gold leaves floating in it (N = remaining supply).
 
@@ -1095,14 +1106,14 @@ A value is a recipe (`[V,O,L,C,K]`, five integers 0 to 8, total 1 to 8, using on
 
 **Reading** (`readSave(text)`), in this order, never throwing:
 
-1. `null` or empty: new game.
+1. `null` or empty: new game. (The reference `save.mjs` is deliberately plain; the port routes `free` through the existing `sanitizeStore` in `logic.js`, which also applies `fitBudget`, with `PAINT_IDS` widened by a function `isPaintId` that also accepts `m:V.O.L.C.K` mixes and the six new pot ids.)
 2. `JSON.parse` fails (for example the gate's truncated `{"v":99,"x":[1,`): new game, and the unreadable text is kept as the backup.
 3. Not a plain object: new game, text kept as backup.
 4. No `v` (or `v` is 1): **the colouring game as it shipped**. Migrate: the old `{ pageId, pages, done, dotted, dots, book }` goes into `free` through the same rules as before, widened for the new paint and sticker ids. The story starts new. The old text is kept as the backup.
 5. `v === 2`: sanitise each field on its own. A bad field becomes its default and nothing else is lost. The gate's second literal payload `{"v":2,"chapter":"zz","done":7,"progress":null}` gives chapter 1, no done puzzles, no progress, no choices, defaults for the rest, free play new.
 6. Any other `v` (0, 3, 99, a string): play new, keep the text as the backup. This means a save from a newer build is never overwritten by an older one's first write: the backup key holds it.
 
-**Writing.** After every meaningful action (a paint, a drop, an undo, a choice, a puzzle settled, a scene change) with a 300 ms debounce, and immediately on `visibilitychange` to hidden and on `pagehide`. The first write of a migrated or backed-up save stores the backup string under the backup key **if the backup key is empty**. All storage calls are wrapped: if `getItem`, `setItem` or `removeItem` throw (private mode, quota, blocked) the game keeps its state in memory and plays on.
+**Writing.** Every puzzle action (a paint, a drop, a wipe, a pick, an undo, a lift, a choice, a puzzle settled, a scene change) calls `flushSave()` **synchronously in the same handler**, so a reload a moment later cannot lose it (`localStorage.setItem` of a few kilobytes is fast). Only free-play brush strokes are debounced (300 ms) and they flush on `pointerup`. `visibilitychange` to hidden and `pagehide` flush as well. The first write of a migrated or backed-up save stores the backup string under the backup key **if the backup key is empty**. All storage calls are wrapped: if `getItem`, `setItem` or `removeItem` throw (private mode, quota, blocked) the game keeps its state in memory and plays on.
 
 **How her pictures survive.** Old paint ids (`paper, blush, rose, peach, sun, mint, sky, lilac, glitter, rainbow, gold, hearts, night, stripes, polka, sunset`), old sticker ids and old page ids stay valid, so every fill, stroke and sticker of every old picture loads unchanged; only how they look changes (6.4). Old `done` and `dotted` are kept as shelf seals. The tests assert the migration of a real old payload (below).
 
@@ -1207,7 +1218,7 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
     if (s.screen === 'desk' && s.solved && !done.has(s.puzzle)) { done.add(s.puzzle); await shot(`solved-${s.puzzle}`); }
     if (s.screen === 'desk' && !s.solved) {
       if (done.size === 1 && !continued && Object.keys(s.painted).length >= 2) { // Continue proof, in the middle of the second puzzle
-        const before = Object.keys(s.painted).sort().join(); await reload(); s = await st();
+        const before = Object.keys(s.painted).sort().join(); await page.waitForTimeout(250); await reload(); s = await st();
         assert(s.screen === 'title' && s.hasSave, 'reload shows Continue'); await press('continue'); await page.waitForTimeout(900);
         s = await st(); assert(s.screen === 'desk' && Object.keys(s.painted).sort().join() === before, 'the puzzle and its paint came back'); continued = true; await shot('continued'); continue;
       }
@@ -1218,7 +1229,8 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
     const n = await next(); assert(n, `nothing to press on ${s.screen}`); await tap(n.from.x, n.from.y); await page.waitForTimeout(300);
   }
   assert(done.size >= 2, 'solved two puzzles');
-  await reload(); s = await st(); assert(s.screen === 'title' && s.hasSave, 'title with a save');
+  await page.waitForTimeout(250);
+  await page.waitForTimeout(250); await reload(); s = await st(); assert(s.screen === 'title' && s.hasSave, 'title with a save');
   await press('new-game'); s = await st(); assert(s.screen === 'confirm', 'the New game card'); await press('confirm-yes'); await page.waitForTimeout(500);
   s = await st(); assert(s.screen === 'title' && !s.hasSave && (await rect('begin')), 'back to Begin: the story was reset'); reset = true; await shot('reset');
   return { solved: done.size, continued, reset };
