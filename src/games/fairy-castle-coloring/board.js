@@ -43,9 +43,9 @@ function nearestEdge(r, [px, py]) { let best = null, bd = 1e9; const n = r.lengt
 export function createBoard(host, p, opts = {}) {
   const n = ++uid; const R = mulberry(77);
   const order = drawOrder(p); const info = {};
-  for (const r of p.regions) { const rings = regionRings(p, r); info[r.id] = { rings, bb: bbox(rings), d: regionD(p, r) }; }
+  for (const r of p.regions) { let rings = regionRings(p, r); let d = regionD(p, r); const bb0 = bbox(rings); if (p.kind === 'period') { const cx = bb0.x0 + bb0.w / 2, cy = bb0.y0 + bb0.h / 2, rr = Math.min(bb0.w, bb0.h) * 0.37; d = `M${cx - rr} ${cy}a${rr} ${rr} 0 1 0 ${rr * 2} 0a${rr} ${rr} 0 1 0 ${-rr * 2} 0Z`; rings = [Array.from({ length: 36 }, (_, k) => [cx + rr * Math.cos((k / 36) * 6.2832), cy + rr * Math.sin((k / 36) * 6.2832)]).flat()]; } info[r.id] = { rings, bb: bbox(rings), d }; }
   // anchors: the visible heart of each region (not under a nearer flat)
-  const nearer = (r) => (p.kind === 'recede' ? p.layers.slice(0, p.layers.indexOf(r.id)).flatMap((q) => info[q].rings) : []);
+  const nearer = (r) => order.slice(order.findIndex((q) => q.id === r.id) + 1).flatMap((q) => info[q.id].rings);
   for (const r of p.regions) info[r.id].anchor = anchor(info[r.id].rings, nearer(r));
   const mel = meltGeometry(p);
   let defs = '', body = '';
@@ -62,9 +62,9 @@ export function createBoard(host, p, opts = {}) {
 </g>${(DETAILS[p.id] && DETAILS[p.id][r.id]) ? `<g class="details" data-for="${r.id}" pointer-events="none">${DETAILS[p.id][r.id]}</g>` : ''}</g>`;
   }
   // melting borders: paint-coloured strokes laid over the ink where two lands match
-  let melts = ''; for (const [k, g] of mel) melts += `<g class="melt" data-pair="${k}" opacity="0">${g.lines ? g.lines.map(([x0, y0, x1, y1]) => `<path d="M${x0} ${y0}L${x1} ${y1}" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/>`).join('') : `<path d="M${g.quad.join(' ').replace(/(\S+) (\S+)/g, '$1,$2').replace(/ /g, 'L').replace(/^/, 'M')}Z" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>`}</g>`;
-  const extra = DETAILS[p.id]?._board?.() || '';
-  host.innerHTML = `<svg class="board" viewBox="0 0 ${p.board.w} ${p.board.h}" xmlns="http://www.w3.org/2000/svg" style="overflow:visible"><defs>${defs}</defs>${extra ? `<g class="backdrop" pointer-events="none">${extra}</g>` : ''}<g class="layers">${body}</g><g class="melts">${melts}</g><g class="over" pointer-events="none"></g></svg>`;
+  let melts = ''; for (const [k, g] of mel) melts += `<g class="melt" data-pair="${k}" opacity="0">${g.lines ? g.lines.map(([x0, y0, x1, y1]) => `<path d="M${x0} ${y0}L${x1} ${y1}" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/>`).join('') : `<path d="M${g.quad.join(' ').replace(/(\S+) (\S+)/g, '$1,$2').replace(/ /g, 'L')}Z" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>`}</g>`;
+  const extra = DETAILS[p.id]?._board?.() || ''; const front = DETAILS[p.id]?._front?.() || '';
+  host.innerHTML = `<svg class="board" viewBox="0 0 ${p.board.w} ${p.board.h}" xmlns="http://www.w3.org/2000/svg" style="overflow:visible"><defs>${defs}</defs>${extra ? `<g class="backdrop" pointer-events="none">${extra}</g>` : ''}<g class="layers">${body}</g><g class="melts">${melts}</g>${front ? `<g class="front" pointer-events="none">${front}</g>` : ''}<g class="over" pointer-events="none"></g></svg>`;
   const svg = host.querySelector('svg'); const regs = {}; for (const r of p.regions) { const el = svg.querySelector(`[data-id="${r.id}"]`); regs[r.id] = { el, fill: el.querySelector('.fill'), pool: el.querySelector('.pool'), bloom: el.querySelector('.bloomhost'), layer: svg.querySelector(`[data-layer="${r.id}"]`), value: undefined }; }
   const meltEl = Object.fromEntries([...svg.querySelectorAll('.melt')].map((e) => [e.dataset.pair, e]));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

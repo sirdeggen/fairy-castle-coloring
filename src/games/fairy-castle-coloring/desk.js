@@ -64,10 +64,11 @@ export function show(ctx, { puzzle: id }) {
   box.insertAdjacentHTML('beforeend', seals);
   $$('.seal').filter((e) => ['hint', 'undo', 'book', 'clean'].includes(e.dataset.test)).forEach((e) => { e.style.left = `${sx}px`; e.style.top = '12px'; sx += 76; });
   ctx.chrome({ home: true, sound: true, voice: true, at: 'desk' });
-  const ctl = makeControls(p, { box, board, ctx, portrait, values: () => values, fb, shellsOf: () => shells, say: (lid) => say([lid]) });
+  const ctl = makeControls(p, { box, board, ctx, portrait, values: () => values, fb, shellsOf: () => shells, say: (lid) => say([lid]), supplyChanged: (code, left) => refreshSupply(code, left) });
   setAudrey('idle'); setGilda('idle');
 
   // ---------- helpers
+  function refreshSupply(code, left) { const pot = $(`[data-test="pot:${code}"]`); if (!pot || pot.dataset.left === String(left)) return; pot.dataset.left = String(left); import('./deskui.js').then((m) => { pot.innerHTML = m.potSvg(code, { supply: Math.max(0, left) }); }); }
   const say = (list) => { stopRead(); stopRead = ctx.read(list, $('.scroll .line')); };
   const once = (key, lineId) => { if (save.seen.events[key]) return; save.seen.events[key] = 1; ctx.flush(); say([lineId]); };
   const persist = () => { const st = {}; for (const [k, v] of Object.entries(values)) if (!(k in G) && v !== undefined && v !== null) st[k] = v; save.progress = solved && save.done.includes(p.id) ? null : { puzzle: p.id, state: st, shells: shells.map(clone), undo: undo.slice(-60) }; ctx.flush(); };

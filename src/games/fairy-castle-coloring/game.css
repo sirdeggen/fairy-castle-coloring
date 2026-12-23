@@ -112,3 +112,9 @@
 .board .sdot.melted { opacity: 0; }
 .board .reg.wob { animation: shake .4s; }
 .leaf.glow::after { content: ''; position: absolute; inset: -6px; border-radius: 10px; box-shadow: 0 0 30px 6px rgba(248, 231, 160, .7); animation: ringglow 3s ease-in-out infinite; }
+.board .sdot { transition: opacity .6s; }
+.board .sdot.melted { opacity: 0; }
+.board .bracket.glow path:last-child { filter: drop-shadow(0 0 4px #F8E7A0); }
+.vring { width: 28px; height: 28px; border-radius: 14px; border: 3px solid #D6A435; box-shadow: 0 0 0 2px #2B1D14; background: rgba(12, 26, 74, .55); display: inline-block; }
+.vring.gold { box-shadow: 0 0 0 2px #2B1D14, 0 0 8px 2px #F8E7A0; }
+.pot.empty svg { opacity: .55; }
