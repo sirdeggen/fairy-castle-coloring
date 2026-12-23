@@ -120,8 +120,11 @@ export function mount(root, { audio, onHome }) {
     if (!alive) return;
     for (const t of timers) clearTimeout(t); timers.clear(); scene?.destroy?.(); score.cancel();
     sceneName = name; sceneParams = params; box.className = portrait ? 'box p' : 'box'; box.innerHTML = '';
-    const mod = SCENES[name] || title; scene = mod.show(ctx, params) || {};
+    ctx.lastLine = null; const mod = SCENES[name] || title; scene = mod.show(ctx, params) || {};
     ctx.sceneName = name;
+    // tap the text or the speaker to hear a line again (every scene with a scroll)
+    const lineEl = box.querySelector('.scroll .line');
+    if (lineEl && !box.querySelector('.hiddenline')) { const again = () => { if (!ctx.lastLine) return; score.cancel(); ctx.read([ctx.lastLine], lineEl); }; box.querySelectorAll('[data-test=speak]').forEach((e) => bindPress(e, () => { score.event('seal'); again(); })); lineEl.addEventListener('pointerdown', again); }
   }
   const ro = new ResizeObserver(() => { const flipped = layout(); if (flipped && scene) { bgKey = ''; show(sceneName, sceneParams); } });
   ro.observe(fc);

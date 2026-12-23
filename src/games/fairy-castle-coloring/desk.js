@@ -219,8 +219,6 @@ export function show(ctx, { puzzle: id }) {
   $$('.pot').forEach((el) => el.addEventListener('click', (e) => { if (!e.detail) pressPot(el.dataset.pot); }));
   $$('.shell').forEach((el, i) => el.addEventListener('click', (e) => { if (!e.detail) loadShell(i); }));
   ctx.press('hint', pressHint, { repeat: true }); ctx.press('undo', doUndo, { repeat: true }); ctx.press('clean', clean); ctx.press('book', () => { persist(); ctx.go('book', { from: 'desk' }); });
-  ctx.press('speak', () => say([ctx.lastLine || START[p.id][0]]));
-  $('.scroll .line').addEventListener('pointerdown', () => say([ctx.lastLine || START[p.id][0]]));
   $$('.potname').forEach((el) => bindPress(el, () => { ctx.score.event('seal'); ctx.go('fact', { pot: el.dataset.test.split(':')[1], back: { scene: 'desk', puzzle: p.id } }); }));
   ctx.press('next', () => { const n = advance(save, ch); ctx.go(n.scene === 'desk' ? 'desk' : n.scene, n); });
   ctx.press('another', () => { // empty the regions she may change, ready for another answer; her first answer stays in the book
