@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>bake probe</title>
+<!-- Probe for section 6.3 of docs/DESIGN.md: does a scene built as an SVG string, turned into an image and drawn into a canvas, keep its filters,
+     patterns and gradients, and does it get the page's fonts? Run in Chrome and WebKit. Results go to document.title and window.RESULT. -->
+<style>@font-face { font-family: MedievalSharp; src: url(ms.woff2) format('woff2'); } body { margin: 0; background: #14286E; } canvas { display: block; }</style>
+<canvas id="c" width="900" height="420"></canvas>
+<script>
+document.fonts.load('40px MedievalSharp').then(async () => {
+  const c = document.getElementById('c'), x = c.getContext('2d'); const t0 = performance.now();
+  const svg = (font) => `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="360" viewBox="0 0 420 360">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8E7A0"/><stop offset=".5" stop-color="#D6A435"/><stop offset="1" stop-color="#8A5A12"/></linearGradient>
+      <pattern id="p" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#1F3FA8"/><circle cx="6" cy="6" r="2.2" fill="#F8E7A0"/><circle cx="18" cy="18" r="2.2" fill="#F8E7A0"/></pattern>
+      <filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+    </defs>
+    <rect width="420" height="360" fill="#F4E8CC"/>
+    <g filter="url(#wob)"><rect x="24" y="24" width="150" height="150" fill="url(#p)" stroke="#2B1D14" stroke-width="3"/><circle cx="300" cy="100" r="64" fill="url(#g)" stroke="#2B1D14" stroke-width="3"/></g>
+    <circle cx="300" cy="260" r="40" fill="#D9381E" filter="url(#soft)" opacity=".6"/>
+    <text x="24" y="290" font-family="${font}" font-size="44" fill="#1F3FA8">Fairy Castle</text>
+    <text x="24" y="340" font-family="${font}, serif" font-size="30" fill="#D9381E">Coloring</text></svg>`;
+  const load = (s) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' })); });
+  const a = await load(svg('MedievalSharp')); await a.decode?.(); x.drawImage(a, 0, 0);
+  // the same words drawn on the canvas with the page font, for comparison
+  x.fillStyle = '#F4E8CC'; x.fillRect(450, 0, 450, 360); x.fillStyle = '#1F3FA8'; x.font = '44px MedievalSharp'; x.fillText('Fairy Castle', 474, 290); x.fillStyle = '#D9381E'; x.font = '30px MedievalSharp'; x.fillText('Coloring', 474, 340);
+  const px = (X, Y) => Array.from(x.getImageData(X, Y, 1, 1).data).slice(0, 3).join(',');
+  // 1. pattern: a pixel inside the pattern square that is lapis; 2. gradient: gold sphere centre; 3. displacement: the square's top edge is no longer straight
+  let wobble = 0; for (let X = 30; X < 170; X += 10) { let y = 0; for (let Y = 10; Y < 50; Y++) { const d = x.getImageData(X, Y, 1, 1).data; if (d[0] < 90 && d[1] < 70) { y = Y; break; } } if (!window._y0) window._y0 = y; wobble = Math.max(wobble, Math.abs(y - window._y0)); }
+  // 4. text: compare the lettered area in the bake (24..300 x 250..300) with the canvas-drawn page-font version (474..750): count dark-blue pixels in each
+  const ink = (X) => { const d = x.getImageData(X, 245, 290, 60).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 80 && d[i + 2] > 120) n++; return n; };
+  const inkBake = ink(24), inkPage = ink(474);
+  window.RESULT = { ms: Math.round(performance.now() - t0), patternPx: px(40, 40), gradientPx: px(300, 100), displacedEdgePx: wobble, bakeInk: inkBake, pageFontInk: inkPage, bakeUsedPageFont: Math.abs(inkBake - inkPage) / inkPage < 0.08, ua: navigator.userAgent.slice(-40) };
+  document.title = JSON.stringify(window.RESULT);
+});
+</script>
