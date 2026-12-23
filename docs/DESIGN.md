@@ -651,7 +651,7 @@ Produced by `node docs/tools/verify.mjs --write`, which reads the block above. "
 Desk rectangles (x, y, w, h) checked: no overlaps, inside the safe area, Audrey at least a quarter of the height, pots and shells and seals fit.
 
 * landscape: home 24,16,84,100; seals 692,12,304,100; gilda 16,654,120,94; audrey 12,380,128,268; leaf 150,116,584,544; shelf 744,116,264,408; shells 744,532,264,88; next 744,656,264,84; scroll 150,668,584,80; Audrey 35% of the height; leaf 584 x 544.
-* portrait: home 24,16,84,100; gilda 124,16,100,96; seals 388,12,356,100; leaf 46,116,676,552; tray 262,676,440,136; shells 262,816,264,84; next 534,816,226,84; scroll 262,904,498,100; audrey 8,704,244,296; Audrey 29% of the height; leaf 676 x 552.
+* portrait: home 24,16,84,100; gilda 124,16,100,96; seals 388,12,356,100; leaf 46,116,676,552; tray 262,676,440,136; shells 262,816,264,84; next 528,816,224,84; scroll 262,904,490,100; audrey 8,704,244,296; Audrey 29% of the height; leaf 676 x 552.
 
 | id | kind | d | solutions | fewest paints | needs a guess | stored solution valid | hint ladder from 40 random states | other facts |
 |---|---|---|---|---|---|---|---|---|
