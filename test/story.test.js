@@ -47,3 +47,10 @@ test('a saved story survives a write and a read', () => {
   const s = fresh(); s.story = true; s.done = ['p01']; s.works.p01 = { red: [1, 0, 0, 0, 0], gold: [0, 1, 0, 0, 0], blue: [0, 0, 1, 0, 0] }; s.delivered = [];
   const back = readSave(writeText(s)).save; assert.deepEqual(back.done, ['p01']); assert.ok(stepDone(back, ['puzzle', 'p01'])); assert.ok(chapterStarted(back, 1));
 });
+
+test('a retry in progress on a finished puzzle resumes on that desk, and leaving it by Next clears it', () => {
+  const s = fresh(); s.story = true; s.done = ['p01', 'p02']; s.works.p01 = { red: [1, 0, 0, 0, 0], gold: [0, 1, 0, 0, 0], blue: [0, 0, 1, 0, 0] };
+  s.progress = { puzzle: 'p02', state: {}, shells: [null, null, null], undo: [], brush: null };
+  assert.equal(resumePoint(s).scene, 'desk'); assert.equal(resumePoint(s).puzzle, 'p02');
+  s.progress = null; s.seen.rituals.lapis = 1; assert.equal(resumePoint(s).puzzle, 'p03');
+});

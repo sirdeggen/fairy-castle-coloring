@@ -236,7 +236,7 @@ export function show(ctx, { puzzle: id }) {
   $$('.shell').forEach((el, i) => el.addEventListener('click', (e) => { if (!e.detail) loadShell(i); }));
   ctx.press('hint', pressHint, { repeat: true }); ctx.press('undo', doUndo, { repeat: true }); ctx.press('clean', clean); ctx.press('book', () => { persist(); ctx.go('book', { from: 'desk' }); });
   $$('.potname').forEach((el) => bindPress(el, () => { ctx.score.event('seal'); ctx.go('fact', { pot: el.dataset.test.split(':')[1], back: { scene: 'desk', puzzle: p.id } }); }));
-  ctx.press('next', () => { const n = advance(save, ch); ctx.go(n.scene === 'desk' ? 'desk' : n.scene, n); });
+  ctx.press('next', () => { if (save.progress && save.progress.puzzle === p.id) { save.progress = null; ctx.flush(); } const n = advance(save, ch); ctx.go(n.scene === 'desk' ? 'desk' : n.scene, n); });
   ctx.press('another', () => { // empty the regions she may change, ready for another answer; her first answer stays in the book
     ctx.score.event('wipe'); for (const rid of regionIds(p)) if (!(rid in G)) { delete values[rid]; board.setValue(rid, null); } undo = []; board.updateMelts(values); tries = {}; solved = false; unsolve(); ctl.update(evaluate(p, values)); persist(); say([START[p.id][0]]);
   });
@@ -246,6 +246,8 @@ export function show(ctx, { puzzle: id }) {
   // ---------- first state
   ctl.update(evaluate(p, values));
   if (solved === false && evaluate(p, values).done && resume) { solved = true; finish(); } else if (save.done.includes(p.id) && !resume) { /* revisited: show it settled */ values = { ...G, ...save.works[p.id] }; board.setAll(values); solved = evaluate(p, values).done; if (solved) { ctl.update(evaluate(p, values)); box.classList.add('solved'); gild(); for (const e of $$('[data-test=next],[data-test=another]')) e.style.display = ''; if (p.solutions < 2) $('[data-test=another]').style.display = 'none'; } }
+  // a retry in progress on a page she has already given: Next stays available, so a reload never traps her in the retry
+  if (resume && !solved && save.done.includes(p.id)) $('[data-test=next]').style.display = '';
   refreshShells(); updateBrushTip();
   if (!resume && !solved) { ctx.score.prepare(START[p.id]); stopRead = ctx.read(START[p.id], $('.scroll .line')); } else if (resume) { $('.scroll .line').textContent = LINES[START[p.id][0]].text; ctx.lastLine = START[p.id][0]; }
   box.classList.toggle('shells', nShells > 0);
