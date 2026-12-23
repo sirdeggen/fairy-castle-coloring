@@ -4,8 +4,8 @@ import { INK, f1, mulberry } from './svg.js';
 
 /** Wood tones for each chapter's desk: base, dark, light. The desk is the same piece of furniture in a different hour. */
 export const WOOD = {
-  1: ['#B07A45', '#7E5230', '#DDAE70'], 2: ['#7A6652', '#4F3F31', '#A38B70'], 3: ['#C99A5C', '#9A6E3A', '#EDCB8E'],
-  4: ['#B9823E', '#8A5A28', '#E6B264'], 5: ['#A05E3C', '#6E3A24', '#CF8C64'], 6: ['#54486C', '#322A48', '#7C6FA0'],
+  1: ['#7C4A28', '#4B2A14', '#B27C4A'], 2: ['#5E4A3A', '#3A2C22', '#8A7258'], 3: ['#8A5A30', '#5A3618', '#C08A52'],
+  4: ['#82502A', '#523012', '#BA8044'], 5: ['#6E3D26', '#442216', '#A5694A'], 6: ['#3E3452', '#241C36', '#6A5C8E'],
 };
 /** A desk top of planks with grain, knots, a seam between boards and a lit front edge. x, y, w, h in design-box pixels. */
 export function woodTop(x, y, w, h, n, seed = 5) {

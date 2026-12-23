@@ -20,6 +20,27 @@ export const wallStone = (W, H, c, seed = 3) => {
   for (let y = b.y, row = 0; y < b.y + b.h; y += 38, row++) { for (let x = b.x - (row % 2) * 40; x < b.x + b.w; x += 80) { const sh = R(); s += `<rect x="${f1(x + 1)}" y="${f1(y + 1)}" width="78" height="36" rx="3" fill="${sh < 0.5 ? c[0] : c[1]}" opacity="${f1(0.35 + sh * 0.5)}" stroke="${INK}" stroke-opacity=".22" stroke-width="1.4"/>`; } }
   return s;
 };
+const LAPIS = { 1: ['#2B3A86', '#1B2662'], 2: ['#27426E', '#182E52'], 3: ['#2149B0', '#14307C'], 4: ['#37337F', '#221F5E'], 5: ['#1D2D6C', '#111C4C'], 6: ['#122255', '#0A1438'] };
+/** The scriptorium's wall: lapis plaster in the hour's tone, a gold-leaf lozenge diaper with a quatrefoil in each lozenge, a gilded cornice. */
+function lapisWall(W, H, n) {
+  const b = bleedRect(W, H); const [hi, lo] = LAPIS[n]; const id = `dp${n}`;
+  return `<defs><linearGradient id="lw${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset="1" stop-color="${lo}"/></linearGradient><pattern id="${id}" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M32 0L64 32L32 64L0 32Z" fill="none" stroke="#E3B84A" stroke-width="2" opacity=".62"/><path d="M32 12L52 32L32 52L12 32Z" fill="none" stroke="#E3B84A" stroke-width="1" opacity=".35"/><g fill="#F1CD6A" opacity=".8"><circle cx="32" cy="32" r="3.6"/><circle cx="32" cy="23" r="2.6"/><circle cx="41" cy="32" r="2.6"/><circle cx="32" cy="41" r="2.6"/><circle cx="23" cy="32" r="2.6"/></g><g fill="#E3B84A" opacity=".55"><circle cx="0" cy="0" r="2.4"/><circle cx="64" cy="0" r="2.4"/><circle cx="0" cy="64" r="2.4"/><circle cx="64" cy="64" r="2.4"/></g></pattern></defs>`
+    + `<rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" fill="url(#lw${n})"/><rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" fill="url(#${id})"/><rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" fill="url(#t-grain)" opacity=".22" style="mix-blend-mode:multiply"/>`
+    + `<rect x="${f1(b.x)}" y="94" width="${f1(b.w)}" height="12" fill="url(#t-gold)" stroke="${INK}" stroke-width="2.6"/><path d="M${f1(b.x)} 108H${f1(b.x + b.w)}" stroke="${INK}" stroke-width="2" opacity=".55"/>`;
+}
+/** The roundel hung on the wall above the desk: a gold-rimmed lapis disc with the chapter's own object (crook, can, pennant, lamp, thread, bell). */
+function roundel(n, cx, cy) {
+  const g = 'fill="url(#t-gold)" stroke="#2B1D14" stroke-width="2.6" stroke-linejoin="round"';
+  const art = {
+    1: `<path d="M-10 36V-8Q-10 -30 8 -30Q26 -30 26 -14Q26 -4 18 0" fill="none" stroke="#2B1D14" stroke-width="12" stroke-linecap="round"/><path d="M-10 36V-8Q-10 -30 8 -30Q26 -30 26 -14Q26 -4 18 0" fill="none" stroke="#E3B84A" stroke-width="6" stroke-linecap="round"/>`,
+    2: `<path d="M-24 -8H14L18 28H-20Z" ${g}/><path d="M14 4L36 -16" stroke="#2B1D14" stroke-width="9" stroke-linecap="round"/><path d="M14 4L36 -16" stroke="#E3B84A" stroke-width="4" stroke-linecap="round"/><path d="M-24 -4Q-38 -4 -36 10" fill="none" stroke="#2B1D14" stroke-width="5"/><path d="M36 -16l8 -6l-2 14z" ${g}/><path d="M-12 -8Q-4 -22 8 -8" fill="none" stroke="#2B1D14" stroke-width="5"/>`,
+    3: `<path d="M-14 38V-32" stroke="#2B1D14" stroke-width="7" stroke-linecap="round"/><path d="M-12 -30H30L20 -16L30 -2H-12Z" fill="#D9381E" stroke="#2B1D14" stroke-width="2.6" stroke-linejoin="round"/><circle cx="-14" cy="-34" r="5" ${g}/>`,
+    4: `<path d="M0 -38V-24" stroke="#2B1D14" stroke-width="4"/><path d="M-14 -24H14L18 -4Q18 14 0 18Q-18 14 -18 -4Z" ${g}/><path d="M0 -12Q-8 0 0 8Q8 0 0 -12Z" fill="#FF9A3C" stroke="#2B1D14" stroke-width="2"/><path d="M-12 22H12" stroke="#2B1D14" stroke-width="4" stroke-linecap="round"/>`,
+    5: `<rect x="-22" y="-26" width="44" height="8" rx="3" ${g}/><rect x="-22" y="18" width="44" height="8" rx="3" ${g}/><rect x="-16" y="-18" width="32" height="36" fill="#D9381E" stroke="#2B1D14" stroke-width="2.6"/><path d="M-16 -8H16M-16 2H16M-16 12H16" stroke="#7A130A" stroke-width="2"/><path d="M16 12Q34 14 30 30" fill="none" stroke="#D9381E" stroke-width="3"/>`,
+    6: `<path d="M-26 22Q-26 -8 -10 -20Q0 -28 10 -20Q26 -8 26 22Z" ${g}/><path d="M-30 22H30" stroke="#2B1D14" stroke-width="5" stroke-linecap="round"/><circle cx="0" cy="30" r="6" ${g}/><path d="M0 -20V-34" stroke="#2B1D14" stroke-width="5"/>`,
+  }[n];
+  return `<g transform="translate(${cx} ${cy})"><path d="M-30 -52L0 -14L30 -52" fill="none" stroke="#2B1D14" stroke-width="3"/><ellipse cx="3" cy="48" rx="46" ry="6" fill="#000" opacity=".25"/><circle r="46" fill="url(#t-gold)" stroke="#2B1D14" stroke-width="3.4"/><circle r="38" fill="#14287A" stroke="#2B1D14" stroke-width="2.4"/><circle r="38" fill="url(#t-lapis)" opacity=".6"/><g transform="scale(.8) translate(0 2)">${art}</g></g>`;
+}
 /** The painted landscape through an opening: x, y, w, h; clipped by the caller. */
 function landscape(n, x, y, w, h, seed) {
   const c = CH[n]; const id = `lv${n}${seed}`; let s = `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y}" x2="0" y2="${y + h}">${c.sky.map(([o, col]) => `<stop offset="${o}" stop-color="${col}"/>`).join('')}</linearGradient><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`;
@@ -45,21 +66,22 @@ const arch = (x, y, w, h) => `M${x} ${y + h}V${y + w / 2}A${w / 2} ${w / 2} 0 0 
  *  and below it a writing desk of wood with the slanted board that the leaf is pinned to. The tray, props and pots are drawn by the desk itself. */
 export function desk(n, W, H, portrait) {
   const c = CH[n]; const b = bleedRect(W, H); let s = ''; let defs = '';
-  s += wallStone(W, H, c.wall, n);
+  s += lapisWall(W, H, n);
   s += `<rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" fill="url(#g-wall)"/>`;
-  // windows: landscape has a tall one over Audrey and two low ones in the middle of the wall, where no seal stands; portrait keeps the wall clean
-  const openings = portrait ? [] : [[14, 132, 114, 258], [300, 14, 150, 92], [520, 14, 150, 92]];
+  // one tall window over Audrey; the middle of the wall carries the chapter's roundel (no half-hidden windows behind the seals)
+  const openings = portrait ? [] : [[14, 132, 114, 258]];
+  if (!portrait) s += roundel(n, 488, 52);
   openings.forEach(([x, y, w, h], i) => {
     const id = `op${i}`; defs += `<clipPath id="${id}"><path d="${arch(x, y, w, h)}"/></clipPath>`;
-    s += `<path d="${arch(x - 10, y - 10, w + 20, h + 14)}" fill="${c.wall[0]}" stroke="${INK}" stroke-width="3"/><g clip-path="url(#${id})">${landscape(n, x, y, w, h, 10 + i)}</g><path d="${arch(x, y, w, h)}" fill="none" stroke="${INK}" stroke-width="3"/><path d="${arch(x - 5, y - 5, w + 10, h + 8)}" fill="none" stroke="url(#t-gold)" stroke-width="4"/>`;
+    s += `<path d="${arch(x - 10, y - 10, w + 20, h + 14)}" fill="#101C55" stroke="${INK}" stroke-width="3"/><g clip-path="url(#${id})">${landscape(n, x, y, w, h, 10 + i)}</g><path d="${arch(x, y, w, h)}" fill="none" stroke="${INK}" stroke-width="3"/><path d="${arch(x - 5, y - 5, w + 10, h + 8)}" fill="none" stroke="url(#t-gold)" stroke-width="4"/>`;
     s += `<path d="M${x + w / 2} ${y} V${y + h}M${x} ${y + h * 0.5}H${x + w}" stroke="${INK}" stroke-width="3" opacity=".75"/>`;
   });
   if (portrait) { // a gilded rail along the wall and a row of small lapis pennants, so the band reads as a wall and not as empty space
     s += `<rect x="${f1(b.x)}" y="88" width="${f1(b.w)}" height="14" fill="url(#t-lapis)" stroke="${INK}" stroke-width="2.6"/><path d="M${f1(b.x)} 94H${f1(b.x + b.w)}" stroke="url(#t-gold)" stroke-width="3"/>`;
     for (let x = 30; x < W; x += 62) s += `<path d="M${x} 102V122L${x + 18} 112L${x + 36} 122V102Z" fill="${(x / 62) % 2 < 1 ? '#D9381E' : '#1F3FA8'}" stroke="${INK}" stroke-width="2" opacity=".9"/>`;
   } else { // the floor in the left strip, with a woven rug
-    const fy = 650; s += `<rect x="${f1(b.x)}" y="${fy}" width="${140 - b.x}" height="${f1(b.y + b.h - fy)}" fill="#8A5A3A"/>`;
-    for (let k = 0; k < 8; k++) for (let m = 0; m < 4; m++) s += `<path d="M${-40 + m * 80 + (k % 2) * 40} ${fy + k * 22}l40 0l40 22l-40 0z" fill="${(k + m) % 2 ? '#D9B880' : '#B98A5A'}" stroke="${INK}" stroke-opacity=".35" stroke-width="1.2" opacity=".9"/>`;
+    const fy = 650; s += `<rect x="${f1(b.x)}" y="${fy}" width="${140 - b.x}" height="${f1(b.y + b.h - fy)}" fill="#1C2358"/><path d="M${f1(b.x)} ${fy}H140" stroke="url(#t-gold)" stroke-width="5"/><path d="M${f1(b.x)} ${fy}H140" stroke="${INK}" stroke-width="1.4" opacity=".7"/>`;
+    for (let k = 0; k < 6; k++) for (let m = 0; m < 4; m++) s += `<path d="M${-40 + m * 80 + (k % 2) * 40} ${fy + 6 + k * 22}l40 0l40 22l-40 0z" fill="${(k + m) % 2 ? '#3A4488' : '#2A3270'}" stroke="#D6A435" stroke-opacity=".6" stroke-width="1.4"/>`;
   }
   // the desk: a wooden top, with the slanted board under the leaf
   const dx = portrait ? b.x : 140, dy = portrait ? 104 : 104;

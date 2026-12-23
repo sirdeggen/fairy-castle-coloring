@@ -256,8 +256,8 @@
 .fx .twink.g1 { animation-delay: -1.7s; } .fx .twink.g2 { animation-delay: -3.4s; }
 @keyframes twink { 50% { opacity: .15; } }
 .fx .birdfx { left: -60px; width: 28px; height: 10px; border-top: 3px solid #2B1D14; border-radius: 50% 50% 0 0; animation: crossx 40s linear infinite; }
-.glint { animation: glint 12s ease-in-out infinite; }
-@keyframes glint { 0% { transform: translateX(0) skewX(-18deg); } 42%, 100% { transform: translateX(820px) skewX(-18deg); } }
+.glint { animation: glint 8s ease-in-out infinite; }
+@keyframes glint { 0% { transform: translateX(0) skewX(-18deg); } 55%, 100% { transform: translateX(820px) skewX(-18deg); } }
 .sunglint { position: absolute; pointer-events: none; }
 .sunglint .glint { animation-name: glintsun; }
 @keyframes glintsun { 0% { transform: translateX(0) skewX(-18deg); } 45%, 100% { transform: translateX(240px) skewX(-18deg); } }
