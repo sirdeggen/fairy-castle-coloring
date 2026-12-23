@@ -2,7 +2,8 @@
 // DETAILS[puzzleId][regionId] sits on that region; _board() is drawn behind every region; _front() on top of them all (never takes a tap).
 import { INK } from './art/svg.js';
 import { PUZZLE_BY_ID } from './puzzles.js';
-import { regionRings, bbox } from './shapes.js';
+import { regionRings, bbox, inside, edgeDist } from './shapes.js';
+import { mulberry } from './art/svg.js';
 
 const ink = (d, w = 2.2, o = 0.8, extra = '') => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-opacity="${o}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
 const rod = (x0, x1, y) => `<path d="M${x0 - 16} ${y + 8}H${x1 + 16}" stroke="#000" stroke-opacity=".25" stroke-width="9" stroke-linecap="round" transform="translate(0 6)"/><rect x="${x0 - 14}" y="${y - 7}" width="${x1 - x0 + 28}" height="14" rx="7" fill="url(#t-gold)" stroke="${INK}" stroke-width="3"/><circle cx="${x0 - 16}" cy="${y}" r="12" fill="url(#t-gold)" stroke="${INK}" stroke-width="3"/><circle cx="${x1 + 16}" cy="${y}" r="12" fill="url(#t-gold)" stroke="${INK}" stroke-width="3"/>`;
@@ -27,7 +28,21 @@ const seedIcon = (kind, x, y) => kind === 0 ? `<g transform="translate(${x} ${y}
 const compass = (x, y, r) => `<g transform="translate(${x} ${y})" pointer-events="none"><circle r="${r}" fill="#F4E8CC" fill-opacity=".85" stroke="${INK}" stroke-width="3"/><circle r="${r * 0.78}" fill="none" stroke="${INK}" stroke-width="1.4" opacity=".6"/><path d="M0 ${-r * 0.95}L${r * 0.16} 0L0 ${r * 0.95}L${-r * 0.16} 0Z" fill="#D9381E" stroke="${INK}" stroke-width="2"/><path d="M${-r * 0.95} 0L0 ${-r * 0.16}L${r * 0.95} 0L0 ${r * 0.16}Z" fill="#1F3FA8" stroke="${INK}" stroke-width="2"/><circle r="${r * 0.12}" fill="url(#t-gold)" stroke="${INK}" stroke-width="2"/><text y="${-r * 1.08}" text-anchor="middle" font-size="${r * 0.42}" fill="${INK}" style="font-family:MedievalSharp,serif">N</text></g>`;
 /** The Priory of p17: a bell tower with a gold cross, bigger than the other lands' marks, with its name on a small tag. */
 const priory = (x, y) => `<g transform="translate(${x} ${y})" pointer-events="none"><g transform="scale(1.8)">${ink('M-12 14V-6L0 -18L12 -6V14Z', 2.6, 0.9, 'fill="#F7F1E3" fill-opacity=".95"')}${ink('M-4 14V4H4V14', 2, 0.85)}<path d="M0 -18V-32M-6 -27H6" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M0 -18V-32M-6 -27H6" stroke="#D9A93A" stroke-width="3" stroke-linecap="round"/>${ink('M-6 -6Q0 -12 6 -6V0H-6Z', 1.8, 0.85, 'fill="url(#t-gold)"')}</g><rect x="-62" y="36" width="124" height="40" rx="6" fill="#F4E8CC" stroke="${INK}" stroke-width="3"/><text y="66" text-anchor="middle" font-size="31" fill="#2B1D14" style="font-family:MedievalSharp,serif">Priory</text></g>`;
-const mapIcons = (id) => () => { const p = PUZZLE_BY_ID[id]; return p.regions.map((r, i) => (id === 'p17' && r.id === 'm6' ? priory(r.seed[0], r.seed[1] - 8) : seedIcon(i % 3, r.seed[0], r.seed[1]))).join('') + compass(id === 'p16' ? 930 : 930, 690, 42); };
+/** Old-map furniture: grass tufts and small hill marks scattered inside each land (never near its border or its mark), a ruled neat-line and a scale bar. */
+const mapDecor = (p) => {
+  const R = mulberry(p.id.charCodeAt(2) * 17); let s = '';
+  for (const r of p.regions) {
+    const rings = regionRings(p, r); const b = bbox(rings); let n = 0;
+    for (let t = 0; t < 120 && n < 7; t++) {
+      const x = b.x0 + R() * b.w, y = b.y0 + R() * b.h; if (!inside(rings, x, y) || edgeDist(rings, x, y) < 26 || Math.hypot(x - r.seed[0], y - r.seed[1]) < 58) continue; n++;
+      s += n % 3 === 0 ? ink(`M${x - 11} ${y + 5}Q${x - 4} ${y - 9} ${x} ${y - 9}Q${x + 5} ${y - 9} ${x + 11} ${y + 5}M${x - 5} ${y + 5}Q${x} ${y - 2} ${x + 4} ${y + 5}`, 2, 0.4) : ink(`M${x - 5} ${y}q2 -9 5 -12M${x} ${y}q0 -11 1 -15M${x + 5} ${y}q-2 -9 -5 -12`, 2, 0.42);
+    }
+  }
+  s += `<rect x="6" y="6" width="988" height="738" fill="none" stroke="${INK}" stroke-width="2" stroke-opacity=".55"/><rect x="14" y="14" width="972" height="722" fill="none" stroke="${INK}" stroke-width="5" stroke-opacity=".35"/>`;
+  s += Array.from({ length: 6 }, (_, i) => `<rect x="${60 + i * 36}" y="690" width="36" height="9" fill="${i % 2 ? '#F4E8CC' : '#2B1D14'}" stroke="${INK}" stroke-width="1.6"/>`).join('') + `<path d="M60 684V704M276 684V704" stroke="${INK}" stroke-width="2.4"/>`;
+  return s;
+};
+const mapIcons = (id) => () => { const p = PUZZLE_BY_ID[id]; return mapDecor(p) + p.regions.map((r, i) => (id === 'p17' && r.id === 'm6' ? priory(r.seed[0], r.seed[1] - 8) : seedIcon(i % 3, r.seed[0], r.seed[1]))).join('') + compass(id === 'p16' ? 930 : 930, 690, 42); };
 const slats = (ring, n, vertical) => { const b = bbox([ring]); return ''; };
 
 const treeInk = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${ink('M0 0V-14', 3, 0.8)}<circle cy="-24" r="13" fill="none" stroke="${INK}" stroke-width="2.4" stroke-opacity=".8"/></g>`;

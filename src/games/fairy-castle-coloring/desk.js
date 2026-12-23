@@ -41,8 +41,9 @@ export function show(ctx, { puzzle: id }) {
   // the pots stand in a wooden tray as big as they are; the rest of the right-hand desk holds the inkwell, a candle and the chapter's trinket
   const rows = portrait ? 1 : Math.ceil(pots.length / 3); const tray = portrait ? [254, 664, pots.length * 88 + 24, 142] : [738, 106, 276, rows * 136 + 26];
   html += trayHtml(...tray); if (nShells) html += trayHtml(...(portrait ? [254, 810, 284, 98] : [738, 524, 276, 104]), 'shelltray');
-  if (!portrait) { const top = tray[1] + tray[3] + 10, bottom = nShells ? 516 : 646, k = Math.min(1.1, (bottom - top) / 250); if (k >= 0.5) html += `<div class="propsbox" style="left:${744 + (264 - 264 * k) / 2}px;top:${bottom - 250 * k}px;width:${264 * k}px;height:${250 * k}px">${propsSvg(ch, { w: 264 * k, h: 250 * k })}</div>`; }
-  else if (tray[0] + tray[2] + 64 <= 768) html += `<div class="propsbox" style="left:${tray[0] + tray[2] + 2}px;top:${tray[1] + 30}px;width:64px;height:104px">${quillJarSvg()}</div>`;
+  const crowded = p.kind === 'symmetry' || p.kind === 'period'; // the fold seals and the variety rings use the right-hand desk
+  if (!portrait) { const top = Math.max(tray[1] + tray[3] + 10, crowded ? 548 : 0), bottom = nShells ? 516 : 646, k = Math.min(1.1, (bottom - top) / 250); if (k >= 0.5) html += `<div class="propsbox" style="left:${744 + (264 - 264 * k) / 2}px;top:${bottom - 250 * k}px;width:${264 * k}px;height:${250 * k}px">${propsSvg(ch, { w: 264 * k, h: 250 * k })}</div>`; }
+  else if (!crowded && tray[0] + tray[2] + 64 <= 768) html += `<div class="propsbox" style="left:${tray[0] + tray[2] + 2}px;top:${tray[1] + 30}px;width:64px;height:104px">${quillJarSvg()}</div>`;
   html += `<div class="leaf" style="left:${R.leaf[0]}px;top:${R.leaf[1]}px;width:${R.leaf[2]}px;height:${R.leaf[3]}px">${leafFrame(R.leaf[2], R.leaf[3])}</div>`;
   html += `<div class="boardhost" style="left:${fb.x}px;top:${fb.y}px;width:${fb.w}px;height:${fb.h}px"></div>`;
   html += `<div class="fx-audrey" style="left:${R.audrey[0]}px;top:${R.audrey[1]}px;width:${R.audrey[2]}px;height:${R.audrey[3]}px"></div>`;
