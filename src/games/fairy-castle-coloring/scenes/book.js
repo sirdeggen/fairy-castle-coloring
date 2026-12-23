@@ -18,16 +18,17 @@ export function show(ctx, { from = 'title', chapter = 1, page = null, back = nul
   ctx.chrome({ home: true, sound: true, voice: true, at: 'desk' });
   const add = (icon, word, test, x, y) => box.insertAdjacentHTML('beforeend', sealHtml({ icon, word, test, size: test === 'prev' || test === 'nextpage' ? 72 : 64, w: test === 'prev' || test === 'nextpage' ? 84 : 76 }).replace('style="', `style="left:${x}px;top:${y}px;`));
   add('back', 'Back', 'prev', portrait ? 22 : 18, H * 0.4); add('next', 'Next page', 'nextpage', W - (portrait ? 106 : 102), H * 0.4); add('brush', 'Free play', 'free', W - 24 - 76 - 160, 12); add('close', 'Close', 'close', W - 24 - 76, 12);
-  const wraps = [...box.querySelectorAll('.bk .bpscale')]; const tabs = box.querySelector('.tabs'); const bookEl = box.querySelector('.bookwrap'); let mendSeals = [];
+  const wraps = [...box.querySelectorAll('.bk .bpscale')]; const tabs = box.querySelector('.tabs'); box.insertAdjacentHTML('beforeend', '<div class="ledge" aria-hidden="true"></div>'); const ledge = box.querySelector('.ledge'); box.insertBefore(ledge, tabs); const bookEl = box.querySelector('.bookwrap'); let mendSeals = [];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function spread() { // landscape: left page and right page; the cover stands alone on the right
     if (portrait) return [null, at]; if (at === 0) return [null, 0]; const l = at % 2 === 1 ? at : at - 1; return [l, l + 1 < pages.length ? l + 1 : null];
   }
   function draw() {
     const [l, r] = spread(); wraps[0].innerHTML = l !== null ? html(pages[l]) : ''; wraps[1].innerHTML = r !== null ? html(pages[r]) : '';
+    box.querySelector('.bk.right').style.left = `${!portrait && l === null ? (W - pw) / 2 : rightX}px`; // the closed cover stands alone in the middle of the room
     box.querySelector('.bk.left').style.display = l === null ? 'none' : ''; box.querySelector('.bk.right').style.display = r === null ? 'none' : '';
     tabs.innerHTML = pages.map((k, i) => `<button class="pagetab ${(l === i || r === i || (portrait && at === i)) ? 'on' : ''}" data-i="${i}" data-test="tab:${i}" aria-label="${k === 'cover' ? 'Cover' : k === 'colophon' ? 'The last page' : 'Page for ' + PERSON_NAME[chapterOf(k).person]}"><span>${k === 'cover' ? '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="3" y="2" width="18" height="20" rx="2" fill="#1F3FA8" stroke="#2B1D14" stroke-width="1.8"/><path d="M12 6L15 12L12 18L9 12Z" fill="#F8D870" stroke="#2B1D14" stroke-width="1.2"/></svg>' : k === 'colophon' ? '*' : PERSON_NAME[chapterOf(k).person][0]}</span></button>`).join('');
-    const tw = pages.length * 68; tabs.style.cssText = `left:${(W - tw) / 2}px;top:${portrait ? H * 0.82 : H * 0.88}px;width:${tw}px`;
+    const tw = pages.length * 68; tabs.style.cssText = `left:${(W - tw) / 2}px;top:${portrait ? H * 0.82 : H * 0.88}px;width:${tw}px`; ledge.style.cssText = `left:${(W - tw) / 2 - 22}px;top:${(portrait ? H * 0.82 : H * 0.88) - 12}px;width:${tw + 44}px;height:92px`;
     tabs.querySelectorAll('.pagetab').forEach((b) => ctx.press(`tab:${b.dataset.i}`, () => go(+b.dataset.i)));
     box.querySelector('[data-test=prev]').style.visibility = at > 0 ? '' : 'hidden'; box.querySelector('[data-test=nextpage]').style.visibility = at < pages.length - 1 ? '' : 'hidden';
     mendSeals.forEach((e) => e.remove()); mendSeals = []; const shown = [l, r].filter((v) => v !== null).map((i) => pages[i]);
