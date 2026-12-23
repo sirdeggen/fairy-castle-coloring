@@ -134,7 +134,10 @@ export function makeControls(p, api) {
     var updRings = (values) => { const used = []; for (const id of regionIds(p)) { const v = values[id]; if (v && !used.includes(v)) used.push(v); } rings.forEach((r, i) => { r.style.background = used[i] ? PAINT_HEX[used[i]] : ''; r.classList.toggle('gold', !!used[i]); }); };
     if (kind === 'symmetry') {
       const modes = p.axis === 'vertical' ? [['v', 'Fold', 'fold']] : p.axis === 'both' ? [['v', 'Fold', 'fold'], ['h', 'Fold 2', 'fold']] : [['turn', 'Turn', 'turn'], ['flip', 'Flip', 'flip']];
-      const slotsPos = portrait ? [[270, 812], [350, 812], [430, 812]] : [[760, 402], [848, 402], [936, 402]];
+      const slotsPos = portrait ? [[270, 796], [350, 796], [430, 796]] : [[760, 402], [848, 402], [936, 402]];
+      // the mirror line is always there, faint, so she can see where the page will fold
+      if (p.axis === 'vertical' || p.axis === 'both') add(el('path', { class: 'axis', d: `M${p.board.w / 2} 6V${p.board.h - 6}`, stroke: '#D6A435', 'stroke-width': 3, 'stroke-dasharray': '3 11', 'stroke-linecap': 'round', opacity: 0.55, 'pointer-events': 'none' }));
+      if (p.axis === 'both') add(el('path', { class: 'axis', d: `M6 ${p.board.h / 2}H${p.board.w - 6}`, stroke: '#D6A435', 'stroke-width': 3, 'stroke-dasharray': '3 11', 'stroke-linecap': 'round', opacity: 0.55, 'pointer-events': 'none' }));
       const stripeG = add(el('g', { class: 'stripes' })); let mode = null; let ghost = null;
       modes.forEach(([m, word, icon], i) => {
         box.insertAdjacentHTML('beforeend', sealHtml({ icon, word, test: m === 'v' ? 'fold' : m === 'h' ? 'fold2' : m, size: 64 }).replace('style="', `style="left:${slotsPos[i][0]}px;top:${slotsPos[i][1]}px;`));
@@ -149,7 +152,8 @@ export function makeControls(p, api) {
         e.addEventListener('pointerdown', on); e.addEventListener('pointerup', off); e.addEventListener('pointerleave', off); e.addEventListener('pointercancel', off); e.addEventListener('keydown', (k) => { if (k.key === 'Enter' || k.key === ' ') { if (mode === m) off(); else on(k); } }); };
       modes.forEach(([m]) => hold(m === 'v' ? 'fold' : m === 'h' ? 'fold2' : m, m));
       // a quick tap on Turn or Flip holds the ghost for a moment so a script and a small finger both see it
-      for (const m of ['turn', 'flip']) { const e = box.querySelector(`[data-test="${m}"]`); e?.addEventListener('pointerup', () => { mode = m; draw(); setTimeout(() => { if (mode === m) { mode = null; draw(); } }, 1400); }); }
+      // the same for Fold and Fold 2: a tap keeps the stripes for 1.4 s, a long press holds them while the finger is down
+      for (const [name, m] of [['fold', 'v'], ['fold2', 'h'], ['turn', 'turn'], ['flip', 'flip']]) { const e = box.querySelector(`[data-test="${name}"]`); e?.addEventListener('pointerup', () => { mode = m; draw(); clearTimeout(e._keep); e._keep = setTimeout(() => { if (mode === m) { mode = null; draw(); } }, 1400); }); }
       upd = (ev, values) => { updRings(values); draw(); };
     } else {
       // period: the thread, the bracket, the fray
