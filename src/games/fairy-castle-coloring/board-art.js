@@ -44,7 +44,7 @@ const mapDecor = (p) => {
   s += Array.from({ length: 6 }, (_, i) => `<rect x="${60 + i * 36}" y="690" width="36" height="9" fill="${i % 2 ? '#F4E8CC' : '#2B1D14'}" stroke="${INK}" stroke-width="1.6"/>`).join('') + `<path d="M60 684V704M276 684V704" stroke="${INK}" stroke-width="2.4"/>`;
   return s;
 };
-const mapIcons = (id) => () => { const p = PUZZLE_BY_ID[id]; return mapDecor(p) + p.regions.map((r, i) => (id === 'p17' && r.id === 'm6' ? priory(r.seed[0], r.seed[1] - 8) : seedIcon(i % 3, r.seed[0], r.seed[1]))).join('') + compass(id === 'p16' ? 930 : 930, 690, 42); };
+const mapIcons = (id) => () => { const p = PUZZLE_BY_ID[id]; return mapDecor(p) + p.regions.map((r, i) => (id === 'p17' && r.id === 'm6' ? priory(r.seed[0], r.seed[1] - 8) : seedIcon(i % 3, r.seed[0], r.seed[1]))).join('') + compass(700, 690, 42); };
 const slats = (ring, n, vertical) => { const b = bbox([ring]); return ''; };
 
 const treeInk = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${ink('M0 0V-14', 3, 0.8)}<circle cy="-24" r="13" fill="none" stroke="${INK}" stroke-width="2.4" stroke-opacity=".8"/></g>`;

@@ -139,15 +139,15 @@ function rug(x, y, w, h) {
 }
 /** The room: wall, two big windows onto the chapter's view, a tiled floor; things happen in front of it. */
 export function room(n, W, H, portrait) {
-  const c = CH[n]; const b = bleedRect(W, H); let s = wallStone(W, H, c.wall, n + 6); let defs = '';
+  const c = CH[n]; const b = bleedRect(W, H); let s = lapisWall(W, H, n); let defs = '';
   s += `<rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" fill="url(#g-wall)"/>`;
   const ws = portrait ? [[40, 90, 200, 420], [528, 90, 200, 420]] : [[70, 50, 240, 400], [714, 50, 240, 400]];
-  ws.forEach(([x, y, w, h], i) => { defs += `<clipPath id="rw${i}"><path d="${arch(x, y, w, h)}"/></clipPath>`; s += `<path d="${arch(x - 12, y - 12, w + 24, h + 16)}" fill="${c.wall[0]}" stroke="${INK}" stroke-width="3.4"/><g clip-path="url(#rw${i})">${landscape(n, x, y, w, h, 20 + i)}</g><path d="${arch(x, y, w, h)}" fill="none" stroke="${INK}" stroke-width="3.4"/><path d="${arch(x - 6, y - 6, w + 12, h + 8)}" fill="none" stroke="url(#t-gold)" stroke-width="5"/><path d="M${x + w / 2} ${y}V${y + h}M${x} ${y + h * 0.5}H${x + w}" stroke="${INK}" stroke-width="5" opacity=".75"/>`; });
-  const fy = H * (portrait ? 0.7 : 0.68); s += `<rect x="${f1(b.x)}" y="${fy}" width="${f1(b.w)}" height="${f1(b.y + b.h - fy)}" fill="#8A5A3A"/><path d="M${f1(b.x)} ${fy}H${f1(b.x + b.w)}" stroke="${INK}" stroke-width="4"/>`;
-  for (let k = 0; k < 9; k++) for (let m = -2; m < 14; m++) { const yy = fy + k * (H - fy) / 7, w2 = 80 + k * 14; const xx = m * w2 + (k % 2) * w2 / 2 - 40; s += `<path d="M${f1(xx)} ${f1(yy)}h${f1(w2)}l${f1(14)} ${f1((H - fy) / 7)}h${f1(-w2 - 14)}z" fill="${(k + m) % 2 ? '#D9B880' : '#B98A5A'}" stroke="${INK}" stroke-opacity=".4" stroke-width="1.4"/>`; }
+  ws.forEach(([x, y, w, h], i) => { defs += `<clipPath id="rw${i}"><path d="${arch(x, y, w, h)}"/></clipPath>`; s += `<path d="${arch(x - 12, y - 12, w + 24, h + 16)}" fill="#101C55" stroke="${INK}" stroke-width="3.4"/><g clip-path="url(#rw${i})">${landscape(n, x, y, w, h, 20 + i)}</g><path d="${arch(x, y, w, h)}" fill="none" stroke="${INK}" stroke-width="3.4"/><path d="${arch(x - 6, y - 6, w + 12, h + 8)}" fill="none" stroke="url(#t-gold)" stroke-width="5"/><path d="M${x + w / 2} ${y}V${y + h}M${x} ${y + h * 0.5}H${x + w}" stroke="${INK}" stroke-width="5" opacity=".75"/>`; });
+  const fy = H * (portrait ? 0.7 : 0.68); s += `<rect x="${f1(b.x)}" y="${fy}" width="${f1(b.w)}" height="${f1(b.y + b.h - fy)}" fill="#1C2358"/><path d="M${f1(b.x)} ${fy}H${f1(b.x + b.w)}" stroke="url(#t-gold)" stroke-width="7"/><path d="M${f1(b.x)} ${fy}H${f1(b.x + b.w)}" stroke="${INK}" stroke-width="2"/>`;
+  for (let k = 0; k < 9; k++) for (let m = -2; m < 14; m++) { const yy = fy + 5 + k * (H - fy) / 7, w2 = 80 + k * 14; const xx = m * w2 + (k % 2) * w2 / 2 - 40; s += `<path d="M${f1(xx)} ${f1(yy)}h${f1(w2)}l${f1(14)} ${f1((H - fy) / 7)}h${f1(-w2 - 14)}z" fill="${(k + m) % 2 ? '#3A4488' : '#2A3270'}" stroke="#D6A435" stroke-opacity=".55" stroke-width="1.6"/>`; }
   s += rug(W * 0.25, fy + (H - fy) * 0.35, W * 0.5, (H - fy) * 0.5);
   const gdefs = `<linearGradient id="g-wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.glow}" stop-opacity=".25"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0C1A4A" stop-opacity=".35"/></linearGradient>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox(W, H)}" preserveAspectRatio="xMidYMid slice">${defsSvg()}<defs>${glowDefs(c.glow)}${boxClip(W, H)}${gdefs}${defs}</defs><g clip-path="url(#box)">${s}</g>${frame(W, H, { marg: { snail: [0.2, 0.26, 0.18, 0.24, 0.2, 0.28][n - 1], rabbit: n % 2 ? null : 0.2, bird: 0.44 + 0.04 * (n % 4) } })}${grainOverlay(W, H, 0.3)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox(W, H)}" preserveAspectRatio="xMidYMid slice">${defsSvg()}<defs>${glowDefs(c.glow)}${boxClip(W, H)}${gdefs}${defs}</defs><g clip-path="url(#box)">${s}</g>${frame(W, H, { marg: { snail: [0.32, 0.36, 0.3, 0.34, 0.32, 0.38][n - 1], rabbit: n % 2 ? null : 0.2, bird: portrait ? 0.64 : 0.44 + 0.04 * (n % 4) } })}${grainOverlay(W, H, 0.3)}</svg>`;
 }
 Object.assign(CHAPTER_VIEW, Object.fromEntries([1, 2, 3, 4, 5, 6].flatMap((n) => [[`view${n}`, (W, H, p) => view(n, W, H, p)], [`room${n}`, (W, H, p) => room(n, W, H, p)]])));
 
@@ -189,6 +189,6 @@ export function green(W, H, portrait) {
   s += `<path d="M${W * 0.5} ${H}Q${W * 0.45} ${gy + 40} ${W * 0.6} ${gy}" stroke="#EAD7A8" stroke-width="60" fill="none" stroke-linecap="round" opacity=".8"/>`;
   s += tree(portrait ? 40 : 30, H * 0.9, 1.1, 3, true) + tree(portrait ? 730 : 990, H * 0.9, 1.1, 4, true);
   const gdefs = '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox(W, H)}" preserveAspectRatio="xMidYMid slice">${defsSvg()}<defs>${glowDefs('#FFC866')}${boxClip(W, H)}${gdefs}</defs><g clip-path="url(#box)">${s}</g>${frame(W, H, { marg: { snail: null, rabbit: null, bird: 0.3 } })}${grainOverlay(W, H, 0.28)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox(W, H)}" preserveAspectRatio="xMidYMid slice">${defsSvg()}<defs>${glowDefs('#FFC866')}${boxClip(W, H)}${gdefs}</defs><g clip-path="url(#box)">${s}</g>${frame(W, H, { marg: { snail: null, rabbit: null, bird: portrait ? 0.64 : 0.3 } })}${grainOverlay(W, H, 0.28)}</svg>`;
 }
 Object.assign(CHAPTER_VIEW, { stair, green });
