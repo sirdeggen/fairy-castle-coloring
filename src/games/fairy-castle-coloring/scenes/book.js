@@ -14,7 +14,7 @@ export function show(ctx, { from = 'title', chapter = 1, page = null, back = nul
   const html = (k) => (k === 'cover' ? coverHtml(save) : k === 'colophon' ? colophonHtml() : pageHtml(save, k));
   const leftX = portrait ? (W - pw) / 2 : W / 2 - pw - 6; const rightX = portrait ? (W - pw) / 2 : W / 2 + 6;
   box.innerHTML = `<div class="bookwrap"><div class="bk left" style="left:${leftX}px;top:${py}px;width:${pw}px;height:${ph}px"><div class="bpscale" style="transform:scale(${pw / 600})"></div></div><div class="bk right" style="left:${rightX}px;top:${py}px;width:${pw}px;height:${ph}px"><div class="bpscale" style="transform:scale(${pw / 600})"></div></div></div>`
-    + `<div class="tabs" data-test="tabs"></div>` + scrollHtml({ rect: Object.assign([portrait ? 60 : 150, 0, portrait ? 648 : 724, 76], { bottom: H - 98 }) }).replace('class="scroll"', 'class="scroll bookscroll"');
+    + `<div class="tabs" data-test="tabs"></div>` + scrollHtml({ rect: Object.assign([portrait ? 60 : 150, 0, portrait ? 648 : 724, 76], { bottom: portrait ? H * 0.18 + 8 : 101 }) }).replace('class="scroll"', 'class="scroll bookscroll"');
   ctx.chrome({ home: true, sound: true, voice: true, at: 'desk' });
   const add = (icon, word, test, x, y) => box.insertAdjacentHTML('beforeend', sealHtml({ icon, word, test, size: test === 'prev' || test === 'nextpage' ? 72 : 64, w: test === 'prev' || test === 'nextpage' ? 84 : 76 }).replace('style="', `style="left:${x}px;top:${y}px;`));
   add('back', 'Back', 'prev', portrait ? 22 : 18, H * 0.4); add('next', 'Next page', 'nextpage', W - (portrait ? 106 : 102), H * 0.4); add('brush', 'Free play', 'free', W - 24 - 76 - 160, 12); add('close', 'Close', 'close', W - 24 - 76, 12);
@@ -35,6 +35,7 @@ export function show(ctx, { from = 'title', chapter = 1, page = null, back = nul
     if (shown.includes(2) && save.choices.spill === 'left') seals.push(['heart', 'Thank Pip', 'mend:spill']);
     if (shown.includes(3) && save.choices.gold === 'cover' && save.delivered.includes(5)) seals.push(['gift', 'Gild the banner', 'mend:gold']);
     if (shown.includes(5) && save.choices.smudge === 'left') seals.push(['brush', 'Mend the smudge', 'mend:smudge']);
+    for (const [,, test] of seals) if (!offered.has(test)) { offered.add(test); stop(); stop = speak(ctx, [test === 'mend:spill' ? 'c2.offer' : test === 'mend:gold' ? 'c3.mend' : 'c5.offer']); break; } // each mend is offered once, in words, the first time its seal shows
     seals.forEach(([icon, word, test], i) => { box.insertAdjacentHTML('beforeend', sealHtml({ icon, word, test, w: 112 }).replace('style="', `style="left:${W - 24 - 112 - i * 120}px;top:${H * 0.7}px;`)); const el = box.querySelector(`[data-test="${test}"]`); mendSeals.push(el); ctx.press(test, () => mend(test)); });
     box.querySelectorAll('.bpage').forEach((pg) => { pg.addEventListener('pointerdown', () => { const n = +pg.dataset.page; if (n >= 1 && n <= 6) { stop(); stop = speak(ctx, [`c${n}.${chapterOf(n).person}`]); } }); });
   }
@@ -44,7 +45,7 @@ export function show(ctx, { from = 'title', chapter = 1, page = null, back = nul
     ctx.flush(); draw();
   }
   function go(i) { if (i < 0 || i >= pages.length || i === at) return; const dir = i > at ? -1 : 1; at = i; ctx.score.event('page'); if (reduce) { draw(); return; } bookEl.animate([{ transform: 'perspective(1600px) rotateY(0deg)' }, { transform: `perspective(1600px) rotateY(${dir * 70}deg)`, opacity: 0.4 }], { duration: 300, easing: 'ease-in' }).onfinish = () => { draw(); bookEl.animate([{ transform: `perspective(1600px) rotateY(${-dir * 70}deg)`, opacity: 0.4 }, { transform: 'perspective(1600px) rotateY(0deg)', opacity: 1 }], { duration: 400, easing: 'ease-out' }); }; }
-  let stop = () => {}; draw();
+  let stop = () => {}; const offered = new Set(); draw();
   const step = portrait ? 1 : 2; ctx.press('prev', () => go(Math.max(0, portrait ? at - 1 : (at <= 1 ? 0 : at % 2 === 1 ? at - 2 : at - 1))), { repeat: true }); ctx.press('nextpage', () => go(Math.min(pages.length - 1, portrait ? at + 1 : (at === 0 ? 1 : at % 2 === 1 ? at + 2 : at + 1))), { repeat: true }); void step;
   ctx.press('free', () => ctx.go('free', { back: { scene: 'book', from, chapter } })); ctx.press('close', () => leave());
   function leave() { if (from === 'desk') ctx.go('desk', { puzzle: save.at.puzzle || save.progress?.puzzle || 'p01' }); else if (from === 'rest') ctx.go('rest', { chapter }); else if (from === 'epilogue') ctx.go('epilogue', { given: !!save.seen.events.gave }); else if (from === 'free') ctx.go('free', back || {}); else ctx.go('title'); }

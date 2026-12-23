@@ -167,7 +167,7 @@ export function show(ctx, { puzzle: id }) {
     const wet = { ...values }; const h = hint(p, wet, level, { shell: shells[active] || EMPTY.slice() });
     if (h.lift || (h.focus && Object.keys(values).some((k) => !(k in G)) && !evaluateSolvable())) { return blockedHint(h, level); }
     if (level === 1) { (h.focus || []).forEach((f) => glow(f)); sayThenAsk(['h.1']); if (p.kind === 'match') { const w = matchWords((h.focus || [])[0]); if (w && values[h.focus[0]]) ctx.timer(() => sayThenAsk([w]), 1800); } return; }
-    if (level === 2) { const f = h.focus[0]; glow(f); ghostChip(f, h.value); sayThenAsk([`h.2.${p.kind === 'match' ? 'match' : p.kind === 'recede' ? 'recede' : p.kind === 'shade' ? 'shade' : p.kind === 'fraction' ? 'fraction' : p.kind === 'symmetry' ? 'symmetry' : p.kind === 'period' ? 'period' : 'proper'}`]); if (h.step) pulseStep(h.step); return; }
+    if (level === 2) { const f = h.focus[0]; glow(f); ghostChip(f, h.value); sayThenAsk([`h.2.${p.kind === 'match' && p.shells === 0 ? 'pot' : p.kind === 'match' ? 'match' : p.kind === 'recede' ? 'recede' : p.kind === 'shade' ? 'shade' : p.kind === 'fraction' ? 'fraction' : p.kind === 'symmetry' ? 'symmetry' : p.kind === 'period' ? 'period' : 'proper'}`]); if (h.step) pulseStep(h.step); return; }
     const entries = Object.entries(h.assign || {}); say(['h.3']);
     for (const [rid, val] of entries) { const v = Array.isArray(val) ? reduce(val) : val; const a = board.anchorClient(rid); const from = a ? board.toBoard(a.x, a.y) : null; paint(rid, v, from); }
     hintLevel = 0;

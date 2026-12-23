@@ -43,3 +43,10 @@ test('loadSave stores the backup once, and writing uses the existing key', () =>
   st.setItem(KEY, '{"v":98'); loadSave(st); assert.equal(st.getItem(BACKUP_KEY), '{"v":99,"x":[1,', 'the first backup stays');
   assert.equal(KEY, 'sparkle-games:fairy-castle-coloring');
 });
+
+test('a retry of a finished puzzle is restored after a reload and the first answer is kept', () => {
+  const first = { sky: [0, 0, 1, 2, 0], sun: [1, 1, 0, 0, 0], hill: [0, 1, 1, 0, 0] };
+  const raw = { v: 2, chapter: 1, done: ['p01', 'p02'], works: { p01: { red: [1, 0, 0, 0, 0], gold: [0, 1, 0, 0, 0], blue: [0, 0, 1, 0, 0] }, p02: first }, delivered: [], progress: { puzzle: 'p02', state: { sun: [1, 0, 0, 0, 0] }, shells: [null, null, null], undo: [], brush: null }, at: { scene: 'desk', chapter: 1, puzzle: 'p02' } };
+  const r = readSave(JSON.stringify(raw)).save;
+  assert.equal(r.progress?.puzzle, 'p02'); assert.deepEqual(r.progress.state.sun, [1, 0, 0, 0, 0]); assert.deepEqual(r.works.p02, first);
+});

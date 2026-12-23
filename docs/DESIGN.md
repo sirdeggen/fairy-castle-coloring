@@ -188,7 +188,7 @@ The table below is the complete spoken and shown text of the game. Every line is
 | p02.done | narrator | The hills are green and the sky is pale. | p02 settled |
 | p03.ask | narrator | Five colours for Hugh's sheep. Read each sample, then mix it. | p03 start |
 | p03.done | narrator | The sheep are cream and the dawn is pink. | p03 settled |
-| c1.give1 | narrator | Pip carried the page down the hill to Hugh. | gift |
+| c1.give1 | narrator | Pip carried the page across the room to Hugh. | gift |
 | c1.hugh | hugh | That is my hill! And my sheep! | gift |
 | c1.rest | narrator | One page given. Stay and look, or go on. | rest |
 | c2.card | narrator | Chapter two. The rain garden. | chapter card |
@@ -208,6 +208,7 @@ The table below is the complete spoken and shown text of the game. Every line is
 | c2.sweep | narrator | Sweep the powder into the pot with your finger. | spill, helped, before the scoop |
 | c2.help | narrator | Together they scooped it back. Pip's paws turned yellow. | spill, helped |
 | c2.left | narrator | Pip scooped it alone. His paws turned very yellow. | spill, left |
+| c2.offer | narrator | Pip still feels bad about the ochre. Thank him? | Book, page for Bella, after Paint on |
 | c2.thanks | narrator | Audrey thanked Pip. His ears stood up. | spill, mended |
 | p06.ask | narrator | Bella's crates stand in lantern light. Paint three tones on each. | p06 start |
 | p06.idea | narrator | Light makes three tones. Shadows lean cool. | first time a box has all three faces |
@@ -285,6 +286,7 @@ The table below is the complete spoken and shown text of the game. Every line is
 | p15.idea | narrator | The colours make a pattern that repeats. | p15 settled |
 | p15.done | narrator | The floor is done. No gaps, and no two alike. | p15 settled |
 | c5.q | narrator | Your thumb smudged one corner. Mend it, or leave it? | choice smudge |
+| c5.offer | narrator | The smudge is still there. Mend it with gold? | Book, page for Olivia, after Leave it |
 | c5.mended | narrator | A tiny gold flower hides the smudge. | smudge, mended |
 | c5.left | narrator | The smudge stays, a small mark of your thumb. | smudge, left |
 | c5.give1 | narrator | Pip carried the page through the snow to Olivia. | gift |
@@ -322,6 +324,7 @@ The table below is the complete spoken and shown text of the game. Every line is
 | ep.5 | narrator | A book is not finished until it is given away. | give the book |
 | ep.6 | narrator | The last page says: made by Audrey, and given away. | give the book |
 | h.1 | narrator | Look at the glowing part. | hint level 1 |
+| h.2.pot | narrator | Tap this pot. | hint level 2, a puzzle with no shell (p01) |
 | h.2.match | narrator | Try a drop of this pot. | hint level 2, match |
 | h.2.recede | narrator | This one wants to sit farther back. | hint level 2, recede |
 | h.2.shade | narrator | This face wants this tone. | hint level 2, shade |
