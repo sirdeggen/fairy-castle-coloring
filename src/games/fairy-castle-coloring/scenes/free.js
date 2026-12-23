@@ -7,6 +7,7 @@ import { blankPage, paintRegion, addStrokes, addSticker, pushHistory, undoHistor
 import { traceStroke } from '../ink.js';
 import { paintDefs, POT_PAINTS, PATTERN_PAINTS, STICKERS, BRUSH_WIDTH, mixId, paintColor, swatchCss, PAPER } from '../paints.js';
 import { stickerMarkup, stickerIcon } from '../stickers.js';
+import { trayHtml } from '../art/scriptorium.js';
 import { potSvg, shellSvg, POT_NAME } from '../deskui.js';
 import { potCell, shellCell, fitBoard, deskRects } from '../layout.js';
 import { sealHtml, iconSvg } from '../art/ui.js';
@@ -28,7 +29,7 @@ export function show(ctx, { back = null } = {}) {
   const toolPos = (i) => (portrait ? [24 + i * 98, 684] : [24, 124 + i * 80]);
   const potPos = (i) => (portrait ? { pot: [24 + i * 100 + 6, 770], tag: [24 + i * 100 - 2, 842], x: 24 + i * 100 } : potCell(false, i));
   const shellPos = (i) => (portrait ? [24 + i * 92, 918] : shellCell(false, i));
-  let h = `<div class="panel" style="${portrait ? 'left:12px;top:758px;width:744px;height:246px' : 'left:738px;top:106px;width:276px;height:524px'}"></div>`;
+  let h = portrait ? trayHtml(12, 758, 744, 246) : trayHtml(738, 106, 276, 420) + trayHtml(738, 524, 276, 104);
   h += `<div class="leaf" style="left:${R.leaf[0]}px;top:${R.leaf[1]}px;width:${R.leaf[2]}px;height:${R.leaf[3]}px">${leafFrame(R.leaf[2], R.leaf[3])}</div>`;
   h += `<div class="fp-board" style="left:${fb.x}px;top:${fb.y}px;width:${fb.w}px;height:${fb.h}px"><svg class="fp-fills" viewBox="0 0 1000 750"></svg><canvas class="fp-ink"></canvas><svg class="fp-lines" viewBox="0 0 1000 750"></svg><svg class="fp-top" viewBox="0 0 1000 750"></svg></div>`;
   h += TOOLS.map(([id, word, icon], i) => { const [x, y] = toolPos(i); return `<button class="tool" data-test="tool:${id}" style="left:${x}px;top:${y}px" aria-label="${word}" aria-pressed="false">${iconSvg(icon, { size: 36 })}<span>${word}</span></button>`; }).join('');
