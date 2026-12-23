@@ -82,7 +82,7 @@ export function show(ctx, { back = null } = {}) {
   $$('.pot').forEach((e) => { const c = e.dataset.test.slice(4); ctx.press(e.dataset.test, () => { if (mixing >= 0 && IDX[c] !== undefined) { const r = (shells[mixing] || [0, 0, 0, 0, 0]).slice(); if (r.reduce((a, b) => a + b, 0) < 8) { r[IDX[c]]++; shells[mixing] = r; refreshShells(); } return; } selectPaint(e.dataset.paint); if (tool === 'sticker' || tool === 'wand') setTool('fill'); }, { repeat: true }); });
   $$('.potname').forEach((e) => ctx.press(e.dataset.test, () => ctx.go('fact', { pot: e.dataset.test.slice(5), back: { scene: 'free', back } })));
   function refreshShells() { $$('.shell').forEach((e, i) => { e.innerHTML = shellSvg(shells[i], mixing === i); e.classList.toggle('on', mixing === i); }); }
-  $$('.shell').forEach((e, i) => ctx.press(e.dataset.test, () => { if (mixing === i) { mixing = -1; if (shells[i]) selectPaint(mixId(shells[i])); if (tool === 'sticker' || tool === 'wand') setTool('fill'); } else { mixing = i; } refreshShells(); }));
+  $$('.shell').forEach((e, i) => ctx.press(e.dataset.test, () => { if (mixing === i) { mixing = -1; if (shells[i]) selectPaint(mixId(shells[i])); if (tool === 'sticker' || tool === 'wand') setTool('fill'); } else { mixing = i; if (!ctx.save.seen.events.fpmix) { ctx.save.seen.events.fpmix = 1; ctx.flush(); note('fp.mix'); } } refreshShells(); }));
   ctx.press('clean', () => { if (mixing >= 0) { shells[mixing] = null; refreshShells(); } });
   ctx.press('undo', () => { const u = undoHistory(history); if (!u.changed) return; history = u.history; cur = u.page; persist(); render(); note('u.undo'); }, { repeat: true });
   ctx.press('keep', () => { if (!store.done.includes(page.id)) store.done.push(page.id); persist(); ctx.score.event('gold'); note('fp.keep'); });
@@ -96,6 +96,6 @@ export function show(ctx, { back = null } = {}) {
     d.querySelectorAll('.bt').forEach((x) => x.addEventListener('pointerdown', (e) => { e.preventDefault(); bk = x.dataset.b; draw(); }));
     d.querySelectorAll('.thumb').forEach((x) => x.addEventListener('pointerdown', (e) => { e.preventDefault(); persist(); page = byId[x.dataset.id]; cur = store.pages[page.id] ? clonePage(store.pages[page.id]) : blankPage(); history = []; wandId = null; closeDrawer(); persist(); render(); })); }; draw(); });
   box.addEventListener('pointerdown', (e) => { if (drawer && !drawer.contains(e.target) && !e.target.closest('[data-test=patterns],[data-test=shelf],[data-test="tool:sticker"]')) closeDrawer(); });
-  selectPaint('vermilion'); setTool('fill'); render(); note('fp.1'); ctx.score.prepare(['fp.1', 'fp.keep']);
+  selectPaint('vermilion'); setTool('fill'); render(); note('fp.1'); ctx.score.prepare(['fp.1', 'fp.keep', 'fp.mix']);
   return { destroy() { persist(); }, state: () => ({ tool, paint, page: page.id }), next: () => null, regionRect: null };
 }

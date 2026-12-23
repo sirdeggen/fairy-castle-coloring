@@ -270,7 +270,7 @@ The table below is the complete spoken and shown text of the game. Every line is
 | c5.tile1 | narrator | Which tiles fit with no gaps? Try them on the floor. | tile box start |
 | c5.tile2 | narrator | Squares fit. Triangles fit. Hexagons fit. | after each of the three has been tried |
 | c5.tile3 | narrator | Circles leave gaps. | first circle stamped |
-| c5.tile4 | narrator | Pentagons with equal sides leave gaps. | first pentagon stamped |
+| c5.tile4 | narrator | Regular pentagons leave gaps. | first pentagon stamped |
 | c5.bees | narrator | Bees build with hexagons. They leave no gaps. | after the three fitting tiles |
 | p13.ask | olivia | Continue my border. One unit repeats at least twice. | p13 start |
 | p13.use | narrator | Use at least three paints. | p13 start, after the ask |
@@ -292,7 +292,7 @@ The table below is the complete spoken and shown text of the game. Every line is
 | c6.card | narrator | Chapter six. The bell tower. | chapter card |
 | c6.intro1 | narrator | Frost lay on the roofs. Stars hung over Larkspur Hill. | arrival |
 | c6.intro2 | luke | I ring the bell at night. I need a map. | arrival |
-| c6.rule | narrator | On a map, touching lands need different colours. | arrival |
+| c6.rule | narrator | A map is the same, with crooked fields. | arrival |
 | c6.four | narrator | Four paints are enough for any flat map. | arrival, after c6.rule |
 | p16.ask | luke | Three paints for nine fields. Touching fields must differ. | p16 start |
 | p16.melt | narrator | Same colours melt together. The border is lost. | first melted border |
@@ -335,7 +335,10 @@ The table below is the complete spoken and shown text of the game. Every line is
 | m.dark | narrator | The sample is darker. | match, asked for help, too light |
 | m.warm | narrator | The sample is warmer. | match, asked for help, too cool |
 | m.cool | narrator | The sample is cooler. | match, asked for help, too warm |
-| n.ask | narrator | Start the story again? Your free pictures stay. | New game card |
+| n.ask | narrator | Start again? The Book empties. Free pictures stay. | New game card |
+| fp.mix | narrator | Drop paint in the shell. Tap the shell again to paint. | first tap of a shell in free play |
+| r.grind | narrator | Grind it round and round. | ritual for vermilion, ochre and chalk: start |
+| r.done | narrator | A fine powder, ready for the pot. | the same, finished |
 | fp.1 | narrator | Any colour you like. The leaf is yours. | free play opens |
 | fp.keep | narrator | Kept on the shelf. | free play, Keep |
 | u.undo | narrator | Undone. Nothing is lost. | first Undo |
@@ -409,10 +412,10 @@ Every claim the game makes. Anything I could not confirm was cut.
 | `c4.rose` | a round window with petals of glass is a rose window | True. |
 | p10 to p12 | mirror line; same when turned a third of the way round | Reflection and rotation symmetry of order 3. True. |
 | `c5.tile2` | squares, triangles, hexagons fit with no gaps | Regular polygons that tile the plane. True. |
-| `c5.tile3`, `c5.tile4` | circles leave gaps; pentagons with equal sides leave gaps | Regular pentagons do not tile. True (the words "with equal sides" keep it exact; irregular pentagons can tile). |
+| `c5.tile3`, `c5.tile4` | circles leave gaps; regular pentagons leave gaps | Regular pentagons (equal sides and equal corners) do not tile. True; some irregular pentagons do, which is why the line says "regular". |
 | `c5.bees` | bees build with hexagons, no gaps | Honeycomb cells are hexagonal. True. |
 | `p14.idea` | the unit must fit a whole number of times around | Period divides the ring length. True. |
-| `c6.rule`, `c6.four` | touching lands need different colours; four paints are enough for any flat map | Four colour theorem. True. |
+| `c6.rule`, `c6.four` | crooked fields, same rule; four paints are enough for any flat map | Four colour theorem. True. |
 | `p17` | some maps cannot be done with three paints | A land with an odd ring of five neighbours needs four paints. `verify.mjs` proves the fewest paints for p17 is 4. |
 | grown-ups note | scribes ruled faint lines; vellum is calf skin | True. Used only in the note. |
 
@@ -730,7 +733,7 @@ Free play is open from the first minute (the third plaque on the title: **Free p
 
 ### 5.3 The rest of the persistence
 
-The Book and free play are independent. **New game** (from the title) restarts only the story and the Book. Her free pictures stay, and the confirm card says so (`n.ask`).
+The Book and free play are independent. **New game** (from the title) restarts only the story and the Book. Her free pictures stay, and the confirm card says so, and says that the Book empties (`n.ask`).
 
 ## 6. Art spec
 
