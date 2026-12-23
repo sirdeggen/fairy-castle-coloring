@@ -83,7 +83,7 @@ export function seamsSvg(x, y, w, h, seed = 4) {
 /** The shared <defs> for any SVG that uses the manuscript materials: tile patterns, gradients, the wobble filter. */
 export function defsSvg(prefix = '') {
   const u = textures().urls; const p = (k, id = k) => `<pattern id="${prefix}t-${id}" width="256" height="256" patternUnits="userSpaceOnUse"><image href="${u[k]}" width="256" height="256"/></pattern>`;
-  return `<defs>${p('vellum')}${p('gold')}${p('lapis')}${p('mal')}${p('grain')}
+  return `<defs>${p('vellum')}${p('gold')}${p('lapis')}${p('mal')}${p('grain')}<pattern id="${prefix}t-mal-s" width="256" height="256" patternUnits="userSpaceOnUse" patternTransform="scale(.42) rotate(8)"><image href="${u.mal}" width="256" height="256"/></pattern><pattern id="${prefix}t-lapis-s" width="256" height="256" patternUnits="userSpaceOnUse" patternTransform="scale(.5)"><image href="${u.lapis}" width="256" height="256"/></pattern>
 <linearGradient id="${prefix}g-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8E7A0"/><stop offset=".45" stop-color="#D6A435"/><stop offset="1" stop-color="#8A5A12"/></linearGradient>
 <linearGradient id="${prefix}g-shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6BC52"/><stop offset="1" stop-color="#C9972C"/></linearGradient>
 <linearGradient id="${prefix}g-pearl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F1ECFA"/><stop offset="1" stop-color="#C9C2E2"/></linearGradient>

@@ -30,6 +30,7 @@ const OUT = {
 // ---- poses: arm angles are degrees from straight down, positive to the viewer's right, 180 straight up
 export const POSES = {
   idle: { aL: [-12, -6], aR: [12, 6], mouth: 'smile', eyes: 'open' },
+  gaze: { aL: [-12, -6], aR: [12, 6], mouth: 'smile', eyes: 'upright', tilt: 3 },
   glad: { aL: [-60, -150], aR: [60, 150], mouth: 'big', eyes: 'happy' },
   thinking: { aL: [-14, -4], aR: [38, 160], mouth: 'flat', eyes: 'up', tilt: -3 },
   receive: { aL: [-46, -112], aR: [46, 112], mouth: 'big', eyes: 'happy' },
@@ -83,7 +84,7 @@ function face(pose, { adult = false } = {}) {
   const eye = (x) => {
     const m = pose.eyes;
     if (m === 'happy') return `<path d="M${x - 8} 84Q${x} 74 ${x + 8} 84" stroke="${INK}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
-    const dy = m === 'up' ? -3.5 : m === 'down' ? 3 : 0, dx = m === 'up' ? -2 : 0;
+    const dy = m === 'up' || m === 'upright' ? -3.5 : m === 'down' ? 3 : 0, dx = m === 'up' ? -2 : m === 'upright' ? 3 : 0;
     return `<g class="eye"><ellipse cx="${x}" cy="80" rx="7.4" ry="8.4" fill="#fff" stroke="${INK}" stroke-width="1.8"/><circle cx="${x + dx}" cy="${80 + dy}" r="5.4" fill="#3A2416"/><circle cx="${x + dx + 1.8}" cy="${78 + dy - 0.6}" r="1.9" fill="#fff"/></g>`;
   };
   const brow = (x, s) => `<path d="M${x - 8} ${68 + (pose.eyes === 'up' ? -3 : 0)}Q${x} ${64 + (pose.eyes === 'up' ? -4 : 0)} ${x + 8} ${68 + (pose.eyes === 'up' ? -2 * s : 0)}" stroke="${INK}" stroke-width="2" fill="none" opacity=".55" stroke-linecap="round"/>`;
