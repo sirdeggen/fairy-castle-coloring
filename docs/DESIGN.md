@@ -667,11 +667,11 @@ Desk rectangles (x, y, w, h) checked: no overlaps, inside the safe area, Audrey 
 | p01 | match | 1 | 1 | 3 pots | - | yes | ok, worst 4 steps, 26 lifts | smallest region red: 134 px landscape, 155 px portrait; one drop more or less is rejected 75% of the time; tolerance dE 9; hint 2 from random shells finishes in at most 0 steps |
 | p02 | match | 2 | 30 | 4 pots | - | yes | ok, worst 4 steps, 29 lifts | smallest region sun: 94 px landscape, 109 px portrait; one drop more or less is rejected 100% of the time; tolerance dE 9; hint 2 from random shells finishes in at most 4 steps |
 | p03 | match | 3 | 1,960 | 4 pots | - | yes | ok, worst 6 steps, 37 lifts | smallest region face: 70 px landscape, 81 px portrait; one drop more or less is rejected 78% of the time; tolerance dE 9; hint 2 from random shells finishes in at most 6 steps |
-| p04 | recede | 3 | 3,480,278 | - | - | yes | ok, worst 4 steps, 16 lifts | smallest region bed: 82 px landscape, 95 px portrait; solutions by margin (used 0.12): 0.12: 3,480,278, 0.13: 2,953,435, 0.14: 2,488,777, 0.15: 2,067,191, 0.16: 1,677,660; hint 2 from random shells finishes in at most 9 steps |
+| p04 | recede | 3 | 3,480,278 | - | - | yes | ok, worst 4 steps, 14 lifts | smallest region bed: 82 px landscape, 95 px portrait; solutions by margin (used 0.12): 0.12: 3,480,278, 0.13: 2,953,435, 0.14: 2,488,777, 0.15: 2,067,191, 0.16: 1,677,660; hint 2 from random shells finishes in at most 9 steps |
 | p05 | recede | 4 | 176,179 | - | - | yes | ok, worst 6 steps, 29 lifts | smallest region wall: 81 px landscape, 94 px portrait; solutions by margin (used 0.13): 0.12: 619,203, 0.13: 176,179, 0.14: 24,623, 0.15: 1,101, 0.16: 0; hint 2 from random shells finishes in at most 9 steps |
 | p06 | shade | 5 | 1,604,519,701,056 | - | - | yes | ok, worst 7 steps, 36 lifts | smallest region moss.top: 86 px landscape, 100 px portrait; hint 2 from random shells finishes in at most 4 steps |
 | p07 | fraction | 4 | 12 | 3 | - | yes | ok, worst 4 steps, 12 lifts | smallest region q0: 136 px landscape, 138 px portrait; the ruler has its own space; areas 1, 1, 1, 1 (total 4) |
-| p08 | fraction | 5 | 840 | 4 | - | yes | ok, worst 8 steps, 21 lifts | smallest region w0: 106 px landscape, 108 px portrait; areas 1, 1, 1, 1, 1, 1, 1, 1 (total 8) |
+| p08 | fraction | 5 | 840 | 4 | - | yes | ok, worst 8 steps, 21 lifts | smallest region w0: 106 px landscape, 108 px portrait; the ruler has its own space; areas 1, 1, 1, 1, 1, 1, 1, 1 (total 8) |
 | p09 | fraction | 6 | 2 | 4 | - | yes | ok, worst 7 steps, 30 lifts | smallest region s2: 78 px landscape, 79 px portrait; the ruler has its own space; areas 8, 6, 4, 3, 2, 1 (total 24) |
 | p10 | symmetry | 5 | 37 | 4 | - | yes | ok, worst 21 steps, 40 lifts | smallest region c0r0: 76 px landscape, 77 px portrait; 18 orbits, 3 free |
 | p11 | symmetry | 6 | 7 | 4 | - | yes | ok, worst 48 steps, 40 lifts | smallest region c0r0: 65 px landscape, 66 px portrait; 16 orbits, 2 free |
@@ -683,7 +683,7 @@ Desk rectangles (x, y, w, h) checked: no overlaps, inside the safe area, Audrey 
 | p17 | proper | 9 | 12 | 4 | yes | yes | ok, worst 13 steps, 39 lifts | smallest region m0: 85 px landscape, 99 px portrait; painting in reading order with the first free paint fails; 12 lands, 24 borders; gold for 1 land only; in the 12 solutions the G paint (beyond the given lands) lands on m2, m6 |
 | p18 | proper | 10 | 7 | 4 | yes | yes | ok, worst 13 steps, 39 lifts | smallest region m0: 82 px landscape, 95 px portrait; painting in reading order with the first free paint fails; 16 lands, 33 borders; gold for 3 lands only; in the 7 solutions the G paint (beyond the given lands) lands on m10, m13, m2, m7, m9 |
 
-Lines: 221. Longest: pr.7 with 12 words ("I am Gilda. I live in the margin of the first page.").
+Lines: 228. Longest: pr.7 with 12 words ("I am Gilda. I live in the margin of the first page.").
 Speakers: narrator, mommy, hugh, bella, daddy, mia, olivia, luke, tristan.
 Result: all checks pass.
 <!-- verify:end -->
