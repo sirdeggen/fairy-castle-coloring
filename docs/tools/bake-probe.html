@@ -5,10 +5,11 @@
      patterns and gradients, and does it get the page's fonts? Run in Chrome and WebKit. Results go to document.title and window.RESULT. -->
 <style>@font-face { font-family: MedievalSharp; src: url(ms.woff2) format('woff2'); } body { margin: 0; background: #14286E; } canvas { display: block; }</style>
 <canvas id="c" width="900" height="420"></canvas>
+<!-- add ?big to bake the same scene at 2048 x 1536 (the largest stage) -->
 <script>
 document.fonts.load('40px MedievalSharp').then(async () => {
-  const c = document.getElementById('c'), x = c.getContext('2d'); const t0 = performance.now();
-  const svg = (font) => `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="360" viewBox="0 0 420 360">
+  const big = location.search.includes('big'); const S = big ? 2048 / 420 : 1; const c = document.getElementById('c'); if (big) { c.width = 2048 + 460; c.height = 1536; } const x = c.getContext('2d'); const t0 = performance.now();
+  const svg = (font) => `<svg xmlns="http://www.w3.org/2000/svg" width="${420 * S}" height="${360 * S}" viewBox="0 0 420 360">
     <defs>
       <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8E7A0"/><stop offset=".5" stop-color="#D6A435"/><stop offset="1" stop-color="#8A5A12"/></linearGradient>
       <pattern id="p" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#1F3FA8"/><circle cx="6" cy="6" r="2.2" fill="#F8E7A0"/><circle cx="18" cy="18" r="2.2" fill="#F8E7A0"/></pattern>

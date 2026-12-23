@@ -85,9 +85,11 @@ x.strokeStyle = '#2B1D14'; const R = mulberry(3); for (const [w, a, o] of [[2.4,
 const mk = () => { const k = document.createElement('canvas'); k.width = 1024; k.height = 768; return k; };
 const mask = mk(), mx = mask.getContext('2d'); mx.fillStyle = '#fff'; // 1. the gold shapes, once per scene and per resize
 mx.fillRect(60, 40, 560, 14); mx.fillRect(60, 716, 560, 14); mx.fillRect(60, 40, 14, 690); mx.fillRect(606, 40, 14, 690); mx.fillRect(100, 430, 150, 150); mx.beginPath(); mx.arc(520, 500, 50, 0, 7); mx.fill();
+const scratch = mk(), sq = scratch.getContext('2d'); // ONE scratch canvas, made at mount and reused every frame (iPad Safari caps total canvas memory)
 function glint(ctx, bandX) { // 2. each frame (30 fps, only while a gold shape is on screen): a soft slanted band, cut to the mask
-  const g2 = mk(), q = g2.getContext('2d'); const band = q.createLinearGradient(0, 0, 160, 0); band.addColorStop(0, 'rgba(255,250,220,0)'); band.addColorStop(0.5, 'rgba(255,250,220,0.6)'); band.addColorStop(1, 'rgba(255,250,220,0)');
-  q.translate(bandX, 0); q.transform(1, 0, -0.5, 1, 0, 0); q.fillStyle = band; q.fillRect(0, 0, 160, 768); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'destination-in'; q.drawImage(mask, 0, 0); ctx.drawImage(g2, 0, 0); }
+  sq.setTransform(1, 0, 0, 1, 0, 0); sq.globalCompositeOperation = 'source-over'; sq.clearRect(0, 0, scratch.width, scratch.height);
+  const band = sq.createLinearGradient(0, 0, 160, 0); band.addColorStop(0, 'rgba(255,250,220,0)'); band.addColorStop(0.5, 'rgba(255,250,220,0.6)'); band.addColorStop(1, 'rgba(255,250,220,0)');
+  sq.translate(bandX, 0); sq.transform(1, 0, -0.5, 1, 0, 0); sq.fillStyle = band; sq.fillRect(0, 0, 160, 768); sq.setTransform(1, 0, 0, 1, 0, 0); sq.globalCompositeOperation = 'destination-in'; sq.drawImage(mask, 0, 0); ctx.drawImage(scratch, 0, 0); }
 glint(x, 250);
 // right panel: labels in the two fonts
 x.fillStyle = '#F4E8CC'; x.font = '30px MedievalSharp'; x.fillText('Gold, lapis, malachite,', 650, 120); x.fillText('vermilion, ochre.', 650, 160);
