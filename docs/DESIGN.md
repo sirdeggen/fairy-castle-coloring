@@ -25,7 +25,7 @@ The player is Audrey, a very bright five-year-old and early reader, on an iPad (
 | 6 The Bell Tower | bell tower and roofs, night, frost, stars | Luke, the bell-ringer | map colouring, "no two neighbours alike" | p16 (8), p17 (9), p18 (10) |
 | epilogue The Gift | village green, the next dawn | Tristan brings the cart; everyone | giving it away | none |
 
-18 designed puzzles in 6 chapters, each chapter at a different place, hour and weather. Chapters 1 to 3 are all a four-year-old can do with a grown-up's help, and chapters 5 and 6 need a bright seven-year-old to think; p17 and p18 are written to make an adult pause.
+18 designed puzzles in 6 chapters, each chapter at a different place, hour and weather. Chapter 1 is within a four-year-old's reach beside a grown-up, chapters 5 and 6 need a bright seven-year-old to think, and p17 and p18 are written to make an adult pause.
 
 **Words used in this file.** *Region*: a shape she can paint. *Recipe*: five drop counts `[V,O,L,C,K]` for vermilion, ochre, lapis, chalk, soot. *Noble paints*: gold `G`, lapis `L`, vermilion `V`, malachite `M`, the four ready paints of chapters 3 to 6. *Leaf*: the vellum page she paints on. *Shell*: the dish where drops are mixed. *Settled*: a region (or a whole puzzle) whose rules hold. *Melt*: the ink line between two regions fading because they look alike. *Control of error*: the material itself shows what is wrong; there is no buzzer, red X, "wrong", score, life or lost progress anywhere.
 
@@ -378,7 +378,7 @@ Layout rules (sizes in CSS px at 1024x768; they scale with the stage, minimums a
 * Top-right row of seals, 64 px minimum with a word under each: **Hint**, **Undo**, **Book** (opens the Library), and on mixing puzzles **Clean** (empty the active shell).
 * Leaf: a square or 4:3 board, never less than 520 px on the long side on an iPad, centred in its area, framed by the vine border (section 6.7).
 * Shelf: pots are 72 px circles with a label tab (name in Andika 700, 16 px). Shells are 80 px.
-* Scroll: Andika 24 px, speaker seal 64 px at its left; the line is never cut or ellipsised (the longest line is `p02.shell2`/`p03.ask`, test at every viewport).
+* Scroll: Andika 24 px, speaker seal 64 px at its left; the line is never cut or ellipsised (the longest line by characters is `p09.ask`, 70; the scroll grows upward to four lines at 390 px wide; test it at every viewport).
 * Safe-area insets respected on all four sides. No page scrolling.
 
 ### 3.2 Pigments and mixing (chapters 1 and 2, free play)
@@ -875,7 +875,7 @@ In portrait the book shows one page at a time. The Book sits on the chapter-1 le
 
 **The leaf frame (vine border).** A band 16 px wide round the leaf: malachite vines (a sine with amplitude 7 px and wavelength 90 px, with a spiral tendril at every second crest), gold berries (r 3.5) every 54 px, a gold fillet inside and out, and four corner roundels (r 22, gold, a small vermilion jewel). Baked once per leaf size.
 
-**The scroll (text holder).** An unrolled vellum scroll, lapis cord ends, the line in Andika 24 px at 1.35 line height, a speaker seal (64 px) at the left, the speaker's name on a vermilion tag hanging off the top edge in MedievalSharp 20 px. It grows to as many lines as needed (the longest line, `pr.7`, fits in two lines at 390 px width); text never overlaps art and is never cut.
+**The scroll (text holder).** An unrolled vellum scroll, lapis cord ends, the line in Andika 24 px at 1.35 line height, a speaker seal (64 px) at the left, the speaker's name on a vermilion tag hanging off the top edge in MedievalSharp 20 px. It grows upward to as many lines as needed (the longest line by characters, `p09.ask` at 70, takes three lines at 390 px wide and two at 768); text never overlaps art and is never cut.
 
 **Pots and shells.** A pot is a small glazed lapis bowl (72 px) seen from above with a heaped mound of its pigment (tile-textured, with a highlight) and a label tab. Pots have a tiny "i" seal (64 px touch area) that opens the fact card. Shells are mother-of-pearl scallops, 80 px, pearly gradient `#F1ECFA` to `#C9C2E2`, with the pool of the mixture inside.
 
@@ -968,3 +968,260 @@ The hub tile `meta.js` icon (160 x 150 viewBox) is the same drawing scaled and c
 ### 6.12 Files the art touches (the bible's "Update" list)
 
 `public/favicon.svg`, `public/apple-touch-icon.png`, `public/icons/*`, `scripts/make-icons.mjs`, `public/manifest.webmanifest` (`name` "Fairy Castle Coloring", `short_name` "Castle", `description` "An illuminator's story: mix real pigments, solve eighteen puzzles, paint a book for the village.", `background_color` `#0C1A4A`, `theme_color` `#1F3FA8`), `index.html` (`theme-color` `#1F3FA8`, `html, body { background: #0C1A4A }`, `description` as the manifest, `apple-mobile-web-app-title` "Fairy Castle Coloring"), `src/games/fairy-castle-coloring/meta.js`, `README.md` (what the game is, the story, how to run `npm test`, `npm run build`, `node docs/tools/verify.mjs`, the font credits), `public/sw.js` (fonts), `src/style.css` (fonts and body background `#0C1A4A`), `public/fonts/*`.
+
+## 7. Sound spec
+
+Everything goes through `withMix(audio, (ctx, dest, time) => ...)` and `createVoice` from `src/sound.js`. Nothing in `src/audio.js`, `src/sound.js` or `src/voice/**` is edited, except one new line in `src/voice/speakers.js`: `NARRATORS['fairy-castle-coloring'] = { voice: 'F3', speed: 0.78, pitch: 1 }` (Gilda). Audrey has no spoken lines. People use their `CAST_VOICES` entry (`who: 'hugh'` and so on). Gain values are the peak of each voice node (master is already low). The game is fully playable with voice and sound off.
+
+**Character of the sound.** A scriptorium: dry quill and brush on skin, glazed pots, mother-of-pearl shells, a little lute and a soft organ drone. Mode: D Dorian (`D E F G A B C`, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25 Hz). Nothing is loud, nothing is sharp, nothing sounds like a buzzer.
+
+| Event | Sound |
+|---|---|
+| Brush stroke on the leaf (free play and puzzle drag) | band-passed noise 1.2 to 2.4 kHz, attack 20 ms, gain 0.02 times pointer speed (clamped), stops when the finger stops |
+| Bloom (paint fills a region) | the same noise swelling over 450 ms plus one soft lute pluck (triangle wave, the scale note for the region's index, 0.5 s decay, gain 0.03) |
+| Pot tap | wooden `tok`: sine 180 Hz with a 40 ms decay plus a short noise burst, gain 0.03; a tiny glass `clink` (sine 2.4 kHz, 60 ms, gain 0.012) |
+| Drop in the shell | `plip`: sine sweeping 900 to 400 Hz in 80 ms, gain 0.03, plus a 200 ms quiet tail |
+| Tweezers / Clean | a short cloth rub (noise 800 Hz low-pass, 150 ms) |
+| Region settles | two-note pluck, notes `scale[i]` and `scale[i+2]`, 80 ms apart; `i` cycles through the scale so repeated settles make a gentle tune |
+| Sample dot melts | a soft rising sigh, sine 392 to 440 Hz over 500 ms, gain 0.015 |
+| Depth flats open | low drone fifth (D3 + A3, sine) swelling 600 ms, gain 0.012 |
+| Fold / turn | paper `fwip`: band-pass noise sweeping 900 to 2200 Hz over 300 ms |
+| Border melts | the sample-dot sigh, falling |
+| Puzzle complete | a three-note lute arpeggio D, F, A (the notes of D minor), 120 ms apart, plus a high bell partial 1175 Hz, gain 0.02, decay 1.4 s |
+| Gold (ritual and gilding) | bell: sine partials 784, 1175, 1568 Hz, decays 1.6 s, gain 0.02; burnish: high-passed noise swell 5 kHz, 500 ms |
+| Grinding (ritual) | looped noise low-passed at 600 Hz; its gain follows the circular speed of the finger, 0 to 0.03 |
+| Soot ritual | a soft `fff` of low noise as the flame leans |
+| Page turn / scene change | `fwish`: noise swept 900 to 2200 Hz over 300 ms, then a muted thump at the end |
+| Chapter card | an organ drone D3 + A3, two sines with a 3 s swell, gain 0.015, plus a lute arpeggio of the chapter's mode |
+| Seal press (any button) | a short `tok` at pitch `scale[(i % 5)]`, gain 0.025 |
+| Gift delivered | the puzzle-complete arpeggio plus the bell |
+| Hint | three rising notes D, F, A, 90 ms apart, gain 0.028 |
+| Gilda's wiggle | none (visual only) |
+
+**Ambient bed per chapter** (one at a time, cross-faded over 2 s, quiet and off with the Sound seal; the Voice seal is separate). Each is a few nodes and a slow scheduler, no samples: dawn: low drone plus sparse bird chirps (a sine gliding 3.2 to 4.4 kHz, 90 ms, random every 3 to 9 s); rain garden: pink noise low-passed at 3 kHz, gain 0.008, plus rare water-drop `tik`s; gatehouse: a band-passed noise at 400 Hz with a 0.15 Hz gain swell (wind); chapel: three detuned sines (D4, A4, F5) with a 4 s attack at gain 0.006, a soft choir pad; weaver's hall: fire crackle (noise bursts of 20 to 80 ms low-passed at 1.5 kHz at random intervals); bell tower: crickets (a 4.2 kHz sine pulsed at 9 Hz in groups, gain 0.004) over a low drone, and one soft bell stroke every 40 s. Ambient default level 0.008. The mixer has no mute switch and is not edited: the **Sound seal** sets a flag in `score.js`, and while it is off no sound event calls `withMix` and the ambient bed's own gain node is faded to 0 over 400 ms and disconnected. The **Voice seal** calls `voice.cancel()` and sets a flag so `speak` is not called; lines still show.
+
+**Voice.** Every line of section 2.8 is spoken by `voice.speak(text, { who })` when it appears (text and speaker seal repeat it); lines are queued with `voice.prepare([...])` for the chapter being entered, at the lowest priority. Lines that react to her actions (events, hints) are never spoken while a finger is down (the voice layer already waits). A line is never spoken twice in a row unprompted. `voice.cancel()` on Home, on leaving a scene, and when the Voice seal turns off.
+
+## 8. Save schema and migration
+
+Key: `'sparkle-games:fairy-castle-coloring'` (a string literal in `save.js`, because the gate finds the key by reading source for `sparkle-...` literals and writes broken payloads into it). Backup key: `'sparkle-games:fairy-castle-coloring:backup'`.
+
+**The v2 payload** (`docs/tools/save.mjs` is the reference reader and writer; `save.js` is a port, `test/save.test.js` reruns the cases below):
+
+```
+{ v: 2,
+  chapter: 1..7,                         furthest chapter she has entered (7 = epilogue)
+  at: { scene, chapter, puzzle },        where Continue goes: scene is one of title prologue card ritual desk tilebox choice gift rest book epilogue
+  done: ['p01', ...],                    puzzles settled
+  works: { p01: { red: [1,0,0,0,0], ... } },   her answer for each settled puzzle (the Book is drawn from this)
+  progress: null | { puzzle, state: { regionId: value }, shells: [recipe|null x3], undo: [ {t:'paint'|'drop'|'wipe'|'pick'|'lift', ...} x 60 max ] },
+  delivered: [1, 2, ...],                chapters whose page was given
+  choices: { spill: null|'helped'|'left'|'mended', gold: null|'banner'|'cover'|'mended', smudge: null|'mended'|'left' },
+  seen: { facts: {lapis:1}, rituals: {lapis:1}, events: {green:1} },   what was already said or shown once
+  settings: { voice: true, sound: true, ambient: true },
+  free: { pageId, pages: { <id>: { fills: {regionId: paint}, strokes: [{paint,size,pts}], stickers: [{kind,x,y,rot}] } }, done: [], dotted: [], dots: false, book: 'kingdom' } }
+```
+
+A value is a recipe (`[V,O,L,C,K]`, five integers 0 to 8, total 1 to 8, using only the puzzle's pots) for match, recede and shade puzzles and a paint id for the others. Free-play fills are a paint id or a mix string `m:V.O.L.C.K`.
+
+**Reading** (`readSave(text)`), in this order, never throwing:
+
+1. `null` or empty: new game.
+2. `JSON.parse` fails (for example the gate's truncated `{"v":99,"x":[1,`): new game, and the unreadable text is kept as the backup.
+3. Not a plain object: new game, text kept as backup.
+4. No `v` (or `v` is 1): **the colouring game as it shipped**. Migrate: the old `{ pageId, pages, done, dotted, dots, book }` goes into `free` through the same rules as before, widened for the new paint and sticker ids. The story starts new. The old text is kept as the backup.
+5. `v === 2`: sanitise each field on its own. A bad field becomes its default and nothing else is lost. The gate's second literal payload `{"v":2,"chapter":"zz","done":7,"progress":null}` gives chapter 1, no done puzzles, no progress, no choices, defaults for the rest, free play new.
+6. Any other `v` (0, 3, 99, a string): play new, keep the text as the backup. This means a save from a newer build is never overwritten by an older one's first write: the backup key holds it.
+
+**Writing.** After every meaningful action (a paint, a drop, an undo, a choice, a puzzle settled, a scene change) with a 300 ms debounce, and immediately on `visibilitychange` to hidden and on `pagehide`. The first write of a migrated or backed-up save stores the backup string under the backup key **if the backup key is empty**. All storage calls are wrapped: if `getItem`, `setItem` or `removeItem` throw (private mode, quota, blocked) the game keeps its state in memory and plays on.
+
+**How her pictures survive.** Old paint ids (`paper, blush, rose, peach, sun, mint, sky, lilac, glitter, rainbow, gold, hearts, night, stripes, polka, sunset`), old sticker ids and old page ids stay valid, so every fill, stroke and sticker of every old picture loads unchanged; only how they look changes (6.4). Old `done` and `dotted` are kept as shelf seals. The tests assert the migration of a real old payload (below).
+
+Reference run of the reader (`node docs/tools/save.mjs`), pasted:
+
+```
+nothing saved                      -> new; chapter 1, done [], progress null, story false, free page castle, backup none
+gate: truncated {"v":99,"x":[1,    -> unreadable; chapter 1, done [], progress null, story false, free page castle, backup kept
+gate: v2 with chapter zz, done 7   -> v2; chapter 1, done [], progress null, story false, free page castle, backup none
+valid but from the future          -> unknown version 99; chapter 1, done [], progress null, story false, free page castle, backup kept
+old colouring save                 -> migrated from colouring; chapter 1, done [], progress null, story false, free page palace, backup kept
+   old fills kept: {"sky":"sky","door":"rose","wall":"hearts","x":"sunset"} strokes 1 stickers 1 done ["castle","palace"]
+mid-puzzle save (round trip)       -> v2; chapter 1, done ["p01","p02"], progress p03, story true, free page castle, backup none
+   progress state: {"sky":[1,0,0,3,0],"face":[1,1,1,0,0]} shells [[1,1,0,0,0],null,[2,0,0,0,0]] undo 1 choices {"spill":"left","gold":null,"smudge":null}
+   writes and reads back equal: true
+```
+
+Continue is shown when `save.story` is true (she has begun the story); it names the chapter and puzzle in Andika 16 under the plaque, for example "Chapter 3: Pieces That Are Not Alike". **Reload in the middle of a puzzle** restores that puzzle: the desk reopens with `progress.state` painted, the shells filled, the undo stack, and the brush empty. New game replaces only the story and the Book (`chapter`, `at`, `done`, `works`, `progress`, `delivered`, `choices`, `seen`) after the card of section 6.5; `free` and `settings` stay.
+
+## 9. Modules, tests, the play script
+
+### 9.1 Module plan
+
+Vanilla JS and Vite. No new runtime dependency; `matter-js` is removed. One devDependency, `sharp`, for icons only. Everything under `src/games/fairy-castle-coloring/` unless noted. Approximate sizes are guides.
+
+| File | Job | Notes |
+|---|---|---|
+| `src/ready.js`, `test/ready.test.js` | the start guard | copied from `sparkle-studio/shared/` |
+| `src/main.js` | `whenStyled(() => mount(root, { audio, onHome }))`, guards, service worker | keeps `installVoiceInput`, `installGuards`, `registerServiceWorker` |
+| `meta.js` | hub tile | section 6.11 |
+| `game.js` (about 400 lines) | `mount`: scene router, `destroy`, the `ResizeObserver` on the stage, visibility pause, `__sparkleTest` | the old 1,342-line file is split up |
+| `save.js` | KEY, `readSave`, `writeText`, debounce, backup | port of `docs/tools/save.mjs` |
+| `story.js` | chapters, which scenes in which order, the three choices, what each puzzle makes | data and a small state machine; no DOM |
+| `lines.js` | the table of section 2.8 as `{ id: { who, text } }` | `test/lines.test.js` reads both this and the doc |
+| `puzzles.js` | `export const PUZZLES = [...]` | generated from the doc block |
+| `mix.js` | `mixRGB`, `toLab`, `warmth`, `farness`, `classes` | port of `colour.mjs` |
+| `rules.js` | `evaluate`, `solve`, `hint`, `chromatic`, `propagationOnly` | port of `rules.mjs`; pure |
+| `scenes/title.js`, `prologue.js`, `card.js`, `rest.js`, `gift.js`, `choice.js`, `epilogue.js`, `grownups.js`, `confirm.js` | the non-puzzle scenes | each exports `show(stage, ctx)` returning `{ destroy }` |
+| `desk.js` | the puzzle scene: leaf, shelf, scroll, seals, the hint button, undo, state restore | owns one puzzle at a time |
+| `board.js` | `renderBoard(puzzle, values, opts)`: SVG for the leaf, the Book and the thumbnails; region hit-testing via `geometry.js` | the shared renderer |
+| `paint.js` | pots, shells, drops, brush, bloom, sample lift; pointer drag and tap-tap | the interaction of section 3.3 |
+| `control/*.js` | `sample.js`, `flats.js`, `edges.js`, `ruler.js`, `fold.js`, `thread.js`, `melt.js`: the control of error of section 3.6, each a function `(puzzle, state) -> overlay model` plus a small renderer | the overlay models are pure and tested |
+| `ritual.js` | grind, gold, soot, scoop | section 3.8 |
+| `tilebox.js` | the chapter-5 warm-up | section 4.10 |
+| `book.js` (rewritten) | the Library | reads `works` and `choices` |
+| `free.js` | free play | wraps the kept `geometry.js`, `logic.js`, `ink.js`, `markup.js`, `stickers.js`, `pages*.js`, `art-kit.js`, `paints.js` (extended) |
+| `art/textures.js`, `art/gold.js`, `art/frames.js`, `art/scenes.js`, `art/figures.js`, `art/icons.js`, `art/seals.js` | textures (port of `textures.html`), the glint, vine frame, chapter views, characters, icon set, seal and plaque makers | bake caches by scene and size |
+| `score.js` | `createScore(audio)`: the sound events of section 7 and the voice | replaces `tones.js` |
+| `game.css` | layout, fonts, seals, plaques, safe areas | |
+
+Removed: `table.js`, `crayon.js` is kept only for `wobblePath` (moved into `ink.js`), `tones.js`, `src/kit/wood.js`, `src/kit/physics.js`, `src/art/friends.js`, `public/fonts/fredoka-700.woff2`, `matter-js`.
+
+**Resize.** The stage is observed by a `ResizeObserver` and the scene re-lays out (and re-bakes its backdrop if the size class changed) on every change, as well as on `window` resize and `orientationchange`. Scenes are measured only after `whenStyled`.
+
+**Each scene** is a function that builds its DOM once from seeded data (no `Math.random`), listens to pointer events (`pointerdown` and `pointerup`, with `bindPress`), and returns `destroy()`. `mount` returns `{ destroy }` and cancels voice and timers.
+
+### 9.2 `window.__sparkleTest`
+
+Installed in every build. Read-only: it never changes the game; calling it any number of times changes nothing the player sees.
+
+```js
+window.__sparkleTest = {
+  version: 1,
+  state(),      // plain JSON, see below
+  rect(name),   // { x, y, w, h, cx, cy } in client pixels, or null if that thing is not on screen
+  plan(),       // the steps still needed to settle the current puzzle: [{ do, from, to?, why, wait? }]
+  next(),       // one step that moves any screen forward: a tap on its continue control
+};
+```
+
+`state()` returns `{ screen, chapter, puzzle, kind, solved, painted, shells, hasSave, savedAt, done, voice, sound, viewport: { w, h, orientation } }` where `screen` is one of `title, prologue, card, ritual, desk, tilebox, choice, gift, rest, book, free, grownups, confirm, epilogue`; `puzzle` is the id on the desk or null; `solved` is true when the current puzzle is settled and the Next plaque is up; `painted` maps region id to value (the live desk state); `hasSave` is whether the title would show Continue; `savedAt` is `{ chapter, puzzle }` or null.
+
+`rect(name)` knows: `begin`, `continue`, `new-game`, `free-play`, `grownups`, `confirm-yes` (Start again), `confirm-no` (Keep playing), `next`, `skip`, `hint`, `undo`, `clean`, `book`, `home`, `pot:<V|O|L|C|K|G|M>`, `shell:0|1|2`, `region:<id>`, `choice:a`, `choice:b`, `rest:stay`, `rest:next`, `rest:free`, `fold`, `turn`, `flip`. The returned rectangle is the element's `getBoundingClientRect()` at call time, so it is right in any orientation.
+
+`plan()` (only on `desk`) works on a **copy** of the live state: it repeats `hint(puzzle, state, 3)` of `rules.js` until `evaluate(...).done`, turning each assignment into steps, then returns them in order:
+
+* colour puzzle with shells: for a region wanting recipe `R` (the first accepted recipe, reduced by its greatest common divisor): `tap clean` if the active shell is not empty and not already `R`; for each pot `X` with drops `n`: `n` times `tap pot:X`; `tap shell:0`; `tap region:<id>`;
+* colour puzzle without shells (p01): `tap pot:X`, `tap region:<id>`; `drag` from `pot:X` to `region:<id>` is used for every other band, so both gestures are exercised;
+* discrete puzzle: `tap pot:<paint>`, `tap region:<id>` (a pot stays loaded, so the pot tap is skipped when the next region has the same paint);
+* a `lift` result becomes `tap undo` steps if the blocker was her last move, otherwise `tap region:<id>` with an empty brush is not used: `plan()` starts from the live state, which in a script is never blocked.
+
+Every step is `{ do: 'tap' | 'drag', from: {x,y}, to?: {x,y}, why: 'pot V' }` with client coordinates, and `wait` (ms) where an animation must finish first (bloom 450, drop 220).
+
+`next()` returns `{ do: 'tap', from: {x,y}, why }` for the continue control of the current screen: title: `continue` if present else `begin`; prologue and card and gift and epilogue: `next`; ritual and tilebox: `skip`; choice: `choice:a`; rest: `rest:next`; desk: `next` if solved, else the first step of `plan()`; book and free: `home` is never returned (it would leave the game); it returns `null`.
+
+### 9.3 `scripts/play.mjs`
+
+The gate calls `play({ page, shot, reload, assert, tap, drag, viewport, browser })` in four cells at the same time (Chrome 1024x768 and 768x1024, WebKit 1024x768 and 768x1024) with mouse-driven `tap(x, y)` and `drag(x1, y1, x2, y2)`. It must return `{ solved: >=2, continued: true, reset: true }`. The plan:
+
+```js
+export async function play({ page, shot, reload, assert, tap, drag }) {
+  const st = () => page.evaluate(() => window.__sparkleTest.state());
+  const rect = (n) => page.evaluate((n) => window.__sparkleTest.rect(n), n);
+  const plan = () => page.evaluate(() => window.__sparkleTest.plan());
+  const next = () => page.evaluate(() => window.__sparkleTest.next());
+  const press = async (name) => { const r = await rect(name); assert(r, `no ${name}`); await tap(r.cx, r.cy); await page.waitForTimeout(260); };
+  const done = new Set(); let continued = false; let reset = false;
+  let s = await st(); assert(s.screen === 'title' && !s.hasSave, 'a fresh title with no save'); await shot('title');
+  // walk the story forward and solve puzzles with real pointer input
+  for (let guard = 0; guard < 900 && done.size < 3; guard++) {
+    s = await st();
+    if (s.screen === 'desk' && s.solved && !done.has(s.puzzle)) { done.add(s.puzzle); await shot(`solved-${s.puzzle}`); }
+    if (s.screen === 'desk' && !s.solved) {
+      if (done.size === 1 && !continued && Object.keys(s.painted).length >= 2) { // Continue proof, in the middle of the second puzzle
+        const before = Object.keys(s.painted).sort().join(); await reload(); s = await st();
+        assert(s.screen === 'title' && s.hasSave, 'reload shows Continue'); await press('continue'); await page.waitForTimeout(900);
+        s = await st(); assert(s.screen === 'desk' && Object.keys(s.painted).sort().join() === before, 'the puzzle and its paint came back'); continued = true; await shot('continued'); continue;
+      }
+      const steps = await plan(); assert(steps.length, 'a plan');
+      const k = steps[0]; if (k.do === 'drag') await drag(k.from.x, k.from.y, k.to.x, k.to.y); else await tap(k.from.x, k.from.y);
+      await page.waitForTimeout(k.wait || 140); continue;
+    }
+    const n = await next(); assert(n, `nothing to press on ${s.screen}`); await tap(n.from.x, n.from.y); await page.waitForTimeout(300);
+  }
+  assert(done.size >= 2, 'solved two puzzles');
+  await reload(); s = await st(); assert(s.screen === 'title' && s.hasSave, 'title with a save');
+  await press('new-game'); s = await st(); assert(s.screen === 'confirm', 'the New game card'); await press('confirm-yes'); await page.waitForTimeout(500);
+  s = await st(); assert(s.screen === 'title' && !s.hasSave && (await rect('begin')), 'back to Begin: the story was reset'); reset = true; await shot('reset');
+  return { solved: done.size, continued, reset };
+}
+```
+
+Notes for the implementer: (a) `plan()` is recomputed after every step, so animations, scene changes and the hint of a stuck region cannot desynchronise the script; (b) each screen's continue control exists in the DOM only while it is usable (never `visibility:hidden` leftovers, so the gate's off-screen check is quiet); (c) the prologue and ritual have Skip seals precisely so a script and a returning player do not sit through them; (d) the script must finish inside two minutes per cell: p01 and p02 take about 60 steps at 140 ms; (e) it never presses Home (that leaves to the hub).
+
+### 9.4 The gate and its contract (what I read)
+
+`qa/gate.mjs` runs `play.mjs` in four cells, then checks: no page scroll, buttons (warn under 60 px, warn off-screen), no external requests or failed requests or 4xx, broken-JSON and throwing-storage starts (`#app` must hold more than 100 characters of HTML), a delayed stylesheet must change no button, canvas or svg size by more than 12 px in WebKit with reduced motion (so the title has a deterministic element order and count and no animated size), the service worker must activate and the offline reload must not be empty, COEP header. I found nothing wrong with it. One remark: the small-target warning threshold is 60 px while the bible says 64; the game uses 64 (seals 64, plaques 84 high) so it passes either way.
+
+### 9.5 Tests (`npm test` = `node --test`)
+
+Keep and adapt: `coloring-geometry.test.js`, `coloring.test.js` (drop `magicUnlocked`, `pipsFor`, `settleDone`-as-reward tests; add the new paint ids and `m:` mixes), `coloring-craft.test.js`, `press.test.js`, the voice and audio tests untouched. Delete `kit-wood.test.js`, `kit-physics.test.js`. Add:
+
+| Test file | Checks |
+|---|---|
+| `ready.test.js` | copied |
+| `mix.test.js` | `mixRGB` of 12 fixed recipes equals the golden hex list from `colour.mjs`; ratio invariance (`[1,1,0,0,0]` equals `[2,2,0,0,0]`); each pure pot is its swatch; sensitivity table of section 4.9 reproduced for p01 to p03 |
+| `rules.test.js` | for all 18 puzzles: stored solution settles; `solve(...).count` equals `solutions`; `chromatic` of p16 is 3 and of p17 and p18 is 4; p16 to p18 `propagationOnly` is false; the hint ladder from 40 seeded random states always finishes and each step is legal (the same code as `verify.mjs`) |
+| `puzzles.test.js` | `puzzles.js` equals the doc block; ids unique; region ids unique; every shape parses (`parsePath` handles `A`); within a chapter `d` never decreases, the largest `d` of each chapter never decreases (3, 5, 6, 7, 7, 10), and there are exactly 3 puzzles in each of 6 chapters; every `element` named in section 5.1 exists |
+| `save.test.js` | the cases of section 8 (the two gate payloads, the old save with its fills kept, a future version kept as backup, the round trip, throwing storage) |
+| `lines.test.js` | `lines.js` equals the doc table; at most 12 words; no ellipsis; every `who` is `narrator` or in `SPEAKERS`; every puzzle has an ask and a done line |
+| `story.test.js` | the chapter table (6 chapters, 3 puzzles each, a recipient, a gift, three choices at the right places); the story state machine reaches the epilogue from a fresh save by `next()` only |
+| `control.test.js` | the overlay models of section 3.6: sample-dot gap at ΔE 9 is 0 and at ΔE 39 is 5 px; flats offsets; fold stripes only where an orbit disagrees; the thread frays at the first break; melt only between same-paint neighbours |
+| `layout.test.js` (jsdom-free) | pure layout functions for desk, title, rest, book at 1024x768, 768x1024, 1366x1024, 744x1133, 390x844: every target is at least 64 px (main actions 84), no two label boxes intersect, nothing leaves the safe area; the longest line of each text holder fits (measured with the font metrics table, or in the gate's screenshots) |
+| `textures.test.js` | the five tiles are tileable (left column equals right column neighbour within a small tolerance) and bake in under 300 ms in Node's canvas-free fallback (skipped without a canvas) |
+
+Then the gate (`npm run build && node /Users/personal/git/sparkle-studio/qa/gate.mjs fairy-castle-coloring`), and by eye at 1024x768, 768x1024, 1366x1024, 744x1133 and 390x844: every scene, every state of every character, the longest line in every text holder, every button label against its frame.
+
+### 9.6 Build order and commits (owner's rule: very regular commits)
+
+Roughly 70 to 100 commits, one per real step, never padded, never amended: 1 fonts and licences, sw.js, style.css, whenStyled and `ready.js`; 2 `mix.js` with test; 3 `rules.js` with tests against the doc; 4 `puzzles.js` export and test; 5 `save.js` with test; 6 textures port; 7 vellum, frame, seals, plaques; 8 the title scene (one commit per layer: sky, castle, characters one at a time, banner, plaques); 9 prologue panels (four commits); 10 desk shell and pots; 11 painting and shells; 12 p01 end to end with `__sparkleTest` and `play.mjs`; 13 p02 and p03 with sample dots; 14 each control of error with its test and each puzzle in turn; 15 rituals; 16 chapter views (one per chapter); 17 gift and rest scenes; 18 the three choices; 19 the Book; 20 free play re-skin; 21 sound events; 22 the epilogue; 23 grown-ups, confirm card, icon, README; 24 at least four look-and-improve rounds with screenshots, each fix its own commit; 25 the bible's "repeated defects" checklist (below).
+
+**Before finishing, check again** (the bible's repeated defects): small button labels crossing or touching their frame (every viewport); Audrey at least a quarter of the screen height wherever the board allows it, the same golden blonde ponytail girl everywhere, in every pose; no instruction cut by an ellipsis or a clipped stamp, sign or side note (test the longest line of the game in every text holder at every viewport); clothes and faces rules for every child in every state; the late stylesheet test; the offline test; `npm test` and `npm run build` pass; the gate passes; `dist` is not committed.
+
+## 10. Where each bible rule is met
+
+| Bible rule | Section |
+|---|---|
+| Montessori: self-chosen work, one difficulty, concrete first, control of error, no buzzer | 1 (audit), 3.2 to 3.6, 4.2 |
+| Real knowledge, correct words, one-sentence explanations, facts checked | 2.8 (lines), 2.9 (every fact and its check) |
+| Virtue carried by what she does, safe real choices, mending | 2.4, 2.5 |
+| Calm: no timers, streaks, rewards, stars, confetti; no auto next chapter; pause once; praise the effect | 1 (calm audit), 2.3, 2.6, 3.4 |
+| Title scene with Continue and New game (asks once) or Begin | 6.5 (title), 6.5 (confirm card), 8 |
+| Story in chapters; at least 12 puzzles in at least 4 chapters; progressive difficulty; last two make an adult pause; solvability verified | 0, 4.2, 4.3, 4.9 |
+| Something she builds that persists and can be visited | 5.1 |
+| Free play from the start with saved creations | 5.2 |
+| Graded hint, no penalty, soft wiggle after about 25 s, never nags | 3.9 |
+| Grown-ups note: teaches, a question, an offline activity, credits, voice credit | 6.10 |
+| Autosave, reload restores the puzzle and pieces, existing key, versioned, sanitised, storage may throw | 8 |
+| Every instruction spoken and shown, tap to repeat, one idea per line, 12 words, voice off, fully playable silent | 2.8, 3.1, 7 |
+| Interface labels icon plus word; lines warm, plain, a little witty | 6.7, 2.8 |
+| People from `src/cast.js`, own style, Audrey is the player | 2.1, 6.8 |
+| Visual bar: follow the brief exactly, full-bleed composition, no beige wood, no peg people, own buttons, frames, type, motion | 6 (all), 1 |
+| Characters with faces, hands, poses, idle, glad, thinking, reacting | 6.8, 6.9 |
+| Art is code-drawn, no external requests, texture, depth, soft secondary motion, four look-and-improve rounds | 6.3, 6.4, 9.6 |
+| Motion slow and physical, 60 fps, reduced motion, pause when hidden | 6.9, 6.3 |
+| Sound: synthesised, withMix, quiet, own character, ambient bed off with the toggle | 7 |
+| Vanilla JS and Vite, no new runtime dependency, bundled OFL fonts, two families, latin only, sw.js REQUIRED path | 6.2, 9.1 |
+| Do not touch the listed files | 7 (the one allowed narrator line), 9.1 |
+| Home always visible, same corner, 64 px or more; targets 64 px (main 84); safe-area; no page scroll; portrait and landscape composed; other sizes | 3.1, 6.5, 6.7 |
+| Pointer events: drag and tap-tap; generous snapping; undo wherever she builds | 3.3, 3.5 |
+| Accessible names, `aria-live` for lines, colour never the only cue | the paragraph below this table, 3.6 (every cue has a shape or motion as well as colour) |
+| Update favicon, icons, manifest, theme colour, `index.html`, `meta.js`, README | 6.11, 6.12 |
+| Delete dead code and tests; tests for logic, solvability, save migration | 1, 9.5 |
+| `window.__sparkleTest` | 9.2 |
+| JS size under 900 kB, fast first paint | 9.1 (no dependencies; baked scenes decode while a static CSS gradient shows) |
+| Lessons from the pilot: name lettered into the title art; varied places and hours; large varied figures; label room | 6.5 (title banner, chapter views), 6.8, 6.7 |
+| Commit very regularly | 9.6 |
+| Repeated defects; clothes and faces | 9.6, 6.8 |
+| Start guard: `ready.js`, `whenStyled`, `ResizeObserver` | 9.1 |
+
+**Accessibility, stated once.** Every button has an `aria-label` equal to its word (and the person's or pot's name). The scroll is `aria-live="polite"`. Pots, regions and shells have names ("vermilion pot", "hill, wants green"). Every state that colour shows also has a shape or motion: the sample dot (a physical inlay), the melt (a line vanishing), the fold stripes (a hatch), the fraying thread, the ruler caps, the depth offset. Focus order follows reading order and every action works from a keyboard for switch users (Enter on a region paints with the loaded brush; Space on a pot adds a drop).
