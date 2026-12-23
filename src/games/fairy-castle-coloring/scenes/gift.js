@@ -10,9 +10,9 @@ export function show(ctx, { chapter = 1 } = {}) {
   if (!save.delivered.includes(n)) { save.delivered.push(n); ctx.addSitting(); ctx.flush(); }
   const pw = portrait ? 280 : 300, ph = pw * 800 / 600; const px = (ctx.BW - pw) / 2, py = portrait ? 300 : 120;
   box.innerHTML = `<div class="lectern" style="left:${px - 30}px;top:${py + ph - 20}px;width:${pw + 60}px;height:110px"></div><svg class="openbook" viewBox="0 0 360 140" style="left:${ctx.BW / 2 - 180}px;top:${py + ph - 112}px;width:360px;height:140px"><path d="M180 30C120 4 50 6 10 22V120C50 106 120 106 180 128C240 106 310 106 350 120V22C310 6 240 4 180 30Z" fill="url(#t-vellum)" stroke="#2B1D14" stroke-width="4" stroke-linejoin="round"/><path d="M180 30V128" stroke="#2B1D14" stroke-width="4"/><path d="M30 40C80 28 130 34 170 48M30 62C80 50 130 56 170 70M190 48C230 34 280 28 330 40M190 70C230 56 280 50 330 62" stroke="#8A5A12" stroke-width="2.4" fill="none" opacity=".5"/><rect x="6" y="20" width="348" height="6" fill="url(#t-gold)" opacity="0"/></svg><div class="bpwrap" style="left:${px}px;top:${py}px;width:${pw}px;height:${ph}px"><div class="bpscale" style="transform:scale(${pw / 600})"><div class="bpage blank"><div class="bp-el bp-frame" style="left:0;top:0;width:600px;height:800px"></div></div></div></div>`
-    + placed(ctx, 'person', 'audrey', 'idle', portrait ? 0.14 : 0.1, 0.96, portrait ? 0.36 : 0.5)
-    + placed(ctx, 'person', C.person, 'idle', portrait ? 0.84 : 0.88, 0.95, portrait ? 0.34 : 0.4)
-    + `<div class="pl pipjump" data-id="pip" style="left:${ctx.BW * (portrait ? 0.34 : 0.26)}px;top:${ctx.BH * 0.9 - 130}px;width:96px;height:134px"></div>` + footer(ctx, { nextHidden: true });
+    + placed(ctx, 'person', 'audrey', 'idle', portrait ? 0.14 : 0.1, portrait ? 0.96 : 0.855, portrait ? 0.32 : 0.4)
+    + placed(ctx, 'person', C.person, 'idle', portrait ? 0.84 : 0.88, portrait ? 0.79 : 0.855, portrait ? 0.27 : 0.34)
+    + `<div class="pl pipjump" data-id="pip" style="left:${ctx.BW * (portrait ? 0.34 : 0.26)}px;top:${ctx.BH * (portrait ? 0.79 : 0.855) - 134}px;width:96px;height:134px"></div>` + footer(ctx, { nextHidden: true });
   const pipEl = box.querySelector('.pipjump'); import('../art/figures.js').then((m) => { pipEl.innerHTML = m.pip('carrying'); });
   ctx.fx(n);
   ctx.chrome({ home: true, sound: true, voice: true, at: 'desk' });

@@ -4,11 +4,12 @@ import { scrollHtml } from '../deskui.js';
 import { plaqueHtml, sealHtml } from '../art/ui.js';
 import { deskRects } from '../layout.js';
 import { LINES } from '../lines.js';
+import { CAST } from '../../../cast.js';
 
 export const NAME = { mommy: 'Mommy', hugh: 'Hugh', bella: 'Bella', daddy: 'Daddy', mia: 'Mia', olivia: 'Olivia', luke: 'Luke', tristan: 'Tristan', audrey: 'Audrey' };
 /** A person placed with their feet at (fx, fy) (fractions of the box), height fh of the box height, centred on fx. */
 export function placed(ctx, kind, id, pose, fx, fy, fh, { cls = '', test = '' } = {}) {
-  const H = ctx.BH, W = ctx.BW; const h = fh * H; const ratio = kind === 'person' ? 220 / 480 : kind === 'gilda' ? 170 / 120 : 136 / 190; const w = h * ratio;
+  const H = ctx.BH, W = ctx.BW; const h = fh * H * (kind === 'person' && CAST[id]?.grownUp ? 1.16 : 1); const ratio = kind === 'person' ? 220 / 480 : kind === 'gilda' ? 170 / 120 : 136 / 190; const w = h * ratio;
   const svg = kind === 'person' ? figure(id, pose) : kind === 'gilda' ? gilda(pose) : pip(pose);
   return `<div class="pl ${cls}" ${test ? `data-test="${test}"` : ''} data-id="${id}" style="left:${fx * W - w / 2}px;top:${fy * H - h}px;width:${w}px;height:${h}px">${svg}</div>`;
 }

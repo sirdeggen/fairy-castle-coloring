@@ -37,6 +37,10 @@ export function show(ctx, { back = null } = {}) {
   h += `<div class="toast" data-test="scroll"><p class="line" aria-live="polite"></p></div>`;
   box.innerHTML = h;
   ctx.chrome({ home: true, sound: true, voice: true, at: 'desk' });
+  // a way out that is not Home: Back returns to where free play was opened (the title, a resting scene, the epilogue)
+  box.insertAdjacentHTML('beforeend', sealHtml({ icon: 'back', word: 'Back', test: 'back' }).replace('style="', 'style="left:124px;top:12px;'));
+  for (const [name, x] of [['sound', 200], ['voice', 276]]) { const e = box.querySelector(`[data-test="${name}"]`); if (e) e.style.left = `${x}px`; }
+  ctx.press('back', () => { persist(); if (back && back.scene) ctx.go(back.scene, back); else ctx.go('title'); });
   const seal = (icon, word, test, x, y) => box.insertAdjacentHTML('beforeend', sealHtml({ icon, word, test }).replace('style="', `style="left:${x}px;top:${y}px;`));
   const sx = portrait ? 388 : 692; seal('undo', 'Undo', 'undo', sx, 12); seal('keep', 'Keep it', 'keep', sx + 76, 12); seal('shelf', 'Shelf', 'shelf', sx + 152, 12); seal('pattern', 'Patterns', 'patterns', sx + 228, 12);
   seal('clean', 'Clean', 'clean', portrait ? 300 : 760, portrait ? 912 : 646); seal('book', 'Book', 'book', portrait ? 392 : 850, portrait ? 912 : 646);

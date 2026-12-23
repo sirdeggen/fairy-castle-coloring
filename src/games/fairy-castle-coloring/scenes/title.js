@@ -24,6 +24,11 @@ export function show(ctx) {
   const sunC = ctx.portrait ? [120, 232, 54] : [284, 322, 62];
   box.insertAdjacentHTML('beforeend', `<svg class="sunglint" style="left:${sunC[0] - sunC[2]}px;top:${sunC[1] - sunC[2]}px;width:${sunC[2] * 2}px;height:${sunC[2] * 2}px" viewBox="0 0 ${sunC[2] * 2} ${sunC[2] * 2}" aria-hidden="true"><clipPath id="sg"><circle cx="${sunC[2]}" cy="${sunC[2]}" r="${sunC[2] - 2}"/></clipPath><g clip-path="url(#sg)"><rect class="glint" x="-120" y="-10" width="90" height="${sunC[2] * 2 + 20}" fill="url(#g-glint)" transform="skewX(-18)"/></g></svg>`);
   ctx.chrome({ home: true, sound: true, voice: true, grownups: true });
+  if (save.delivered.length) { // the Book can be visited from the title once there is a page in it
+    const snd = box.querySelector('[data-test=sound]'); const x = parseFloat(snd.style.left) - 80;
+    box.insertAdjacentHTML('beforeend', sealHtml({ icon: 'book', word: 'Book', test: 'book' }).replace('style="', `style="left:${x}px;top:12px;`));
+    ctx.press('book', () => ctx.go('book', { from: 'title' }));
+  }
   ctx.press('begin', () => ctx.beginStory());
   ctx.press('continue', () => ctx.continueStory());
   ctx.press('new-game', () => ctx.go('confirm'));
