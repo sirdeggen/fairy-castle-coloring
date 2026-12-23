@@ -92,10 +92,10 @@ P.push({ id: 'p12', ch: 4, d: 7, title: "Mia's Rose Window", idea: 'turning symm
 // ---------- chapter 5: patterns
 const strip = (n, size, x0, y0) => Array.from({ length: n }, (_, i) => ({ id: `b${i}`, shapes: [rect(x0 + i * size, y0, size, size)] }));
 P.push({ id: 'p13', ch: 5, d: 6, title: "Olivia's Border", idea: 'a border repeats one unit; the unit may be found more than one way', kind: 'period', board: SQ, palette: NOBLE, maxUnit: 4, repeats: 2, ring: false, minColours: 3, element: 'border',
-  regions: strip(8, 72, 12, 264), given: { b0: 'G', b1: 'L', b2: 'V', b3: 'G' } });
+  regions: strip(8, 72, 12, 264), given: { b0: 'G', b2: 'L', b5: 'L', b7: 'M' } });
 const frameCells = []; { const W = 6, H = 5; for (let c = 0; c < W; c++) frameCells.push([c, 0]); for (let r = 1; r < H; r++) frameCells.push([W - 1, r]); for (let c = W - 2; c >= 0; c--) frameCells.push([c, H - 1]); for (let r = H - 2; r >= 1; r--) frameCells.push([0, r]); }
 P.push({ id: 'p14', ch: 5, d: 7, title: 'Round the Corners', idea: 'a border that closes on itself needs a unit that fits a whole number of times', kind: 'period', board: SQ, palette: NOBLE, maxUnit: 6, repeats: 3, ring: true, minColours: 3, element: 'border',
-  regions: frameCells.map(([c, r], i) => ({ id: `b${i}`, shapes: [rect(26 + c * 92, 66 + r * 92, 92, 92)] })), given: { b0: 'L', b1: 'G', b2: 'V', b3: 'L', b6: 'L', b17: 'V' } });
+  regions: frameCells.map(([c, r], i) => ({ id: `b${i}`, shapes: [rect(26 + c * 92, 66 + r * 92, 92, 92)] })), given: { b0: 'G', b3: 'G', b6: 'G', b10: 'M', b14: 'L', b17: 'L' } });
 const hexes = []; for (let q = -2; q <= 2; q++) for (let r = -2; r <= 2; r++) if (Math.abs(q + r) <= 2) hexes.push([q, r]);
 const hid = ([q, r]) => `h${q + 2}${r + 2}`; const HX = 56; // pointy-top hex radius; centre of board 300,300
 const hexPts = (q, r) => { const cx = 300 + HX * Math.sqrt(3) * (q + r / 2), cy = 300 + HX * 1.5 * r; return Array.from({ length: 6 }, (_, k) => { const a = (Math.PI / 180) * (60 * k - 30); return [r1(cx + (HX - 1.5) * Math.cos(a)), r1(cy + (HX - 1.5) * Math.sin(a))]; }); };
