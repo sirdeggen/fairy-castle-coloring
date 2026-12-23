@@ -1,6 +1,6 @@
 // Fairy Castle Coloring: the shell. One stage, one design box scaled to fit it, one scene at a time.
 import './game.css';
-import { bindPress } from '../../press.js';
+import { bindPress, hushPointers } from '../../press.js';
 import { installDefs } from './art/defs.js';
 import { textures } from './art/textures.js';
 import { bakeScene } from './art/scenes.js';
@@ -122,6 +122,8 @@ export function mount(root, { audio, onHome }) {
     sceneName = name; sceneParams = params; box.className = portrait ? 'box p' : 'box'; box.innerHTML = '';
     ctx.lastLine = null; ctx.replayLines = null; const mod = SCENES[name] || title; scene = mod.show(ctx, params) || {};
     ctx.sceneName = name;
+    // a double tap on Next must not skip the scene that Next just opened
+    hushPointers(450);
     // tap the text or the speaker to hear a line again (every scene with a scroll)
     const lineEl = box.querySelector('.scroll .line');
     if (lineEl && !box.querySelector('.hiddenline')) { const again = () => { const list = ctx.replayLines || (ctx.lastLine ? [ctx.lastLine] : null); if (!list) return; score.cancel(); ctx.read(list, lineEl); }; box.querySelectorAll('[data-test=speak]').forEach((e) => bindPress(e, () => { score.event('seal'); again(); })); lineEl.addEventListener('pointerdown', again); }

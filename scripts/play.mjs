@@ -6,7 +6,7 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   const rect = (n) => page.evaluate((n) => window.__sparkleTest.rect(n), n);
   const plan = () => page.evaluate(() => window.__sparkleTest.plan());
   const next = () => page.evaluate(() => window.__sparkleTest.next());
-  const press = async (name) => { const r = await rect(name); assert(r, `no ${name}`); await tap(r.cx, r.cy); await page.waitForTimeout(300); };
+  const press = async (name) => { const r = await rect(name); assert(r, `no ${name}`); await tap(r.cx, r.cy); await page.waitForTimeout(640); };
   const done = new Set(); let continued = false; let reset = false; let s = await st();
   assert(s.screen === 'title' && !s.hasSave, 'a fresh title with no save'); await shot('title');
   for (let guard = 0; guard < 400 && done.size < 3; guard++) {
@@ -25,7 +25,7 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
     const n = await next(); assert(n, `nothing to press on ${s.screen}`);
     if (n.do === 'wait') { await page.waitForTimeout(n.ms || 400); continue; }
     if (n.do === 'drag') await drag(n.from.x, n.from.y, n.to.x, n.to.y); else await tap(n.from.x, n.from.y);
-    await page.waitForTimeout(320);
+    await page.waitForTimeout(640);
   }
   assert(done.size >= 2, 'solved two puzzles'); assert(continued, 'continued mid-puzzle');
   await page.waitForTimeout(300); await reload(); s = await st(); assert(s.screen === 'title' && s.hasSave, 'title with a save');
