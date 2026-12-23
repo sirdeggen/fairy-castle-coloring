@@ -66,3 +66,14 @@ test('far layers are cooler AND paler: a dark cool layer behind a bright warm on
   for (const id of ['p04', 'p05']) { const q = by[id]; const s = q.solution; for (let i = 0; i + 1 < q.layers.length; i++) assert.ok(lab(s[q.layers[i + 1]])[0] >= lab(s[q.layers[i]])[0] + 4, `${id} layer ${i}`); }
   const h = hint(p, {}, 3); assert.ok(evaluate(p, { ...h.assign }).off.length === 0);
 });
+
+test('the hint for a receding picture shows a real distance: from empty, three hints per layer end with pale far layers', () => {
+  for (const id of ['p04', 'p05']) {
+    const p = by[id]; const state = {};
+    for (let g = 0; g < 8 && !evaluate(p, state).done; g++) { const h = hint(p, state, 3); Object.assign(state, h.assign); }
+    assert.ok(evaluate(p, state).done, id);
+    const Ls = p.layers.map((l) => labOf(state[l])[0]);
+    for (let i = 0; i + 1 < Ls.length; i++) assert.ok(Ls[i + 1] >= Ls[i] + 4, `${id} layer ${i}: ${Ls.map((x) => x.toFixed(0))}`);
+    assert.ok(Ls.at(-1) >= 65, `${id}: the farthest layer is pale (L* ${Ls.at(-1).toFixed(0)})`); assert.ok(Ls[0] <= 55, `${id}: the nearest layer is not washed out (L* ${Ls[0].toFixed(0)})`);
+  }
+});

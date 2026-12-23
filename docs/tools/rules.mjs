@@ -100,8 +100,11 @@ export function solve(p, partial = {}, { limit = 1e7, keep = 0 } = {}) {
     }
     const last = counts[L.length - 1]; const n = last.reduce((a, b) => a + b, 0);
     if (!n) return { count: 0, first: null, kept: [] };
-    let j = last.findIndex((x) => x > 0); const first = {};
-    for (let i = L.length - 1; i >= 0; i--) { first[L[i]] = dom[i][j].r; if (i) { const far = dom[i][j].lab; j = dom[i - 1].findIndex((c, k) => counts[i - 1][k] > 0 && recedes(c.lab, far, mg)); } }
+    // the example the hint shows: near layers mid-dark and warm, far layers pale, spread evenly (target L* from 40 near to 85 far), never the darkest valid recipe
+    const tgt = (i) => 40 + (45 * i) / Math.max(1, L.length - 1);
+    const pickBy = (arr, ok, t) => { let bj = -1, bd = 1e9; arr.forEach((c, k) => { if (ok(k)) { const d = Math.abs(c.lab[0] - t); if (d < bd) { bd = d; bj = k; } } }); return bj; };
+    let j = pickBy(dom[L.length - 1], (k) => last[k] > 0, tgt(L.length - 1)); const first = {};
+    for (let i = L.length - 1; i >= 0; i--) { first[L[i]] = dom[i][j].r; if (i) { const far = dom[i][j].lab; j = pickBy(dom[i - 1], (k) => counts[i - 1][k] > 0 && recedes(dom[i - 1][k].lab, far, mg), tgt(i - 1)); } }
     return { count: n, first, kept: [] };
   }
   if (p.kind === 'shade') {
