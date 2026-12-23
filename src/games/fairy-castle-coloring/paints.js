@@ -56,7 +56,7 @@ export function paintDefs(animate, suffix = '') {
   const star = (x, y, s, fill) => `<path d="M${x} ${y - s}Q${x} ${y} ${x + s} ${y}Q${x} ${y} ${x} ${y + s}Q${x} ${y} ${x - s} ${y}Q${x} ${y} ${x} ${y - s}Z" fill="${fill}"/>`;
   const heart = (x, y, s) => `<path d="M${x} ${y + s * 0.6}C${x - s} ${y} ${x - s * 0.9} ${y - s * 0.8} ${x - s * 0.45} ${y - s * 0.8}C${x - s * 0.15} ${y - s * 0.8} ${x} ${y - s * 0.5} ${x} ${y - s * 0.4}C${x} ${y - s * 0.5} ${x + s * 0.15} ${y - s * 0.8} ${x + s * 0.45} ${y - s * 0.8}C${x + s * 0.9} ${y - s * 0.8} ${x + s} ${y} ${x} ${y + s * 0.6}Z" fill="#D9381E"/>`;
   return `<pattern id="fc-paper${suffix}" width="256" height="256" patternUnits="userSpaceOnUse">${img('vellum')}</pattern>
-<pattern id="fc-tooth${suffix}" width="256" height="256" patternUnits="userSpaceOnUse" opacity=".35">${img('grain')}</pattern>
+<pattern id="fc-tooth${suffix}" width="256" height="256" patternUnits="userSpaceOnUse">${img('grain')}</pattern>
 <pattern id="fc-gold${suffix}" width="256" height="256" patternUnits="userSpaceOnUse">${img('gold')}</pattern>
 <pattern id="fc-glitter${suffix}" width="256" height="256" patternUnits="userSpaceOnUse">${img('gold')}${Array.from({ length: 26 }, (_, i) => `<circle cx="${(i * 97) % 256}" cy="${(i * 61) % 256}" r="${1.2 + (i % 3) * 0.6}" fill="${i % 2 ? '#FFF6C8' : '#fff'}"/>`).join('')}</pattern>
 <linearGradient id="fc-rainbow${suffix}" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0A0A8"/><stop offset=".25" stop-color="#F2D27A"/><stop offset=".5" stop-color="#9FD6B0"/><stop offset=".75" stop-color="#8FB0E8"/><stop offset="1" stop-color="#C0A0E0"/></linearGradient>

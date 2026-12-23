@@ -30,7 +30,7 @@ export function regionsMarkup(page, fills = {}, { popId = '', lines = true, suff
       }
     }
   }
-  shapes.push(`<rect class="fc-tooth" x="0" y="0" width="1000" height="750" fill="url(#fc-tooth${suffix})" pointer-events="none"/>`);
+  shapes.push(`<rect class="fc-tooth" x="0" y="0" width="1000" height="750" fill="url(#fc-tooth${suffix})" opacity=".22" style="mix-blend-mode:multiply" pointer-events="none"/>`);
   return shapes.join('');
 }
 
