@@ -32,7 +32,7 @@ P.push({ id: 'p05', ch: 2, d: 4, title: 'The Long Garden', idea: 'five steps of 
   layers: ['roses', 'path', 'orchard', 'wall', 'hills'], pins: { roses: { warm: true }, hills: { cool: true } }, regions: bandRegions(['roses', 'path', 'orchard', 'wall', 'hills']) });
 const cube = (cx, cy, w, h, H) => ({ top: poly([[cx, cy], [cx + w, cy + h], [cx, cy + 2 * h], [cx - w, cy + h]]), left: poly([[cx - w, cy + h], [cx, cy + 2 * h], [cx, cy + 2 * h + H], [cx - w, cy + h + H]]), right: poly([[cx, cy + 2 * h], [cx + w, cy + h], [cx + w, cy + h + H], [cx, cy + 2 * h + H]]) });
 const c1 = cube(170, 120, 100, 58, 120), c2 = cube(430, 160, 90, 52, 110);
-P.push({ id: 'p06', ch: 2, d: 5, title: 'The Lantern in the Shed', idea: 'light makes three tones; shadows lean cool and are never black', kind: 'shade', board: SCENE, pots: ['V', 'O', 'L', 'C', 'K'], shells: 3, element: 'miniature',
+P.push({ id: 'p06', ch: 2, d: 5, title: 'The Lantern in the Shed', idea: 'light makes three tones; shadows lean cool', kind: 'shade', board: SCENE, pots: ['V', 'O', 'L', 'C', 'K'], shells: 3, element: 'miniature',
   lantern: [40, 40], objects: [{ id: 'clay', label: 'clay crate', base: [3, 1, 0, 1, 0] }, { id: 'moss', label: 'green chest', base: [0, 1, 1, 0, 0] }],
   regions: [['clay', c1], ['moss', c2]].flatMap(([id, c]) => ['top', 'left', 'right'].map((f) => ({ id: `${id}.${f}`, label: `${id} ${f}`, shapes: [c[f]] }))) });
 
