@@ -881,8 +881,8 @@ Audrey is 52% of the stage height, looking up at the castle, brush in her right 
 | Leaf (the board box) | 150, 116, 584, 544 | 46, 116, 676, 552 |
 | Pots | shelf 744, 116, 264, 408: three pots to a row, 88 px cells, three rows | tray 262, 676, 440, 136: one row of up to five (free play uses its own layout) |
 | Shells (three, 80 px) | 744, 532, 264, 88 | 262, 816, 264, 84 |
-| Next plaque | 744, 656, 264, 84 | 534, 816, 226, 84 |
-| Scroll | 150, 668, 584, 80 (two lines; grows upward if a third is needed) | 262, 904, 498, 100 (three lines) |
+| Next plaque | 744, 656, 264, 84 | 528, 816, 224, 84 |
+| Scroll | 150, 668, 584, 80 (two lines; grows upward if a third is needed) | 262, 904, 490, 100 (three lines) |
 
 The fraction ruler is part of the board: the fraction puzzles leave its space free (the `ruler` rectangle in their data: a strip at the right in p07 and p08, a strip under the grid in p09), so the leaf box is the same for every puzzle. Fold, Turn and Flip seals sit on the leaf's lower corners (64 px, over the frame band, never over a region).
 
