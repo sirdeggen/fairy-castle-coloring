@@ -138,6 +138,7 @@ export function mount(root, { audio, onHome }) {
     next() { const n = scene?.next?.(); if (n) return n; return null; },
   };
   window.__sparkleTest = hook;
+  if (import.meta.env?.DEV) window.__fcGo = (n, p) => show(n, p);
   show('title');
   return { destroy() { alive = false; ro.disconnect(); removeEventListener('resize', onResize); removeEventListener('orientationchange', onResize); document.removeEventListener('visibilitychange', flushHidden); removeEventListener('pagehide', flushHidden); for (const t of timers) clearTimeout(t); scene?.destroy?.(); score.destroy(); root.innerHTML = ''; } };
 }

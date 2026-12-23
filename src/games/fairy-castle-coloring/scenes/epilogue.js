@@ -2,6 +2,7 @@
 import { LINES } from '../lines.js';
 import { placed, footer, speak, swap } from './stage.js';
 import { plaqueHtml } from '../art/ui.js';
+import { scrollHtml } from '../deskui.js';
 import { pageHtml, coverHtml } from '../bookpage.js';
 
 const FOLK = ['hugh', 'bella', 'daddy', 'mia', 'olivia', 'luke', 'tristan'];
@@ -10,12 +11,12 @@ export function show(ctx, { given = false } = {}) {
   ctx.at('epilogue', 7); ctx.backdrop('green'); ctx.score.event('chapter');
   const bw = portrait ? 200 : 210, bh = bw * 800 / 600; const bx = W / 2 - bw / 2, by = portrait ? H * 0.5 : H * 0.34;
   const y = H * 0.875; const pw = portrait ? 224 : 264; const gap = 12; const x0 = (W - pw * 3 - gap * 2) / 2;
-  const pl = (word, icon, test, i) => plaqueHtml({ word, icon, test }).replace('class="plaque', `style="left:${x0 + i * (pw + gap)}px;top:${y}px;width:${pw}px;height:84px;min-width:0" class="plaque`);
+  const pl = (word, icon, test, i) => plaqueHtml({ word, icon, test, cls: portrait ? 'narrow' : '' }).replace('class="plaque', `style="left:${x0 + i * (pw + gap)}px;top:${y}px;width:${pw}px;height:84px;min-width:0" class="plaque`);
   box.innerHTML = `<div class="lectern" style="left:${bx - 24}px;top:${by + bh - 22}px;width:${bw + 48}px;height:100px"></div><div class="bpwrap lit" style="left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px"><div class="bpscale" style="transform:scale(${bw / 600})">${coverHtml(save)}</div></div>`
     + placed(ctx, 'person', 'audrey', 'idle', portrait ? 0.2 : 0.3, portrait ? 0.86 : 0.9, portrait ? 0.3 : 0.48) + placed(ctx, 'person', 'mommy', 'idle', portrait ? 0.78 : 0.72, portrait ? 0.86 : 0.9, 0.38)
     + placed(ctx, 'person', 'tristan', 'idle', portrait ? 0.2 : 0.1, portrait ? 0.97 : 0.97, 0.3) + placed(ctx, 'pip', 'pip', 'idle', portrait ? 0.46 : 0.5, 0.97, 0.12)
     + `<div class="folk">${FOLK.slice(0, 6).map((id, i) => placed(ctx, 'person', id, 'idle', portrait ? 0.14 + i * 0.14 : 0.2 + i * 0.1, portrait ? 0.7 + (i % 2) * 0.04 : 0.78 + (i % 2) * 0.04, portrait ? 0.18 : 0.24, { cls: 'folkone', test: `folk:${id}` })).join('')}</div>`
-    + footer(ctx, { next: null }) + pl('One last look', 'look', 'ep:look', 0) + pl('Give the book', 'gift', 'ep:give', 1) + pl('Free play', 'brush', 'free-play', 2);
+    + scrollHtml({ rect: Object.assign([portrait ? 40 : 120, 0, portrait ? 688 : 780, 72], { bottom: H - y + 14 }) }) + pl('One last look', 'look', 'ep:look', 0) + pl('Give the book', 'gift', 'ep:give', 1) + pl('Free play', 'brush', 'free-play', 2);
   box.querySelectorAll('.folkone').forEach((e) => { e.style.opacity = '0'; });
   ctx.chrome({ home: true, sound: true, voice: true });
   let stop = speak(ctx, given ? ['ep.5'] : ['ep.1', 'ep.2', 'ep.3']); ctx.score.prepare(['ep.1', 'ep.2', 'ep.3']);
