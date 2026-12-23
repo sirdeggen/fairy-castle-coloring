@@ -879,6 +879,8 @@ Audrey is 52% of the stage height, looking up at the castle, brush in her right 
         exact rectangles in the table below
 ```
 
+As built (round 2): the wall behind the desk is lapis plaster with a gold-leaf lozenge diaper and a gilded cornice; one tall window stands over Audrey and a gold roundel with the chapter's own object hangs in the middle of the wall (no half-hidden arches behind the seals); the floor in the left strip is slate and gold tile; the desk is dark oak. Rooms (rest, gift, choices, rituals, tile box, fact cards, the Book) use the same wall and floor with two large windows.
+
 **Desk rectangles (the numbers the verifier checks).** CSS pixels at 1024 x 768 and 768 x 1024, bottom safe area 20 px; the rectangles are `x, y, width, height`. Other sizes scale them and then re-run the same rules in `layout.test.js`. No two rectangles overlap, all stay inside the safe area, and Audrey is at least a quarter of the height.
 
 | Part | Landscape | Portrait |
@@ -930,9 +932,9 @@ The person is at least 30% of H, Audrey at least 26%. The page on the lectern is
 
 **Gift scene**: the same room, but Pip leaps across carrying the page on his head to the person (a 2.5 s slow arc), the person's glad pose, the page bound into the book with the "For <name>" lettering drawn stroke by stroke (1.5 s).
 
-**Ritual**: a close desk view: a stone slab centre (60% W), the muller; the pot and an empty bowl at the right; Gilda commenting at the lower left. Gold ritual: a leather pouch and a small gold block, then the beaten leaf centred. Soot ritual: a candle at centre, the dish above it.
+**Ritual**: a close desk view: a plum porphyry slab centre (60% W) with a dotted ring and a gold progress arc, the raw stone of the pigment (`scenes/ritual-art.js`: faceted lapis with calcite and pyrite, banded malachite, cinnabar, ochre, chalk) and a glass muller; the pot at the right; Audrey stands clear of the scroll at the lower left. Gold ritual: a gilder's mallet over an ingot on a stone block, a leaf booklet beside it, then the beaten leaf centred and a burnisher. Soot ritual: a brass candlestick at centre, a pewter dish held over the flame.
 
-**Tile box** (chapter 5): the empty hall floor patch (4 by 3 cells, lapis) filling the middle, five tile chips on the shelf, scroll at the foot.
+**Tile box** (chapter 5): the hall floor patch (4 by 3 cells, lapis with a dotted gold grid) filling the middle; one row of five 84 px tile seals with their names under them on a tray below it; Audrey at the right, pointing; scroll at the foot. Choosing a tile lays the whole floor in a one-second sweep (squares first, on their own after 0.9 s), so a fit or a gap is plain to see; circles and pentagons leave visible gaps; tapping the floor lays it again.
 
 **Choice card**: the person and Pip in the middle (each 40% H), two equal plaques side by side below (portrait: stacked), the question on the scroll above them. Each plaque has a picture 56 px and a word.
 
@@ -940,9 +942,9 @@ The person is at least 30% of H, Audrey at least 26%. The page on the lectern is
 
 | Scene | Landscape | Portrait |
 |---|---|---|
-| Chapter card | the chapter's view full-bleed; a gold-leaf ribbon across the middle (x 12-88%, y 38-52%) lettered with `t.cN` in MedievalSharp 56; the subtitle `bk.cN` in Andika 24 on a vellum tab beneath (y 54-60%); the person in their place at the right (x 66-92%, y 40-92%, 34% H); Audrey at the left (x 6-22%, y 44-92%, 48% H); Next plaque bottom-right | the view full-bleed; the ribbon x 6-94%, y 30-40%, title wrapping to two lines if needed; subtitle y 42-47%; the person right-lower (x 58-96%, y 54-92%); Audrey left-lower (x 3-38%, y 56-94%, 38% H); Next plaque bottom-right |
+| Chapter card | the chapter's view full-bleed; a small gold-leaf ribbon at the very top (x 15-82%, y 2-15%) lettered with `t.cN` in MedievalSharp; the numeral tile and the subtitle `bk.cN` in Andika 24 on a vellum tab beneath it (y 15-20%), so the place stays clear; the two people staged differently in each chapter (pose, side, depth; only chapter 1 has Pip); Next plaque bottom-right | the view full-bleed; the ribbon x 6-94%, y 30-40%, title wrapping to two lines if needed; subtitle y 42-47%; the person right-lower (x 58-96%, y 54-92%); Audrey left-lower (x 3-38%, y 56-94%, 38% H); Next plaque bottom-right |
 | Ritual (grind, gold, soot) | the close desk of the chapter: slab or block centre (x 22-70%, y 24-78%), the pot at the right (x 76-92%, y 36-64%) with its name tag, Audrey at the left (x 2-18%, y 44-92%), Gilda at the lower left of the scroll, Skip seal top-right | slab centre (x 8-92%, y 22-60%), the pot below it at the right (y 62-76%), Audrey at the lower left (x 2-30%, y 64-94%, 30% H), the scroll at the foot |
-| Tile box | the hall floor patch (4 by 3 cells, x 15-72%, y 18-80%), five tile chips on the shelf at the right (x 76-98%), Audrey left, scroll at the foot, Next plaque after three fitting tiles | patch at the top (x 6-94%, y 12-56%), chips in a row below (y 58-70%), Audrey lower left, scroll at the foot |
+| Tile box | the hall floor patch (4 by 3 cells, x 21-72%, y 16-65%), five tile seals in a row below it, Audrey right, scroll at the foot, Next plaque after three fitting tiles | patch at the top, chips in a row below, Audrey lower left, scroll at the foot |
 | Gift | the page crosses the room: Pip (left, 16% H) leaping toward the person (right, 40% H); the lectern with the empty book at the centre; Audrey at the left watching (x 2-20%, 50% H) | Pip at the top left leaping down to the person at the lower right; the book on its lectern centre; Audrey lower left |
 | Epilogue (green at dawn) | the green below the castle at pink-gold dawn; the book on its lectern (x 38-62%, y 40-80%, lit); Tristan and his cart at the left (x 4-26%), Mommy at the right of the lectern (x 66-80%), the villagers arriving along a path from the right edge (each 24% H); Audrey at the lectern's left (x 26-38%, 48% H); plaques at the foot | the castle top, the green below, the lectern centre; Audrey left, Mommy right, Tristan and the cart lower left, villagers filing in from the right; plaques in a row at the foot |
 
@@ -964,7 +966,7 @@ In portrait the book shows one page at a time. The Book sits on the chapter-1 le
 
 **Grown-ups note**: a vellum card with a lapis-and-gold border over the dimmed title; Andika 24 px; close seal 64 px; text of section 6.10.
 
-**New game card**: a picture of the book with a curled arrow and, beside it, a small coloured picture marked "stays"; two plaques **Keep playing** and **Start again**, equal; voice `n.ask`.
+**New game card**: a drawing of the Book going into a chest beside a free picture that stays on its own table, then "Start again?" and two short lines ("The Book empties." and "Free pictures stay."; the voice `n.ask` says them as one sentence); two plaques **Keep playing** and **Start again**, equal; voice `n.ask`.
 
 ### 6.6 Page element renderings
 
