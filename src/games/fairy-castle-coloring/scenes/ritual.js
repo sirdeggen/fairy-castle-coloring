@@ -9,7 +9,7 @@ const KIND = { lapis: 'grind', malachite: 'grind', vermilion: 'grind', ochre: 'g
 const POT = { lapis: 'L', malachite: 'M', vermilion: 'V', ochre: 'O', chalk: 'C', soot: 'K', gold: 'G' };
 const STONE = { lapis: '#2A4BB0', malachite: '#2E8B5B', vermilion: '#C4452E', ochre: '#C9922A', chalk: '#E9E2D0' };
 const POWDER = { lapis: '#1F3FA8', malachite: '#2E8B5B', vermilion: '#D9381E', ochre: '#E3AC1E', chalk: '#F7F1E3' };
-const LINES = { lapis: [['c1.rit1'], ['c1.rit2', 'c1.rit3']], soot: [['c2.rit1'], ['c2.rit2']], malachite: [['c3.rit1'], ['c3.rit2']], gold: [['c3.rit3'], ['c3.rit4', 'c3.rit5']], vermilion: [[], []], ochre: [[], []], chalk: [[], []] };
+const LINES = { lapis: [['c1.rit1'], ['c1.rit2', 'c1.rit3']], soot: [['c2.rit1'], ['c2.rit2']], malachite: [['c3.rit1'], ['c3.rit2']], gold: [['c3.rit3'], ['c3.rit4', 'c3.rit5']], vermilion: [['r.grind'], ['r.done']], ochre: [['r.grind'], ['r.done']], chalk: [['r.grind'], ['r.done']] };
 const CH = { lapis: 1, soot: 2, malachite: 3, gold: 3, vermilion: 1, ochre: 1, chalk: 1 };
 
 export function show(ctx, { ritual = 'lapis', chapter, again = false, back = null } = {}) {
@@ -41,8 +41,8 @@ export function show(ctx, { ritual = 'lapis', chapter, again = false, back = nul
     slabEl.addEventListener('pointerdown', (e) => { down = true; last = null; slabEl.setPointerCapture?.(e.pointerId); }); slabEl.addEventListener('pointerup', () => { down = false; last = null; }); slabEl.addEventListener('pointercancel', () => { down = false; });
     slabEl.addEventListener('pointermove', (e) => {
       if (!down || done) return; const [x, y] = local(e); const px = Math.max(slab.x + 60, Math.min(slab.x + slab.w - 60, x)), py = Math.max(slab.y + 60, Math.min(slab.y + slab.h - 40, y)); mull.setAttribute('transform', `translate(${px} ${py}) scale(1.25)`);
-      const a = Math.atan2(y - cy, x - cx); if (last !== null && Math.hypot(x - cx, y - cy) > 24) { let d = a - last; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; acc += Math.abs(d); }
-      last = a; progress = Math.min(1, acc / (2.5 * 2 * Math.PI)); pile.setAttribute('rx', 8 + progress * 62); pile.setAttribute('ry', 5 + progress * 30); chunk.setAttribute('opacity', 1 - progress * 0.9);
+      const a = Math.atan2(y - cy, x - cx); if (last !== null && Math.hypot(x - cx, y - cy) > 60) { let d = a - last; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; acc += d; }
+      last = a; progress = Math.max(progress, Math.min(1, Math.abs(acc) / (2.5 * 2 * Math.PI))); pile.setAttribute('rx', 8 + progress * 62); pile.setAttribute('ry', 5 + progress * 30); chunk.setAttribute('opacity', 1 - progress * 0.9);
       ctx.score.event('fff'); if (progress >= 1) finish();
     });
     box.insertAdjacentHTML('beforeend', `<div class="hintdot" style="left:${cx + 70}px;top:${cy - 30}px"></div>`);
@@ -53,7 +53,7 @@ export function show(ctx, { ritual = 'lapis', chapter, again = false, back = nul
     dish.setAttribute('transform', `translate(${cx + 120} ${cy - 90})`); let dir = 0, passes = 0, lastX = null; let down = false; const sootb = dish.querySelector('.sootb');
     slabEl.addEventListener('pointerdown', (e) => { down = true; lastX = null; slabEl.setPointerCapture?.(e.pointerId); if (progress >= 1) scrape(); }); slabEl.addEventListener('pointerup', () => { down = false; });
     slabEl.addEventListener('pointermove', (e) => { if (!down || done || progress >= 1) return; const [x, y] = local(e); const px = Math.max(cx - 130, Math.min(cx + 130, x)); dish.setAttribute('transform', `translate(${px} ${cy - 90})`); if (lastX !== null && Math.abs(px - lastX) > 3) { const d = Math.sign(px - lastX); if (dir && d !== dir && Math.abs(px - cx) < 120) { passes += 0.5; sootb.setAttribute('rx', 2 + Math.min(1, passes / 3) * 56); sootb.setAttribute('ry', 1 + Math.min(1, passes / 3) * 8); ctx.score.event('fff'); flame.setAttribute('transform', `translate(${d * 6} 0)`); if (passes >= 3) { progress = 1; box.insertAdjacentHTML('beforeend', `<div class="hintdot" style="left:${cx - 40}px;top:${cy - 140}px"></div>`); stop(); stop = speak(ctx, ['c2.rit2']); } } dir = d; } lastX = px; });
-    function scrape() { dish.setAttribute('transform', `translate(${potPos.x + 60} ${potPos.y - 40}) rotate(30)`); ctx.timer(finish, 500); }
+    function scrape() { if (progress < 1 || done) return; dish.setAttribute('transform', `translate(${potPos.x + 60} ${potPos.y - 40}) rotate(30)`); ctx.timer(finish, 500); }
     dish.addEventListener?.('pointerdown', scrape); ctx.press('ritpot', scrape);
   } else {
     // gold: a block under a pouch, tapped six times; then rubbed with a smooth stone
