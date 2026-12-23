@@ -10,6 +10,9 @@ const cls = (pots) => { const k = pots.join(''); if (!cache.has(k)) cache.set(k,
 const pureOf = (pots) => pots.map((q) => { const r = [0, 0, 0, 0, 0]; r['VOLCK'.indexOf(q)] = 1; return { r, lab: labOf(r) }; });
 const hdist = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
 const marginOf = (p) => p.margin || DEFAULT_MARGIN;
+/** A layer sits behind another only when it is cooler and paler by the margin AND at least 4 L lighter (the ground never gets darker as it goes back). */
+export const LIGHT_STEP = 4;
+export const recedes = (near, far, mg) => farness(far) - farness(near) >= mg && far[0] >= near[0] + LIGHT_STEP;
 export const ids = (p) => (p.layers ? p.layers : p.objects ? p.objects.flatMap((o) => ['top', 'left', 'right'].map((f) => `${o.id}.${f}`)) : p.regions.map((r) => r.id));
 export const given = (p) => p.given || {};
 
@@ -34,7 +37,7 @@ export function evaluate(p, state) {
   } else if (p.kind === 'recede') {
     const L = p.layers; out.gaps = [];
     L.forEach((id, i) => { if (!painted(id)) out.missing.push(id); else if (!pinOK(p.pins?.[id], labOf(state[id]))) out.off.push(id); });
-    for (let i = 0; i + 1 < L.length; i++) if (painted(L[i]) && painted(L[i + 1])) { const g = farness(labOf(state[L[i + 1]])) - farness(labOf(state[L[i]])); out.gaps.push(g); if (g < marginOf(p)) { out.off.push(L[i + 1]); } } else out.gaps.push(null);
+    for (let i = 0; i + 1 < L.length; i++) if (painted(L[i]) && painted(L[i + 1])) { const near = labOf(state[L[i]]), far = labOf(state[L[i + 1]]); const g = farness(far) - farness(near); out.gaps.push(g); if (!recedes(near, far, marginOf(p))) { out.off.push(L[i + 1]); } } else out.gaps.push(null);
   } else if (p.kind === 'shade') {
     for (const o of p.objects) {
       const fs = ['top', 'left', 'right'].map((f) => `${o.id}.${f}`); const ps = fs.filter(painted); fs.filter((x) => !painted(x)).forEach((x) => out.missing.push(x));
@@ -87,24 +90,19 @@ export function solve(p, partial = {}, { limit = 1e7, keep = 0 } = {}) {
   }
   if (p.kind === 'recede') {
     const pool = cls(p.pots); const L = p.layers; const mg = marginOf(p);
-    const dom = L.map((id) => (start[id] ? [{ r: start[id], lab: labOf(start[id]) }] : pool).filter((c) => pinOK(p.pins?.[id], c.lab)).map((c) => ({ r: c.r, f: farness(c.lab) })));
-    for (const d of dom) d.sort((a, b) => a.f - b.f);
-    // dp over layers; candidates sorted by farness, so the allowed predecessors are a prefix: use prefix sums
-    let prev = dom[0].map(() => 1); const back = [];
+    const dom = L.map((id) => (start[id] ? [{ r: start[id], lab: labOf(start[id]) }] : pool).filter((c) => pinOK(p.pins?.[id], c.lab)).sort((a, b) => farness(a.lab) - farness(b.lab)));
+    // counts[i][j]: ways to colour layers 0..i with layer i taking candidate j (layers run near to far)
+    const counts = [dom[0].map(() => 1)];
     for (let i = 1; i < L.length; i++) {
-      const pre = [0]; for (const v of prev) pre.push(pre[pre.length - 1] + v);
-      const cur = []; const bk = []; let k = 0;
-      for (const c of dom[i]) { while (k < dom[i - 1].length && dom[i - 1][k].f <= c.f - mg) k++; cur.push(pre[k]); bk.push(k); }
-      back.push(bk); prev = cur;
+      const prev = counts[i - 1]; const cur = new Array(dom[i].length).fill(0);
+      for (let j = 0; j < dom[i].length; j++) { const far = dom[i][j].lab; let n = 0; for (let k = 0; k < dom[i - 1].length; k++) if (prev[k] && recedes(dom[i - 1][k].lab, far, mg)) n += prev[k]; cur[j] = n; }
+      counts.push(cur);
     }
-    const n = prev.reduce((a, b) => a + b, 0);
-    if (n) { // rebuild one example: walk back choosing any predecessor with a nonzero count
-      const counts = [dom[0].map(() => 1)]; for (let i = 1; i < L.length; i++) { const pre = [0]; for (const v of counts[i - 1]) pre.push(pre[pre.length - 1] + v); counts.push(dom[i].map((c, j) => pre[back[i - 1][j]])); }
-      let j = counts[L.length - 1].findIndex((x) => x > 0); const first = {};
-      for (let i = L.length - 1; i >= 0; i--) { first[L[i]] = dom[i][j].r; if (i) { const lim = back[i - 1][j]; j = counts[i - 1].slice(0, lim).findIndex((x) => x > 0); } }
-      return { count: n, first, kept: [] };
-    }
-    return { count: 0, first: null, kept: [] };
+    const last = counts[L.length - 1]; const n = last.reduce((a, b) => a + b, 0);
+    if (!n) return { count: 0, first: null, kept: [] };
+    let j = last.findIndex((x) => x > 0); const first = {};
+    for (let i = L.length - 1; i >= 0; i--) { first[L[i]] = dom[i][j].r; if (i) { const far = dom[i][j].lab; j = dom[i - 1].findIndex((c, k) => counts[i - 1][k] > 0 && recedes(c.lab, far, mg)); } }
+    return { count: n, first, kept: [] };
   }
   if (p.kind === 'shade') {
     const pool = cls(p.pots); let n = 1; const first = {}; const fx = (v) => (v ? [{ r: v, lab: labOf(v) }] : null);

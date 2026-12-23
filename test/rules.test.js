@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PUZZLES } from '../src/games/fairy-castle-coloring/puzzles.js';
+import { labOf } from '../src/games/fairy-castle-coloring/mix.js';
 import { evaluate, solve, hint, chromatic, propagationOnly, ids, given } from '../src/games/fairy-castle-coloring/rules.js';
 
 const by = Object.fromEntries(PUZZLES.map((p) => [p.id, p]));
@@ -56,4 +57,12 @@ test('"Let me do this one" on a symmetry page fills the whole orbit, and the pag
     for (; presses < 80 && !evaluate(p, state).done; presses++) { const h = hint(p, state, 3, {}); assert.ok(h.assign, id); const ids = Object.keys(h.assign); const orbit = p.orbits.find((o) => o.includes(ids[0])); assert.ok(ids.length >= 1 && ids.every((x) => orbit.includes(x))); Object.assign(state, h.assign); }
     assert.ok(evaluate(p, state).done, id); assert.ok(presses <= p.orbits.length, `${id}: ${presses} presses for ${p.orbits.length} orbits`);
   }
+});
+
+test('far layers are cooler AND paler: a dark cool layer behind a bright warm one is not accepted', () => {
+  const p = by.p04; const lab = (r) => labOf(r);
+  const dark = { bed: [0, 3, 0, 0, 5], hedge: [0, 0, 3, 0, 0], hills: [0, 0, 0, 1, 0] }; // bright warm bed, near-black cool hedge and hills
+  assert.ok(!evaluate(p, dark).done);
+  for (const id of ['p04', 'p05']) { const q = by[id]; const s = q.solution; for (let i = 0; i + 1 < q.layers.length; i++) assert.ok(lab(s[q.layers[i + 1]])[0] >= lab(s[q.layers[i]])[0] + 4, `${id} layer ${i}`); }
+  const h = hint(p, {}, 3); assert.ok(evaluate(p, { ...h.assign }).off.length === 0);
 });

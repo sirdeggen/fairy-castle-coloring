@@ -16,7 +16,7 @@ export const dotGap = (diff) => 5 * clamp((diff - TOL) / 30, 0, 1);
 /** Depth flats: how far each flat (listed near to far) stands from the one behind, in px: 22 * clamp(gap / margin, 0, 1.3). */
 export function flatOffsets(p, values) {
   const L = p.layers; const margin = p.margin || 0.12; const step = [];
-  for (let i = 0; i + 1 < L.length; i++) { const a = values[L[i]], b = values[L[i + 1]]; step.push(a && b ? 22 * clamp((farness(labOf(b)) - farness(labOf(a))) / margin, 0, 1.3) : 0); }
+  for (let i = 0; i + 1 < L.length; i++) { const a = values[L[i]], b = values[L[i + 1]]; step.push(a && b ? 22 * clamp(Math.min((farness(labOf(b)) - farness(labOf(a))) / margin, (labOf(b)[0] - labOf(a)[0]) / 4), 0, 1.3) : 0); }
   return L.map((_, i) => step.slice(i).reduce((s, x) => s + x, 0));
 }
 /** The ink edges of a box: top/left and left/right are crisp when the box looks solid (8 L apart), faded when flat. */
