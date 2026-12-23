@@ -272,3 +272,6 @@
 .gild g:first-of-type + g, .gild-svg > g:nth-of-type(1) { animation: initialin 1.2s ease-out .5s both; }
 @keyframes initialin { from { opacity: 0; transform-box: fill-box; } to { opacity: 1; } }
 .fc.reduce .gild .gildglint, .fc.reduce .gild-svg > g:nth-of-type(1) { animation: none; }
+.tilepop { animation: tilein .35s ease-out both; }
+@keyframes tilein { from { opacity: 0; transform: scale(.35); } to { opacity: 1; transform: scale(1); } }
+.fc.reduce .tilepop { animation: none; }
