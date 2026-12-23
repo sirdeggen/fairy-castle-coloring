@@ -184,18 +184,13 @@ export function butterflySide(cx, cy, s, dir) {
 
 export function face(x, y, scale = 1) {
   const g = Math.round(15 * scale);
-  const r = +(5.2 * scale).toFixed(1);
-  const smile = Math.round(16 * scale);
-  const blush = Math.round(10 * scale);
+  const r = +(4.6 * scale).toFixed(1);
+  const smile = Math.round(13 * scale);
   return `
     <g class="fc-face">
-      <ellipse cx="${x - g - blush}" cy="${y + Math.round(7 * scale)}" rx="${Math.round(9 * scale)}" ry="${Math.round(6 * scale)}" fill="#C98A6A" opacity="0.45"/>
-      <ellipse cx="${x + g + blush}" cy="${y + Math.round(7 * scale)}" rx="${Math.round(9 * scale)}" ry="${Math.round(6 * scale)}" fill="#C98A6A" opacity="0.45"/>
       <circle cx="${x - g}" cy="${y}" r="${r}" fill="${INK}"/>
       <circle cx="${x + g}" cy="${y}" r="${r}" fill="${INK}"/>
-      <circle cx="${x - g + Math.round(2 * scale)}" cy="${y - Math.round(2 * scale)}" r="${+(1.7 * scale).toFixed(1)}" fill="#fff"/>
-      <circle cx="${x + g + Math.round(2 * scale)}" cy="${y - Math.round(2 * scale)}" r="${+(1.7 * scale).toFixed(1)}" fill="#fff"/>
-      <path d="M ${x - Math.round(g * 0.65)} ${y + Math.round(smile * 0.45)} Q ${x} ${y + smile} ${x + Math.round(g * 0.65)} ${y + Math.round(smile * 0.45)}" fill="none" stroke="${INK}" stroke-width="${Math.max(4, Math.round(4 * scale))}" stroke-linecap="round"/>
+      <path d="M ${x - Math.round(g * 0.5)} ${y + Math.round(smile * 0.55)} Q ${x} ${y + smile} ${x + Math.round(g * 0.5)} ${y + Math.round(smile * 0.55)}" fill="none" stroke="${INK}" stroke-width="${Math.max(3, Math.round(3.4 * scale))}" stroke-linecap="round"/>
     </g>
   `;
 }

@@ -61,6 +61,7 @@ export function linesMarkup(page, maskId = 'fc-linemask') {
         ${inside.join('')}
       </mask>
     </defs>
+    <rect x="0" y="0" width="1000" height="750" fill="${INK}" opacity=".4" mask="url(#${maskId})" transform="translate(2.2 2.2)"/>
     <rect x="0" y="0" width="1000" height="750" fill="${INK}" mask="url(#${maskId})"/>
   `;
 }
