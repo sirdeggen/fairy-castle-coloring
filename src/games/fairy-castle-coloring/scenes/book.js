@@ -10,7 +10,7 @@ export function show(ctx, { from = 'title', chapter = 1, page = null, back = nul
   const { box, save, portrait } = ctx; const W = ctx.BW, H = ctx.BH; ctx.backdrop('room1');
   const pages = ['cover', ...[1, 2, 3, 4, 5, 6].filter((n) => save.delivered.includes(n)), ...(save.seen.events.gave ? ['colophon'] : [])];
   let at = Math.max(0, pages.indexOf(page === 'colophon' ? 'colophon' : page === 'cover' ? 'cover' : (typeof chapter === 'number' && from === 'rest' ? chapter : 'cover')));
-  const ph = portrait ? 0.68 * H : 0.74 * H; const pw = ph * 0.75; const py = portrait ? 0.1 * H : 0.1 * H;
+  const ph = portrait ? 0.66 * H : 0.7 * H; const pw = ph * 0.75; const py = 0.135 * H; // below the row of seals
   const html = (k) => (k === 'cover' ? coverHtml(save) : k === 'colophon' ? colophonHtml() : pageHtml(save, k));
   const leftX = portrait ? (W - pw) / 2 : W / 2 - pw - 6; const rightX = portrait ? (W - pw) / 2 : W / 2 + 6;
   box.innerHTML = `<div class="bookwrap"><div class="bk left" style="left:${leftX}px;top:${py}px;width:${pw}px;height:${ph}px"><div class="bpscale" style="transform:scale(${pw / 600})"></div></div><div class="bk right" style="left:${rightX}px;top:${py}px;width:${pw}px;height:${ph}px"><div class="bpscale" style="transform:scale(${pw / 600})"></div></div></div>`
@@ -26,7 +26,7 @@ export function show(ctx, { from = 'title', chapter = 1, page = null, back = nul
   function draw() {
     const [l, r] = spread(); wraps[0].innerHTML = l !== null ? html(pages[l]) : ''; wraps[1].innerHTML = r !== null ? html(pages[r]) : '';
     box.querySelector('.bk.left').style.display = l === null ? 'none' : ''; box.querySelector('.bk.right').style.display = r === null ? 'none' : '';
-    tabs.innerHTML = pages.map((k, i) => `<button class="pagetab ${(l === i || r === i || (portrait && at === i)) ? 'on' : ''}" data-i="${i}" data-test="tab:${i}" aria-label="${k === 'cover' ? 'Cover' : k === 'colophon' ? 'The last page' : 'Page for ' + PERSON_NAME[chapterOf(k).person]}"><span>${k === 'cover' ? 'B' : k === 'colophon' ? '*' : PERSON_NAME[chapterOf(k).person][0]}</span></button>`).join('');
+    tabs.innerHTML = pages.map((k, i) => `<button class="pagetab ${(l === i || r === i || (portrait && at === i)) ? 'on' : ''}" data-i="${i}" data-test="tab:${i}" aria-label="${k === 'cover' ? 'Cover' : k === 'colophon' ? 'The last page' : 'Page for ' + PERSON_NAME[chapterOf(k).person]}"><span>${k === 'cover' ? '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="3" y="2" width="18" height="20" rx="2" fill="#1F3FA8" stroke="#2B1D14" stroke-width="1.8"/><path d="M12 6L15 12L12 18L9 12Z" fill="#F8D870" stroke="#2B1D14" stroke-width="1.2"/></svg>' : k === 'colophon' ? '*' : PERSON_NAME[chapterOf(k).person][0]}</span></button>`).join('');
     const tw = pages.length * 68; tabs.style.cssText = `left:${(W - tw) / 2}px;top:${portrait ? H * 0.82 : H * 0.88}px;width:${tw}px`;
     tabs.querySelectorAll('.pagetab').forEach((b) => ctx.press(`tab:${b.dataset.i}`, () => go(+b.dataset.i)));
     box.querySelector('[data-test=prev]').style.visibility = at > 0 ? '' : 'hidden'; box.querySelector('[data-test=nextpage]').style.visibility = at < pages.length - 1 ? '' : 'hidden';
