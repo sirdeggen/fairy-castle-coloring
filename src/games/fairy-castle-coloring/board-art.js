@@ -12,6 +12,17 @@ const sprig = (x, y, k = 1) => ink(`M${x} ${y}q${-3 * k} ${-12 * k} 0 ${-18 * k}
 const bird = (x, y, k = 1) => ink(`M${x} ${y}q${6 * k} ${-8 * k} ${12 * k} 0q${6 * k} ${-8 * k} ${12 * k} 0`, 2.4, 0.8);
 const cellDiamond = (p) => p.regions.map((r) => { const b = bbox(regionRings(p, r)); const cx = b.x0 + b.w / 2, cy = b.y0 + b.h / 2, k = Math.min(b.w, b.h) * 0.26; return ink(`M${cx} ${cy - k}L${cx + k} ${cy}L${cx} ${cy + k}L${cx - k} ${cy}Z`, 1.8, 0.28); }).join('');
 const gridLines = (p) => { const u = p.unit; if (!u) return ''; let s = ''; for (let c = 0; c <= u.cols; c++) s += `M${u.x + c * u.size} ${u.y}V${u.y + u.rows * u.size}`; for (let r = 0; r <= u.rows; r++) s += `M${u.x} ${u.y + r * u.size}H${u.x + u.cols * u.size}`; return ink(s, 1.6, 0.3, 'stroke-dasharray="5 6"'); };
+/** The ink outline round every piece of a cell-built board (p09): the edges between cells of different pieces and the outer edge. */
+const pieceOutlines = (p) => {
+  const u = p.unit; if (!u) return ''; const owner = {}; for (const r of p.regions) for (const [c, rw] of r.cells || []) owner[`${c},${rw}`] = r.id;
+  let d = ''; const S = u.size;
+  for (const r of p.regions) for (const [c, rw] of r.cells || []) {
+    const x = u.x + c * S, y = u.y + rw * S;
+    if (owner[`${c},${rw - 1}`] !== r.id) d += `M${x} ${y}h${S}`; if (owner[`${c},${rw + 1}`] !== r.id) d += `M${x} ${y + S}h${S}`;
+    if (owner[`${c - 1},${rw}`] !== r.id) d += `M${x} ${y}v${S}`; if (owner[`${c + 1},${rw}`] !== r.id) d += `M${x + S} ${y}v${S}`;
+  }
+  return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="7" stroke-opacity=".28" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${INK}" stroke-width="3.4" stroke-opacity=".9" stroke-linecap="round" stroke-linejoin="round"/>`;
+};
 const seedIcon = (kind, x, y) => kind === 0 ? `<g transform="translate(${x} ${y})">${ink('M-14 10V-4L0 -16L14 -4V10Z', 3, 0.85, 'fill="#F7F1E3" fill-opacity=".9"')}${ink('M-4 10V2H4V10', 2.2, 0.8)}</g>` : kind === 1 ? `<g transform="translate(${x} ${y})"><circle cy="-6" r="12" fill="#2E8B5B" stroke="${INK}" stroke-width="2.6"/>${ink('M0 6V16', 3.4, 0.9)}</g>` : `<g transform="translate(${x} ${y})">${ink('M-12 12Q-12 -10 0 -14Q12 -10 12 12Z', 3, 0.85, 'fill="url(#t-gold)"')}${ink('M0 12V18', 2.6, 0.9)}</g>`;
 const compass = (x, y, r) => `<g transform="translate(${x} ${y})" pointer-events="none"><circle r="${r}" fill="#F4E8CC" fill-opacity=".85" stroke="${INK}" stroke-width="3"/><circle r="${r * 0.78}" fill="none" stroke="${INK}" stroke-width="1.4" opacity=".6"/><path d="M0 ${-r * 0.95}L${r * 0.16} 0L0 ${r * 0.95}L${-r * 0.16} 0Z" fill="#D9381E" stroke="${INK}" stroke-width="2"/><path d="M${-r * 0.95} 0L0 ${-r * 0.16}L${r * 0.95} 0L0 ${r * 0.16}Z" fill="#1F3FA8" stroke="${INK}" stroke-width="2"/><circle r="${r * 0.12}" fill="url(#t-gold)" stroke="${INK}" stroke-width="2"/><text y="${-r * 1.08}" text-anchor="middle" font-size="${r * 0.42}" fill="${INK}" style="font-family:MedievalSharp,serif">N</text></g>`;
 const mapIcons = (id) => () => { const p = PUZZLE_BY_ID[id]; return p.regions.map((r, i) => seedIcon(i % 3, r.seed[0], r.seed[1])).join('') + compass(id === 'p16' ? 930 : 930, 690, 42); };
@@ -46,7 +57,7 @@ export const DETAILS = {
   p06: { _board: () => lantern(), 'clay.left': slat([70, 178], [170, 236], [170, 356], [70, 298], 3), 'clay.right': slat([170, 236], [270, 178], [270, 298], [170, 356], 3), 'clay.top': slat([70, 178], [170, 120], [270, 178], [170, 236], 4), 'moss.left': slat([340, 212], [430, 264], [430, 374], [340, 322], 3) + band([340, 212], [430, 264], [430, 374], [340, 322]), 'moss.right': slat([430, 264], [520, 212], [520, 322], [430, 374], 3) + band([430, 264], [520, 212], [520, 322], [430, 374]), 'moss.top': `<circle cx="430" cy="212" r="8" fill="url(#t-gold)" stroke="${INK}" stroke-width="2"/>` },
   p07: { _board: () => rod(60, 360, 118) + cords(60, 360, 118, 140), _front: () => gridLines(PUZZLE_BY_ID.p07) + fringe(60, 360, 450) },
   p08: { _board: () => `<circle cx="230" cy="300" r="226" fill="url(#t-gold)" stroke="${INK}" stroke-width="4"/><circle cx="230" cy="300" r="214" fill="none" stroke="${INK}" stroke-width="1.6" opacity=".6"/>`, _front: () => `<circle cx="230" cy="300" r="34" fill="url(#t-lapis)" stroke="${INK}" stroke-width="3.4"/><circle cx="230" cy="300" r="34" fill="none" stroke="url(#t-gold)" stroke-width="5"/><circle cx="230" cy="300" r="12" fill="url(#t-gold)" stroke="${INK}" stroke-width="2"/>` },
-  p09: { _front: () => gridLines(PUZZLE_BY_ID.p09) },
+  p09: { _front: () => gridLines(PUZZLE_BY_ID.p09) + pieceOutlines(PUZZLE_BY_ID.p09) },
   p10: { _front: () => cellDiamond(PUZZLE_BY_ID.p10) },
   p11: { _front: () => cellDiamond(PUZZLE_BY_ID.p11) },
   p12: { _front: () => `<circle cx="300" cy="300" r="294" fill="none" stroke="url(#t-gold)" stroke-width="9"/><circle cx="300" cy="300" r="294" fill="none" stroke="${INK}" stroke-width="2.4"/><circle cx="300" cy="300" r="100" fill="none" stroke="url(#t-gold)" stroke-width="5"/>` },

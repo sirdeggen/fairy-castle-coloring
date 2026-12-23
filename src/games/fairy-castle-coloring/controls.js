@@ -108,7 +108,9 @@ export function makeControls(p, api) {
       if (e.topLeft && e.leftRight) evOnce('tones', 'p06.idea'); } };
   }
   if (kind === 'fraction') {
-    const rr = p.ruler || [470, 120, 110, 360]; const [rx, ry, rw, rh] = rr; const horizontal = rw >= rh; const lanes = p.palette; const tot = p.regions.reduce((s, r) => s + r.area, 0);
+    const rr = p.ruler || [470, 120, 110, 360]; const [rx0, ry, rw0, rh] = rr; const horizontal = rw0 >= rh;
+    // a horizontal ruler keeps its left 100 units for each lane's paint swatch and its fraction; the squares start after them
+    const keyW = horizontal ? 100 : 0; const rx = rx0 + keyW; const rw = rw0 - keyW; const lanes = p.palette; const tot = p.regions.reduce((s, r) => s + r.area, 0);
     const laneT = (horizontal ? rh : rw) / lanes.length; const cell = (horizontal ? rw : rh) / tot;
     const g = add(el('g', { class: 'ruler' })); const lane = {};
     g.innerHTML = `<rect x="${rx - 10}" y="${ry - 10}" width="${rw + 20}" height="${rh + 20}" rx="8" fill="url(#t-gold)" stroke="${INK}" stroke-width="3"/><rect x="${rx - 3}" y="${ry - 3}" width="${rw + 6}" height="${rh + 6}" rx="4" fill="#2B1D14" opacity=".85"/>`;
@@ -117,7 +119,8 @@ export function makeControls(p, api) {
       for (let i = 0; i < tot; i++) { const x = horizontal ? rx + i * cell : rx + li * laneT, y = horizontal ? ry + li * laneT : ry + rh - (i + 1) * cell; const sq = el('rect', { x: x + 1, y: y + 1, width: (horizontal ? cell : laneT) - 2, height: (horizontal ? laneT : cell) - 2, rx: 2, fill: '#3A2A1E' }); lg.appendChild(sq); squares.push(sq); }
       const want = (tot * n) / d; const mark = horizontal ? el('path', { d: `M${rx + want * cell} ${ry + li * laneT - 3}V${ry + (li + 1) * laneT + 3}`, stroke: '#F8E7A0', 'stroke-width': 3, 'stroke-dasharray': '4 3' }) : el('path', { d: `M${rx + li * laneT - 3} ${ry + rh - want * cell}H${rx + (li + 1) * laneT + 3}`, stroke: '#F8E7A0', 'stroke-width': 3, 'stroke-dasharray': '4 3' });
       lg.appendChild(mark);
-      const lab = el('text', { x: horizontal ? rx - 4 : rx + li * laneT + laneT / 2, y: horizontal ? ry + li * laneT + laneT / 2 + 6 : ry + rh + 28, 'text-anchor': horizontal ? 'end' : 'middle', 'font-size': 22, fill: '#2B1D14', stroke: '#F8E7A0', 'stroke-width': 4, 'paint-order': 'stroke', style: 'font-family:Andika,sans-serif;font-weight:700' }); lab.textContent = `${n}/${d}`; g.appendChild(lab);
+      const sw = horizontal ? [rx0 + 16, ry + li * laneT + laneT / 2] : [rx + li * laneT + laneT / 2, ry - 20]; g.appendChild(el('circle', { cx: sw[0], cy: sw[1], r: 11, fill: PAINT_HEX[k2], stroke: INK, 'stroke-width': 2.4 }));
+      const lab = el('text', { x: horizontal ? rx0 + 36 : rx + li * laneT + laneT / 2, y: horizontal ? ry + li * laneT + laneT / 2 + 8 : ry + rh + 28, 'text-anchor': horizontal ? 'start' : 'middle', 'font-size': 22, fill: '#2B1D14', stroke: '#F8E7A0', 'stroke-width': 4, 'paint-order': 'stroke', style: 'font-family:Andika,sans-serif;font-weight:700' }); lab.textContent = `${n}/${d}`; g.appendChild(lab);
       const cap = el('path', { d: horizontal ? `M${rx + want * cell + 4} ${ry + li * laneT + 2}h10v${laneT - 4}h-10z` : `M${rx + li * laneT + 2} ${ry + rh - want * cell - 14}h${laneT - 4}v10h-${laneT - 4}z`, fill: 'url(#t-gold)', stroke: INK, 'stroke-width': 1.6, opacity: 0 }); lg.appendChild(cap);
       lane[k2] = { squares, cap, lab };
     });
