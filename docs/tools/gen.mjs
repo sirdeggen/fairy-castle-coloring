@@ -38,12 +38,12 @@ P.push({ id: 'p06', ch: 2, d: 5, title: 'The Lantern in the Shed', idea: 'light 
 
 // ---------- chapter 3: fractions with the four noble paints G L V M (gold, lapis, vermilion, malachite)
 const NOBLE = ['G', 'L', 'V', 'M'];
-P.push({ id: 'p07', ch: 3, d: 4, title: 'Quarters', idea: 'a half is two quarters', kind: 'fraction', board: SQ, palette: ['G', 'L', 'V'], unit: { cols: 2, rows: 2, size: 150, x: 150, y: 150 }, element: 'banner',
+P.push({ id: 'p07', ch: 3, d: 4, title: 'Quarters', idea: 'a half is two quarters', kind: 'fraction', board: SQ, palette: ['G', 'L', 'V'], unit: { cols: 2, rows: 2, size: 150, x: 60, y: 150 }, ruler: [420, 120, 150, 360], element: 'banner',
   demand: { G: [1, 2], L: [1, 4], V: [1, 4] }, regions: [[0, 0], [1, 0], [0, 1], [1, 1]].map(([c, r], i) => ({ id: `q${i}`, area: 1, cells: [[c, r]] })) });
 const arcPts = (cx, cy, R, a0, a1, n = 16) => Array.from({ length: n + 1 }, (_, k) => { const a = a0 + ((a1 - a0) * k) / n; return [r1(cx + R * Math.cos(a)), r1(cy + R * Math.sin(a))]; });
 const wedge = (cx, cy, R, a0, a1) => [[cx, cy], ...arcPts(cx, cy, R, a0, a1)];
 P.push({ id: 'p08', ch: 3, d: 5, title: 'Eighths of the Shield', idea: 'a half is four eighths, a quarter is two', kind: 'fraction', board: SQ, palette: NOBLE, element: 'shield',
-  demand: { G: [1, 2], L: [1, 4], M: [1, 8], V: [1, 8] }, regions: Array.from({ length: 8 }, (_, i) => ({ id: `w${i}`, area: 1, shapes: [poly(wedge(300, 300, 270, -Math.PI / 2 + (i * Math.PI) / 4, -Math.PI / 2 + ((i + 1) * Math.PI) / 4))] })) });
+  demand: { G: [1, 2], L: [1, 4], M: [1, 8], V: [1, 8] }, regions: Array.from({ length: 8 }, (_, i) => ({ id: `w${i}`, area: 1, shapes: [poly(wedge(230, 300, 215, -Math.PI / 2 + (i * Math.PI) / 4, -Math.PI / 2 + ((i + 1) * Math.PI) / 4))] })) });
 // 6x4 ruled banner cut into six pieces of area 8,6,4,3,2,1 (connected), found by search below
 function carve(areas, W, Hh, seed) {
   const R = rng(seed);
@@ -62,7 +62,7 @@ function carve(areas, W, Hh, seed) {
   }
 }
 const pieces9 = carve([8, 6, 4, 3, 2, 1], 6, 4, 11);
-P.push({ id: 'p09', ch: 3, d: 6, title: 'Pieces That Are Not Alike', idea: 'a fraction is an amount of area; a half need not be one piece', kind: 'fraction', board: SQ, palette: NOBLE, unit: { cols: 6, rows: 4, size: 88, x: 36, y: 124 }, element: 'banner',
+P.push({ id: 'p09', ch: 3, d: 6, title: 'Pieces That Are Not Alike', idea: 'a fraction is an amount of area; a half need not be one piece', kind: 'fraction', board: SQ, palette: NOBLE, unit: { cols: 6, rows: 4, size: 88, x: 36, y: 36 }, ruler: [36, 410, 528, 160], element: 'banner',
   demand: { G: [3, 8], L: [1, 3], V: [1, 4], M: [1, 24] }, regions: pieces9.map((cs, i) => ({ id: `s${i}`, area: cs.length, cells: cs })) });
 
 // ---------- chapter 4: symmetry. orbits are the groups of cells that must share one paint.
@@ -78,7 +78,7 @@ P.push({ id: 'p10', ch: 4, d: 5, title: 'Fold the Page', idea: 'a mirror line; t
 const o11 = orbitsOf(8, 8, (c, r) => [[c, r], [7 - c, r], [c, 7 - r], [7 - c, 7 - r]]);
 const col11 = (o) => { const [c, r] = o[0].slice(1).split('r').map(Number); const x = Math.min(c, 7 - c), y = Math.min(r, 7 - r); return ['L', 'V', 'G'][(x * y + x + y) % 3]; };
 P.push({ id: 'p11', ch: 4, d: 6, title: 'Four Folds', idea: 'two mirror lines at once make four copies', kind: 'symmetry', board: SQ, palette: NOBLE, minColours: 4, axis: 'both', element: 'initial',
-  regions: gridRegions(8, 8, 72, 12, 12), orbits: o11, given: reveal(o11, col11, [5, 10], 3) });
+  regions: gridRegions(8, 8, 74, 4, 4), orbits: o11, given: reveal(o11, col11, [5, 10], 3) });
 // rose window: centre disc (id 'hub'), then rings 0..2 of 12 sectors. Turn by 4 sectors (a third of a turn) and flip across the line between sectors 11 and 0.
 const RINGS = [[100, 190], [190, 290]];
 const sectorPts = (cx, cy, r0, r1, a0, a1) => [...arcPts(cx, cy, r1, a0, a1, 10), ...arcPts(cx, cy, r0, a1, a0, 10)];
@@ -92,7 +92,7 @@ P.push({ id: 'p12', ch: 4, d: 7, title: "Mia's Rose Window", idea: 'turning symm
 // ---------- chapter 5: patterns
 const strip = (n, size, x0, y0) => Array.from({ length: n }, (_, i) => ({ id: `b${i}`, shapes: [rect(x0 + i * size, y0, size, size)] }));
 P.push({ id: 'p13', ch: 5, d: 6, title: "Olivia's Border", idea: 'a border repeats one unit; the unit may be found more than one way', kind: 'period', board: SQ, palette: NOBLE, maxUnit: 4, repeats: 2, ring: false, minColours: 3, element: 'border',
-  regions: strip(8, 72, 12, 264), given: { b0: 'G', b2: 'L', b5: 'L', b7: 'M' } });
+  regions: strip(8, 74, 4, 263), given: { b0: 'G', b2: 'L', b5: 'L', b7: 'M' } });
 const frameCells = []; { const W = 6, H = 5; for (let c = 0; c < W; c++) frameCells.push([c, 0]); for (let r = 1; r < H; r++) frameCells.push([W - 1, r]); for (let c = W - 2; c >= 0; c--) frameCells.push([c, H - 1]); for (let r = H - 2; r >= 1; r--) frameCells.push([0, r]); }
 P.push({ id: 'p14', ch: 5, d: 7, title: 'Round the Corners', idea: 'a border that closes on itself needs a unit that fits a whole number of times', kind: 'period', board: SQ, palette: NOBLE, maxUnit: 6, repeats: 3, ring: true, minColours: 3, element: 'border',
   regions: frameCells.map(([c, r], i) => ({ id: `b${i}`, shapes: [rect(26 + c * 92, 66 + r * 92, 92, 92)] })), given: { b0: 'G', b3: 'G', b6: 'G', b10: 'M', b14: 'L', b17: 'L' } });

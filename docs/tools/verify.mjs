@@ -13,8 +13,26 @@ const puzzles = block.split('\n').filter(Boolean).map((l) => JSON.parse(l));
 const out = []; const say = (s) => out.push(s); let bad = 0; const fail = (m) => { bad++; say(`FAIL ${m}`); };
 
 
-// ---- how big is the smallest paintable region on the leaf? Leaf boxes of section 6.5: landscape 584 x 553, portrait 676 x 584 (CSS px at 1024x768 and 768x1024)
-const LEAF = { landscape: [584, 553], portrait: [676, 584] };
+// ---- the desk, as data (CSS px, bottom safe-area 20 px). Section 6.5 quotes these rects. Everything else is derived from them.
+const DESK = {
+  landscape: { W: 1024, H: 768, rects: { home: [24, 16, 84, 100], seals: [692, 12, 304, 100], gilda: [16, 654, 120, 94], audrey: [12, 380, 128, 268], leaf: [150, 116, 584, 544], shelf: [744, 116, 264, 408], shells: [744, 532, 264, 88], next: [744, 656, 264, 84], scroll: [150, 668, 584, 80] } },
+  portrait: { W: 768, H: 1024, rects: { home: [24, 16, 84, 100], gilda: [124, 16, 100, 96], seals: [388, 12, 356, 100], leaf: [46, 116, 676, 552], tray: [262, 676, 440, 136], shells: [262, 816, 264, 84], next: [534, 816, 226, 84], scroll: [262, 904, 498, 100], audrey: [8, 704, 244, 296] } },
+};
+const BOTTOM = 20; const LEAF = {};
+for (const [name, { W, H, rects }] of Object.entries(DESK)) {
+  const names = Object.keys(rects);
+  for (const n of names) { const [x, y, w, h] = rects[n]; if (x < 0 || y < 0 || x + w > W || y + h > H - BOTTOM) fail(`desk ${name}: ${n} leaves the safe area`); }
+  for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) { const [a1, b1, c1, d1] = rects[names[i]], [a2, b2, c2, d2] = rects[names[j]]; if (a1 < a2 + c2 && a2 < a1 + c1 && b1 < b2 + d2 && b2 < b1 + d1) fail(`desk ${name}: ${names[i]} overlaps ${names[j]}`); }
+  if (rects.audrey[3] < 0.25 * H) fail(`desk ${name}: Audrey is under a quarter of the height`);
+  const shelf = rects.shelf || rects.tray; if (shelf[2] < (name === 'landscape' ? 3 : 5) * 88) fail(`desk ${name}: the shelf is too narrow for its pots and name tags`); if (name === 'landscape' && shelf[3] < 3 * 136) fail('desk landscape: three pot rows do not fit'); if (name === 'portrait' && shelf[3] < 136) fail('desk portrait: the tray is too short for a pot and its tag');
+  if (rects.shells[2] < 264) fail(`desk ${name}: three shells do not fit`); if (rects.next[2] < 220 || rects.next[3] < 84) fail(`desk ${name}: Next is too small`); if (rects.scroll[3] < 80) fail(`desk ${name}: the scroll is too short for two lines`);
+  if (name === 'landscape' && rects.seals[2] < 4 * 76) fail('desk landscape: four seals do not fit'); if (name === 'portrait' && rects.seals[2] < 4 * 76) fail('desk portrait: four seals do not fit');
+  LEAF[name] = [rects.leaf[2], rects.leaf[3]];
+}
+say('Desk rectangles (x, y, w, h) checked: no overlaps, inside the safe area, Audrey at least a quarter of the height, pots and shells and seals fit.'); say('');
+for (const [name, { rects, H }] of Object.entries(DESK)) say(`* ${name}: ${Object.entries(rects).map(([k, r]) => `${k} ${r.join(',')}`).join('; ')}; Audrey ${Math.round((100 * rects.audrey[3]) / H)}% of the height; leaf ${rects.leaf[2]} x ${rects.leaf[3]}.`);
+say('');
+// ---- how big is the smallest paintable region on the leaf? The leaf boxes come from the rects above
 const circle = (cx, cy, r, n = 28) => Array.from({ length: n }, (_, k) => [cx + r * Math.cos((6.2832 * k) / n), cy + r * Math.sin((6.2832 * k) / n)]);
 function flatten(d) { const t = d.match(/[MLCZ]|-?\d+\.?\d*/g); const pts = []; let i = 0, cmd = '', x = 0, y = 0; while (i < t.length) { if (/[MLCZ]/.test(t[i])) cmd = t[i++]; if (cmd === 'Z') continue; if (cmd === 'M' || cmd === 'L') { x = +t[i++]; y = +t[i++]; pts.push([x, y]); } else if (cmd === 'C') { const c = [0, 1, 2, 3, 4, 5].map(() => +t[i++]); for (let s = 1; s <= 12; s++) { const u = s / 12, w = 1 - u; pts.push([w ** 3 * x + 3 * w * w * u * c[0] + 3 * w * u * u * c[2] + u ** 3 * c[4], w ** 3 * y + 3 * w * w * u * c[1] + 3 * w * u * u * c[3] + u ** 3 * c[5]]); } x = c[4]; y = c[5]; } } return pts; }
 function polysOf(r, p) { if (r.cells) return r.cells.map(([c, k]) => { const u = p.unit; return [[u.x + c * u.size, u.y + k * u.size], [u.x + (c + 1) * u.size, u.y + k * u.size], [u.x + (c + 1) * u.size, u.y + (k + 1) * u.size], [u.x + c * u.size, u.y + (k + 1) * u.size]]; }); return r.shapes.map((s) => s.t === 'rect' ? [[s.x, s.y], [s.x + s.w, s.y], [s.x + s.w, s.y + s.h], [s.x, s.y + s.h]] : s.t === 'circle' ? circle(s.cx, s.cy, s.r) : s.t === 'ellipse' ? circle(0, 0, 1).map(([a, b]) => [s.cx + a * s.rx, s.cy + b * s.ry]) : s.t === 'poly' ? s.pts : flatten(s.d)); }
@@ -38,6 +56,7 @@ for (const p of puzzles) {
   if (p.kind === 'proper') { paints = chromatic(p); guess = propagationOnly(p) ? 'no' : 'yes'; if (p.id === 'p17' && paints !== 4) fail('p17 must need 4 paints'); if (p.id === 'p16' && paints !== 3) fail('p16 must be 3-colourable'); }
   else if (p.kind === 'match') paints = `${p.pots.length} pots`; else if (p.kind === 'fraction' || p.kind === 'symmetry' || p.kind === 'period') paints = new Set(Object.values(p.solution)).size;
   let note = sizeNote(p);
+  if (p.ruler) { const [rx, ry, rw, rh] = p.ruler; if (rx < 0 || ry < 0 || rx + rw > p.board.w || ry + rh > p.board.h) fail(`${p.id}: the ruler leaves the board`); for (const r of p.regions) for (const poly of polysOf(r, p)) { const xs = poly.map((q) => q[0]), ys = poly.map((q) => q[1]); if (Math.min(...xs) < rx + rw && Math.max(...xs) > rx && Math.min(...ys) < ry + rh && Math.max(...ys) > ry) fail(`${p.id}: the ruler overlaps region ${r.id}`); } note += '; the ruler has its own space'; }
   if (p.id !== 'p01' && s.count < 2) fail(`${p.id}: needs at least 2 solutions`);
   if (p.kind === 'period' && p.maxUnit !== Math.floor(p.regions.length / p.repeats)) fail(`${p.id}: maxUnit must be floor(length / repeats)`);
   if (p.kind === 'proper') { const adj = {}; ids(p).forEach((i) => (adj[i] = [])); p.edges.forEach(([a, b]) => { adj[a].push(b); adj[b].push(a); }); const g = { ...(p.given || {}) }; let stuck = false; const left = { ...(p.supply || {}) }; Object.values(g).forEach((k) => { if (k in left) left[k]--; }); for (const id of ids(p)) { if (g[id]) continue; const used = new Set(adj[id].map((q) => g[q])); const c = p.palette.find((x) => !used.has(x) && !(x in left && left[x] <= 0)); if (c in left) left[c]--; if (!c) { stuck = true; break; } g[id] = c; } note += `; painting in reading order with the first free paint ${stuck ? 'fails' : 'works'}; ${p.regions.length} lands, ${p.edges.length} borders${p.supply ? `; gold for ${p.supply.G} ${p.supply.G === 1 ? 'land' : 'lands'} only` : ''}`; if (p.id === 'p16' && !stuck) fail('p16: greedy must fail'); }
