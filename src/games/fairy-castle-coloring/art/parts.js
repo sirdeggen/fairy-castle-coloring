@@ -84,7 +84,7 @@ export function castle(x, y, s = 1, { lit = true } = {}) {
   return g + '</g>';
 }
 /** The frame of every picture: lapis margin, a gold fillet, a malachite vine with berries and four gold roundels. */
-export function frame(W, H, { inset = 0, band = 20 } = {}) {
+export function frame(W, H, { inset = 0, band = 20, marg = { snail: 0.58, rabbit: 0.4, bird: 0.58 } } = {}) {
   const b = bleedRect(W, H); let s = '';
   // lapis leather outside the box
   s += `<path d="M${f1(b.x)} ${f1(b.y)}H${f1(b.x + b.w)}V${f1(b.y + b.h)}H${f1(b.x)}ZM0 0V${H}H${W}V0Z" fill="url(#t-lapis)" fill-rule="evenodd"/>`;
@@ -96,16 +96,17 @@ export function frame(W, H, { inset = 0, band = 20 } = {}) {
   const fillet = (m) => `<rect x="${inset + m}" y="${inset + m}" width="${W - 2 * (inset + m)}" height="${H - 2 * (inset + m)}" fill="none" stroke="url(#t-gold)" stroke-width="3"/><rect x="${inset + m}" y="${inset + m}" width="${W - 2 * (inset + m)}" height="${H - 2 * (inset + m)}" fill="none" stroke="${INK}" stroke-width="1" opacity=".6" transform="translate(.8 .8)"/>`;
   s += fillet(0) + fillet(band);
   for (const [x, y] of [[inset + 14, inset + 14], [W - inset - 14, inset + 14], [inset + 14, H - inset - 14], [W - inset - 14, H - inset - 14]]) s += `<circle cx="${x}" cy="${y}" r="22" fill="url(#t-gold)" stroke="${INK}" stroke-width="2.4"/><circle cx="${x}" cy="${y}" r="16" fill="none" stroke="rgba(90,58,10,.6)" stroke-width="2"/><circle cx="${x}" cy="${y}" r="7.5" fill="#D9381E" stroke="${INK}" stroke-width="1.8"/><circle cx="${x - 2}" cy="${y - 2}" r="2.2" fill="#fff" opacity=".7"/>`;
-  s += marginalia(W, H);
+  s += marginalia(W, H, marg);
   return s;
 }
 /** The creatures of the margin, small enough to live on the border: a snail on the left, a rabbit peeking from the right, a bird on top. */
-function marginalia(W, H) {
+/** marg: fractions saying where each creature sits (snail up the left rule, rabbit from the right rule, bird on the top rule); null leaves it out. */
+function marginalia(W, H, marg) {
   const snail = (x, y) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(-90)"><path d="M-14 8C-16 2 -10 -2 0 -2H12C16 -2 18 2 16 6C16 10 12 10 8 10H-12C-13 10 -14 9 -14 8Z" fill="#9DB39A" stroke="${INK}" stroke-width="1.8"/><circle cx="-2" cy="-4" r="10" fill="url(#t-gold)" stroke="${INK}" stroke-width="1.8"/><path d="M-2 -4m-2 0a2 2 0 1 1 4 0a5 5 0 1 1 -8 0a8 8 0 1 1 12 0" fill="none" stroke="#1F3FA8" stroke-width="2"/><path d="M14 0C16 -6 18 -9 19 -11M11 -1C12 -7 12 -10 12 -12" stroke="${INK}" stroke-width="1.6" fill="none"/><circle cx="19" cy="-11" r="2.2" fill="#fff" stroke="${INK}" stroke-width="1.2"/><circle cx="12" cy="-12" r="2.2" fill="#fff" stroke="${INK}" stroke-width="1.2"/></g>`;
   const rabbit = (x, y) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(90)"><path d="M-6 -4C-9 -22 -6 -34 -1 -34C4 -32 3 -18 2 -4Z" fill="#F2EEE8" stroke="${INK}" stroke-width="1.8"/><path d="M4 -4C6 -20 11 -30 15 -28C19 -24 14 -12 10 -3Z" fill="#F2EEE8" stroke="${INK}" stroke-width="1.8"/><path d="M-3 -8C-4 -18 -3 -26 -1 -28" stroke="#F2B5B0" stroke-width="2.4" fill="none"/><circle cx="3" cy="4" r="13" fill="#F2EEE8" stroke="${INK}" stroke-width="2"/><circle cx="-2" cy="2" r="2.2" fill="${INK}"/><circle cx="8" cy="2" r="2.2" fill="${INK}"/><ellipse cx="3" cy="8" rx="2.6" ry="2" fill="#F2A0A4" stroke="${INK}" stroke-width="1"/></g>`;
   const bird = (x, y) => `<g transform="translate(${f1(x)} ${f1(y)})"><path d="M-14 -2C-14 -14 2 -18 10 -10C14 -6 12 2 4 4L-12 4Z" fill="#D9381E" stroke="${INK}" stroke-width="1.8"/><path d="M-12 0L-26 -8L-22 4Z" fill="#1F3FA8" stroke="${INK}" stroke-width="1.6"/><path d="M10 -9L18 -6L10 -3Z" fill="#E3AC1E" stroke="${INK}" stroke-width="1.2"/><circle cx="6" cy="-8" r="1.8" fill="${INK}"/><path d="M-4 4V9M2 4V9" stroke="${INK}" stroke-width="1.6"/><path d="M-8 -6C-4 -2 2 -2 4 -6" fill="none" stroke="#F8E7A0" stroke-width="1.6"/></g>`;
   const big = (g, k) => g.replace('<g transform="translate(', `<g transform="scale(${k}) translate(`).replace(/translate\(([-\d.]+) ([-\d.]+)\)/, (m, x, y) => `translate(${f1(x / k)} ${f1(y / k)})`);
-  return big(snail(46, H * 0.58), 1.7) + big(rabbit(W - 46, H * 0.4), 1.7) + big(bird(W * 0.58, 40), 1.5);
+  return (marg.snail != null ? big(snail(46, H * marg.snail), 1.7) : '') + (marg.rabbit != null ? big(rabbit(W - 46, H * marg.rabbit), 1.7) : '') + (marg.bird != null ? big(bird(W * marg.bird, 40), 1.5) : '');
 }
 /** The clip that keeps the picture inside the frame: use as <g clip-path="url(#box)"> */
 export const boxClip = (W, H) => `<clipPath id="box"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath>`;

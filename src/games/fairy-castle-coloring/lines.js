@@ -208,7 +208,7 @@ export const LINES = {
   "f.shell.2": {"who":"narrator","text":"It paints like ink. Leaf gold is laid on and polished.","when":"gold pot card"},
   "bk.cover": {"who":"-","text":"The Book of Larkspur Hill","when":"cover lettering"},
   "bk.colophon": {"who":"-","text":"Made by Audrey, and given away.","when":"colophon lettering"},
-  "bk.c1": {"who":"-","text":"The scriptorium, at dawn","when":"chapter card subtitle; page caption"},
+  "bk.c1": {"who":"-","text":"The hill, at dawn","when":"chapter card subtitle; page caption"},
   "bk.c2": {"who":"-","text":"The rain garden, in the afternoon","when":"chapter card subtitle; page caption"},
   "bk.c3": {"who":"-","text":"The gatehouse, at noon","when":"chapter card subtitle; page caption"},
   "bk.c4": {"who":"-","text":"The chapel, in late light","when":"chapter card subtitle; page caption"},

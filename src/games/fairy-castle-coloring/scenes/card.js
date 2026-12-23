@@ -10,14 +10,23 @@ const initialHtml = (txt, x, y) => `<svg class="initial" style="position:absolut
 export function show(ctx, { chapter = 1 } = {}) {
   const n = Math.min(6, chapter); const C = chapterOf(n); const { box, save, portrait } = ctx;
   ctx.at('card', n); ctx.backdrop(`view${n}`); ctx.score.event('chapter');
-  // the title hangs in the top quarter on two cords, so the place itself stays clear
-  const rib = portrait ? 'left:46px;top:132px;width:676px;height:112px' : 'left:250px;top:112px;width:650px;height:112px';
-  const sub = portrait ? 'left:150px;top:256px;width:468px' : 'left:360px;top:236px;width:440px';
-  const R = ['I', 'II', 'III', 'IV', 'V', 'VI'][n - 1]; const cap = portrait ? [78, 246] : [286, 226];
-  box.innerHTML = `<div class="ribbon" style="${rib}">${ribbonHtml(LINES[`t.c${n}`].text, portrait ? 676 : 650)}</div><div class="subtab" style="${sub}"><span>${LINES[`bk.c${n}`].text}</span></div>${initialHtml(R, cap[0], cap[1])}`
-    + placed(ctx, 'person', 'audrey', 'idle', portrait ? 0.17 : 0.14, portrait ? 0.96 : 0.855, portrait ? 0.34 : 0.42)
-    + placed(ctx, 'person', C.person, 'idle', portrait ? 0.78 : 0.84, portrait ? 0.79 : 0.855, portrait ? 0.27 : 0.36)
-    + placed(ctx, 'pip', 'pip', 'idle', portrait ? 0.4 : 0.27, portrait ? 0.79 : 0.855, 0.14)
+  // the title hangs at the very top, small, so the place itself stays clear; the sub-plaque and numeral sit under it
+  const rib = portrait ? 'left:46px;top:128px;width:676px;height:100px' : 'left:150px;top:14px;width:690px;height:100px';
+  const sub = portrait ? 'left:222px;top:234px;width:380px' : 'left:352px;top:112px;width:340px';
+  const R = ['I', 'II', 'III', 'IV', 'V', 'VI'][n - 1]; const cap = portrait ? [140, 226] : [264, 100];
+  // each chapter stages its two people differently: pose, side and depth (the second is smaller when farther back); Pip waits only in the first
+  const V = [
+    { a: ['gaze', 0.14, 0.855, 0.42], b: ['point', 0.85, 0.855, 0.36], pip: [0.3, 0.855] },
+    { a: ['thinking', 0.2, 0.86, 0.4], b: ['waving', 0.8, 0.84, 0.35] },
+    { a: ['point', 0.84, 0.86, 0.42], b: ['idle', 0.25, 0.8, 0.3] },
+    { a: ['gaze', 0.12, 0.855, 0.42], b: ['idle', 0.8, 0.855, 0.37] },
+    { a: ['offer', 0.3, 0.86, 0.4], b: ['working', 0.7, 0.84, 0.34] },
+    { a: ['waving', 0.17, 0.855, 0.42], b: ['pointing', 0.86, 0.855, 0.36] },
+  ][n - 1];
+  const P = (arr, id, shift = 0) => placed(ctx, 'person', id, arr[0], portrait ? Math.min(0.9, Math.max(0.14, arr[1] + shift)) : arr[1], portrait ? arr[2] - 0.06 + (arr[3] < 0.4 ? 0.03 : 0) : arr[2], portrait ? arr[3] * 0.82 : arr[3]);
+  box.innerHTML = `<div class="ribbon" style="${rib}">${ribbonHtml(LINES[`t.c${n}`].text, portrait ? 676 : 690)}</div><div class="subtab" style="${sub}"><span>${LINES[`bk.c${n}`].text}</span></div>${initialHtml(R, cap[0], cap[1])}`
+    + P(V.a, 'audrey') + P(V.b, C.person)
+    + (V.pip ? placed(ctx, 'pip', 'pip', 'idle', portrait ? 0.42 : V.pip[0], portrait ? 0.8 : V.pip[1], 0.14) : '')
     + footer(ctx);
   ctx.fx(n);
   ctx.chrome({ home: true, sound: true, voice: true });

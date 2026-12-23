@@ -364,7 +364,7 @@ The table below is the complete spoken and shown text of the game. Every line is
 | f.shell.2 | narrator | It paints like ink. Leaf gold is laid on and polished. | gold pot card |
 | bk.cover | - | The Book of Larkspur Hill | cover lettering |
 | bk.colophon | - | Made by Audrey, and given away. | colophon lettering |
-| bk.c1 | - | The scriptorium, at dawn | chapter card subtitle; page caption |
+| bk.c1 | - | The hill, at dawn | chapter card subtitle; page caption |
 | bk.c2 | - | The rain garden, in the afternoon | chapter card subtitle; page caption |
 | bk.c3 | - | The gatehouse, at noon | chapter card subtitle; page caption |
 | bk.c4 | - | The chapel, in late light | chapter card subtitle; page caption |

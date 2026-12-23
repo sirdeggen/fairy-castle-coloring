@@ -46,7 +46,7 @@ function title(W, H, portrait) {
   s += hill(fg, b.y + b.h, { base: '#145A3A', shade: 'g-fg', alpha: 0.16 });
   s += tufts(b.x, b.x + b.w, hz + 70, b.y + b.h - 30, portrait ? 150 : 170, 51) + flowers(b.x, b.x + b.w, (portrait ? 720 : 650), b.y + b.h - 60, portrait ? 60 : 70, 31);
   s += [[portrait ? 30 : 40, portrait ? 840 : 660, 0.9, 41], [portrait ? 730 : 990, portrait ? 760 : 640, 1, 42]].map(([x, y, k, sd]) => tree(x, y, k, sd, true)).join('');
-  s += `</g>` + frame(W, H);
+  s += `</g>` + frame(W, H, { marg: { snail: null, rabbit: null, bird: portrait ? 0.5 : 0.58 } }); // the title has its own snail, bunny and bird
   s += grainOverlay(W, H, 0.28);
   const defs = bandFill('g-horizon', 'rgba(255,200,102,0)', 'rgba(255,200,102,.35)') + bandFill('g-far', 'rgba(255,200,230,.28)', 'rgba(60,40,120,.45)') + bandFill('g-mid', 'rgba(247,185,138,.2)', 'rgba(8,60,40,.55)') + bandFill('g-hill', 'rgba(255,214,140,.38)', 'rgba(8,60,40,.45)') + bandFill('g-fg', 'rgba(255,240,170,.1)', 'rgba(5,40,28,.62)');
   return doc(W, H, s, defs);
