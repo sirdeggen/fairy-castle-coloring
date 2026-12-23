@@ -117,8 +117,8 @@ Four full-screen illustrated panels, each with a Next plaque (84 px) and a Skip 
 2. **Arrival**: the person arrives or is found, asks for a page (`cN.intro1`, `cN.intro2`).
 3. **Ritual** (only when a new pigment arrives, first time only, skippable): grind, beat gold, or catch soot (section 3.8).
 4. **Three puzzles**. Each puzzle has an ask line, a few event lines that fire once, and a done line. Each puzzle makes one *element* of the page (a border, an initial, a miniature, a banner, a shield, a window, a floor, a map). The element is kept exactly as she painted it.
-5. **Gift scene**: Pip carries the page to the person, the person speaks, the page is bound into the book with "For <name>" lettered on it.
-6. **Choice** (chapters 2, 3 and 5 only): a real, safe choice (section 2.5).
+5. **Choice** (chapters 2, 3 and 5 only): a real, safe choice (section 2.5). `spill` comes in the middle of chapter 2, straight after p05, before p06; `gold` comes after p09 and `smudge` after p15, both before the gift, because the gift scene shows their result.
+6. **Gift scene**: Pip carries the page to the person, the person speaks (the line depends on the choice), the page is bound into the book with "For <name>" lettered on it.
 7. **Resting scene**: quiet picture of the finished page on the lectern, the person, Gilda and Pip. Three equal plaques: **Stay and look**, **Next chapter**, **Free play**. Nothing starts by itself.
 
 ### 2.4 How the virtue shows in play
@@ -135,8 +135,10 @@ Equal-weight picture plaques, each with a voiced question. Either answer is kind
 | Id | After | Question | A | B | World shows | Mend |
 |---|---|---|---|---|---|---|
 | `spill` | p05 | Pip spilled the ochre. | **Help Pip**: sweep the yellow powder back into the pot with a finger (8 s, tactile). | **Paint on**: Pip scoops it alone while she works. | Helped: a marginal drawing of Audrey and Pip scooping together appears in Bella's page. Left: Pip's yellow paw prints cross the margin of Bella's page. | In the Book, tap the paw prints: Audrey says thank you, the prints turn into the helping drawing. |
-| `gold` | p09 | Gold enough for one: Daddy's banner or the book's cover? | **Gild the banner** | **Gild the cover** | Banner: Daddy's page has a gold banner. Cover: the cover is gold and Daddy's banner is plain yellow. | From chapter 5 on, Gilda finds one more leaf: in the Book, tap the plain banner and gild it. |
+| `gold` | p09, before the gift | One leaf of gold leaf is left. The gate banner is p09's banner. Gild the banner or the book's cover? | **Gild the banner** | **Gild the cover** | Banner: Daddy's p09 banner is laid with leaf gold (gold tile, relief, glint) and the cover is lapis with plain ochre lettering and a small gold corner. Cover: the cover is full leaf gold and Daddy's p09 banner keeps its shell-gold paint, plain yellow. | From chapter 5 on, Gilda finds one more leaf: in the Book, tap the plain banner and gild it. |
 | `smudge` | p15 | Her thumb smudged one corner of Olivia's page. | **Mend it**: tap the smudge, a tiny gold flower grows over it. | **Leave it** | Mended: gold flower in the corner. Left: the smudge stays, a small thumb mark. | In the Book, tap the smudge any time and mend it. |
+
+**Which gold is which.** Inside puzzles gold means *shell gold*, powdered gold painted like ink (the scraps left from beating the leaf, line `c3.rit5`): a warm, flat `#D9A93A` with a soft sheen gradient and no seams, no relief and no glint. *Leaf gold* (the baked gold tile with seams, relief and the moving glint) appears only in scenery and ornament (frames, initials, seals, the banner pole) and in the one thing she gilds in the `gold` choice. So the p07, p08 and p09 gold regions are shell gold when she paints them, and the gate banner (p09) turns to leaf gold only if she gilds it. In the Book Daddy's page shows p07 and p08 as painted and p09 in whichever state the choice left it.
 
 Each choice is stored in `choices` (section 8). The choice plaques are at least 84 px high, side by side (landscape) or stacked (portrait).
 
@@ -230,6 +232,7 @@ The table below is the complete spoken and shown text of the game. Every line is
 | p09.ask | daddy | Gold three eighths. Blue one third. Red one quarter. One square green. | p09 start |
 | p09.tip | narrator | Count the squares. A half need not be one piece. | p09 start, after the ask |
 | p09.done | narrator | Every piece has found its paint. | p09 settled |
+| c3.q0 | narrator | The gate banner is ready. So is one leaf of gold. | choice gold, before the question |
 | c3.q | narrator | Gold enough for one. Daddy's banner, or the book's cover? | choice gold |
 | c3.gave | narrator | The gate banner shone in the sun. | gold, banner |
 | c3.kept | narrator | The cover shone. The banner stayed plain yellow. | gold, cover |
@@ -450,7 +453,7 @@ Drops are drawn as 14 px round beads that settle into a soft swirl; the pool col
 5. **Tap a painted region with an empty brush**: lifts a sample, loading the brush and copying the recipe into the active shell if it is empty ("take a little of this").
 6. **Generous targets**: a region takes a tap if the finger is within 14 px of it (magnet via `geometry.regionAt`). Small regions get an invisible hit circle of at least 40 px radius in board units scaled to the screen.
 
-For ready-paint puzzles (chapters 3 to 6) there are no shells: pots hold the four noble paints and tap pot, tap region (or drag) paints. In p18 the gold pot is a small bowl that visibly empties.
+For ready-paint puzzles (chapters 3 to 6) there are no shells: pots hold the noble paints that puzzle uses (gold there is shell gold, section 2.5) and tap pot, tap region (or drag) paints. In p17 and p18 the gold pot is a small bowl that visibly empties.
 
 ### 3.4 Feedback
 
@@ -669,7 +672,7 @@ Produced by `node docs/tools/verify.mjs --write`, which reads the block above. "
 | p17 | proper | 9 | 12 | 4 | yes | yes | ok, worst 13 steps, 39 lifts | smallest region m0: 85 px landscape, 99 px portrait; painting in reading order with the first free paint fails; 12 lands, 24 borders; gold for 1 land only |
 | p18 | proper | 10 | 7 | 4 | yes | yes | ok, worst 13 steps, 39 lifts | smallest region m0: 82 px landscape, 95 px portrait; painting in reading order with the first free paint fails; 16 lands, 33 borders; gold for 3 lands only |
 
-Lines: 219. Longest: pr.7 with 12 words ("I am Gilda. I live in the margin of the first page.").
+Lines: 220. Longest: pr.7 with 12 words ("I am Gilda. I live in the margin of the first page.").
 Speakers: narrator, mommy, hugh, bella, daddy, mia, olivia, luke, tristan.
 Result: all checks pass.
 <!-- verify:end -->
@@ -702,7 +705,7 @@ The Book is the thing she builds. It is a real bound book she can open at any ti
 | 5 Olivia | p15 The Honeycomb Floor | p13 Olivia's Border | p14 Round the Corners |
 | 6 Luke | p18 Luke's Night Map | p16 Nine Fields, Three Paints | p17 The Priory Ring |
 
-* **The cover.** Lapis leather (lapis tile), a gold-leaf border, a gold title lettered "The Book of Larkspur Hill", clasps in gold. If the `gold` choice was "banner", the cover is lapis with plain ochre lettering and a gold corner only; if "cover" (or mended later), the full gold cover. Daddy's page shows the banner as p07 painted by her: gold only if she gilded it.
+* **The cover.** Lapis leather (lapis tile) and clasps. If the `gold` choice was `cover` (or the banner was mended and so the cover was not given up), the border and the title `bk.cover` are laid in leaf gold; if `banner`, the title is plain ochre paint and only one corner roundel is leaf gold. On Daddy's page the p09 banner is in leaf gold only if she gilded it (`gold` is `banner` or `mended`).
 * **The colophon** (only after the epilogue): a vellum page lettered "Made by Audrey, and given away." with Gilda, Pip, and a small gold seal. It is the last page; nothing is counted or graded.
 * **Visiting.** Tap the right or left edge (84 px wide seals "Next page" and "Back") or drag a page corner: the page turns (section 6.9). A strip of page tabs along the bottom (each at least 64 px, a tiny gold initial) jumps to a page. Tap an element: the person says their gift line again (`cN.<person>`). Seals that appear on a page when relevant: **Thank Pip** (`spill` left), **Gild the banner** (`gold` cover, from chapter 5 on, line `c3.mend`), **Mend the smudge** (`smudge` left). Each mends with a small gesture and the matching line.
 * **Home** and **Free play** seals are on the Book too. The Book never starts anything on its own.
@@ -786,7 +789,8 @@ Type scale: title 72 (banner), chapter card 56, plaque words 28, story and instr
 * **Gouache fill.** A region is its colour, plus 12 seeded curved streaks (width 3 to 7 units, alpha 0.10 to 0.18, plus or minus 6% lightness) clipped to it and following its long axis, plus the global grain overlay. Edge pooling: an inner stroke of the deeper tone, 3 units wide, alpha 0.35, clipped. Streaks are baked per region into the region's paint group when it settles and not redrawn.
 * **Bloom.** On painting, the paint is a circle growing from the touch point inside the region's clip: radius from 0 to the region's farthest point over 450 ms (ease-out), then swapped for the full shape. One element animates, only `r`.
 * **Gold relief.** Any gold shape: the gold tile, then a 1.4 px stroke `rgba(90,58,10,0.55)` offset (+1, +1), and a 1 px stroke `rgba(255,243,176,0.8)` offset (-1, -1), so it reads as raised leaf.
-* **The glint (gold catches light).** One scene-size mask canvas holds every gold shape in white (re-made when the scene or size changes). Every frame at 30 fps: draw a 160 px wide soft diagonal band (`rgba(255,250,220,0.6)` centre, transparent edges, slanted by -0.5) at `x(t)` on a scratch canvas, `destination-in` the mask, and draw the scratch onto the glint canvas that sits over the scene. `x(t)` sweeps across in 5 s, then rests 7 s, so there is a calm moment. The band also nudges toward the finger (plus or minus 30 px) so the gold seems to answer touch. Paused when the page is hidden; with reduced motion the band rests in a fixed place.
+* **The glint (gold catches light), leaf gold only.** One scene-size mask canvas holds every gold shape in white (re-made when the scene or size changes). Every frame at 30 fps: draw a 160 px wide soft diagonal band (`rgba(255,250,220,0.6)` centre, transparent edges, slanted by -0.5) at `x(t)` on a scratch canvas, `destination-in` the mask, and draw the scratch onto the glint canvas that sits over the scene. `x(t)` sweeps across in 5 s, then rests 7 s, so there is a calm moment. The band also nudges toward the finger (plus or minus 30 px) so the gold seems to answer touch. Paused when the page is hidden; with reduced motion the band rests in a fixed place.
+* **Shell gold** (the gold of puzzles): fill `#D9A93A` with a soft vertical sheen from `#E6BC52` to `#C9972C`, the gouache streaks and grain; no seams, no relief, no glint.
 * **Lapis and malachite fills** in scene art (roofs, hills, cover) use their tiles as `createPattern`/`<pattern>` fills with a deep-tone keyline.
 * **Light.** Each scene has one named light source with a colour. Light is two static layers: a radial warm gradient (`screen` blend) around the source, and long soft shadows as baked gradient shapes. A candle or fire flickers by changing the opacity of the glow layer by plus or minus 6% (value noise at 7 Hz); nothing else changes. Light shafts (chapel, window) are baked translucent trapezoids; dust motes are at most 24 particles on the particle canvas, drifting slowly through the shaft.
 * **Atmosphere.** Mist, rain, snow, frost: baked layers moved by transforms (mist: two wide translucent bands drifting 4 px/s; rain: 30 diagonal streaks `rgba(159,176,184,0.35)` on a 1.2 px line, a looping transform of 600 ms per tile height; snow: at most 40 flakes on the particle canvas; frost: static hairlines).
