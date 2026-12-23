@@ -33,8 +33,8 @@ export function pageHtml(save, n) {
 }
 /** The cover: lapis leather with clasps; the title is leaf gold only if the gold went to the cover. */
 export function coverHtml(save) {
-  const gold = ['cover', 'mended'].includes(save.choices.gold) || save.choices.gold === 'mended';
-  const leafCover = save.choices.gold === 'cover'; void gold;
+  // she gilded the cover, or she gilded the banner later with a second leaf and so never gave the cover up
+  const leafCover = ['cover', 'mended'].includes(save.choices.gold);
   const title = LINES['bk.cover'].text;
   return `<div class="bpage cover${leafCover ? ' gilded' : ''}" data-page="cover"><div class="bp-el" style="left:0;top:0;width:600px;height:800px"><svg viewBox="0 0 600 800" width="100%" height="100%" aria-hidden="true"><rect width="600" height="800" rx="10" fill="url(#t-lapis)" stroke="${INK}" stroke-width="5"/><rect x="26" y="26" width="548" height="748" rx="6" fill="none" stroke="${leafCover ? 'url(#t-gold)' : '#E3AC1E'}" stroke-width="${leafCover ? 12 : 6}"/><rect x="48" y="48" width="504" height="704" fill="none" stroke="${INK}" stroke-width="2" opacity=".7"/>${[[48, 48], [552, 48], [48, 752], [552, 752]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="30" fill="url(#t-gold)" stroke="${INK}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="10" fill="#D9381E" stroke="${INK}" stroke-width="2"/>`).join('')}<path d="M300 90L330 150L300 210L270 150Z" fill="${leafCover ? 'url(#t-gold)' : 'none'}" stroke="${leafCover ? INK : '#E3AC1E'}" stroke-width="3"/><circle cx="300" cy="440" r="140" fill="none" stroke="${leafCover ? 'url(#t-gold)' : '#E3AC1E'}" stroke-width="${leafCover ? 8 : 4}"/><path d="M200 700H400" stroke="${leafCover ? 'url(#t-gold)' : '#E3AC1E'}" stroke-width="6"/><g transform="translate(300 440)" stroke="${INK}" stroke-width="3" fill="${leafCover ? 'url(#t-gold)' : '#E3AC1E'}"><path d="M-50 60V-10L-30 -40V-10H-14V-60L0 -80L14 -60V-10H30V-40L50 -10V60Z"/></g>
 <rect x="580" y="340" width="26" height="120" rx="6" fill="url(#t-gold)" stroke="${INK}" stroke-width="3"/></svg></div>
