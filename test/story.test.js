@@ -58,5 +58,5 @@ test('a retry in progress on a finished puzzle resumes on that desk, and leaving
 test('the first idle wiggle comes 25 s after the last touch, even in the first minute of a session', () => {
   assert.equal(wiggleDue(20000, 0, -Infinity), false); assert.equal(wiggleDue(26000, 0, -Infinity), true);
   assert.equal(wiggleDue(26000, 0, 0), false, 'the old start value of 0 made the first wiggle wait for 60 s of page time');
-  assert.equal(wiggleDue(90000, 30000, 26000), false); assert.equal(wiggleDue(95000, 30000, 26000), true); assert.equal(wiggleDue(95000, 30000, 26000, true), false);
+  assert.equal(wiggleDue(80000, 30000, 26000), false); assert.equal(wiggleDue(90000, 30000, 26000), true); assert.equal(wiggleDue(90000, 30000, 26000, true), false);
 });
