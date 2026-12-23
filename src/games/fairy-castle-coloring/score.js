@@ -45,10 +45,11 @@ export function createScore(audio, settings) {
     event(name, arg) { const fn = EVENTS[name]; if (fn) mix((c, d, t) => fn(c, d, t, arg)); },
     /** Speak a line of the story table. The text is always shown by the caller. */
     say(id, { force = false } = {}) {
-      const l = LINES[id]; if (!l || l.who === '-' || !settings.voice) return l;
-      if (!force && last === id) return l; last = id;
-      try { voice.speak(l.text, { who: l.who }); } catch { /* a voice must not break a tap */ }
-      return l;
+      const l = LINES[id]; const none = Promise.resolve();
+      if (!l || l.who === '-' || !settings.voice) return { line: l, done: none };
+      if (!force && last === id) return { line: l, done: none }; last = id;
+      let done = none; try { done = Promise.resolve(voice.speak(l.text, { who: l.who })).catch(() => {}); } catch { /* a voice must not break a tap */ }
+      return { line: l, done };
     },
     prepare(ids) { try { for (const id of ids) { const l = LINES[id]; if (l && l.who !== '-') voice.prepare([l.text], { who: l.who }); } } catch { /* optional */ } },
     cancel() { last = ''; try { voice.cancel(); } catch { /* ignore */ } },

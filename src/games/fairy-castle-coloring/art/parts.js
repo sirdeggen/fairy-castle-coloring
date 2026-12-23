@@ -88,15 +88,7 @@ export function frame(W, H, { inset = 0, band = 20 } = {}) {
   const b = bleedRect(W, H); let s = '';
   // lapis leather outside the box
   s += `<path d="M${f1(b.x)} ${f1(b.y)}H${f1(b.x + b.w)}V${f1(b.y + b.h)}H${f1(b.x)}ZM0 0V${H}H${W}V0Z" fill="url(#t-lapis)" fill-rule="evenodd"/>`;
-  // vine band along the four sides
-  const vine = (x0, y0, x1, y1) => {
-    const len = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / len, uy = (y1 - y0) / len, nx = -uy, ny = ux; const pts = []; const n = Math.floor(len / 6);
-    for (let i = 0; i <= n; i++) { const t = (i / n) * len, w = Math.sin((t / 90) * Math.PI * 2) * 6; pts.push([x0 + ux * t + nx * w, y0 + uy * t + ny * w]); }
-    let d = `M${pts.map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L')}`; let o = `<path d="${d}" fill="none" stroke="#0E3B27" stroke-width="5.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#2E8B5B" stroke-width="3.4" stroke-linecap="round"/>`;
-    for (let t = 30, k = 0; t < len - 20; t += 45, k++) { const w = Math.sin((t / 90) * Math.PI * 2) * 6, px = x0 + ux * t + nx * w, py = y0 + uy * t + ny * w, side = k % 2 ? 1 : -1; const lx = px + nx * side * 9 + ux * 5, ly = py + ny * side * 9 + uy * 5; o += `<path d="M${f1(px)} ${f1(py)}Q${f1(px + nx * side * 5 + ux * 9)} ${f1(py + ny * side * 5 + uy * 9)} ${f1(lx + ux * 6)} ${f1(ly + uy * 6)}Q${f1(px + nx * side * 11 - ux * 1)} ${f1(py + ny * side * 11 - uy * 1)} ${f1(px)} ${f1(py)}Z" fill="#62B98B" stroke="${INK}" stroke-width="1.2"/>`; }
-    for (let t = 27; t < len - 20; t += 54) { const w = Math.sin((t / 90) * Math.PI * 2) * 6, px = x0 + ux * t + nx * w, py = y0 + uy * t + ny * w; o += `<circle cx="${f1(px)}" cy="${f1(py)}" r="3.6" fill="url(#t-gold)" stroke="${INK}" stroke-width="1.2"/>`; }
-    return o;
-  };
+  const vine = vineLine;
   const c = band / 2 + inset;
   s += `<rect x="${inset}" y="${inset}" width="${W - 2 * inset}" height="${H - 2 * inset}" fill="none" stroke="#0E1F5C" stroke-width="${band}"/>`;
   s += `<rect x="${inset}" y="${inset}" width="${W - 2 * inset}" height="${H - 2 * inset}" fill="none" stroke="url(#t-lapis)" stroke-width="${band - 2}"/>`;
@@ -113,4 +105,27 @@ export function mist(x0, x1, y, seed, color = '#F7DDE0', o = 0.5) {
   const R = mulberry(seed); let s = '';
   for (let i = 0; i < 4; i++) { const cx = x0 + R() * (x1 - x0), w = 160 + R() * 200, yy = y + (R() - 0.5) * 30; s += `<ellipse cx="${f1(cx)}" cy="${f1(yy)}" rx="${f1(w)}" ry="${f1(14 + R() * 12)}" fill="${color}" opacity="${f1(o * (0.5 + R() * 0.5))}"/>`; }
   return s;
+}
+
+/** A malachite vine with leaves and gold berries along a straight line. */
+export function vineLine(x0, y0, x1, y1) {
+  const len = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / len, uy = (y1 - y0) / len, nx = -uy, ny = ux; const pts = []; const n = Math.floor(len / 6);
+  for (let i = 0; i <= n; i++) { const t = (i / n) * len, w = Math.sin((t / 90) * Math.PI * 2) * 6; pts.push([x0 + ux * t + nx * w, y0 + uy * t + ny * w]); }
+  const d = `M${pts.map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L')}`; let o = `<path d="${d}" fill="none" stroke="#0E3B27" stroke-width="5.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#2E8B5B" stroke-width="3.4" stroke-linecap="round"/>`;
+  for (let t = 30, k = 0; t < len - 20; t += 45, k++) { const w = Math.sin((t / 90) * Math.PI * 2) * 6, px = x0 + ux * t + nx * w, py = y0 + uy * t + ny * w, side = k % 2 ? 1 : -1; const lx = px + nx * side * 9 + ux * 5, ly = py + ny * side * 9 + uy * 5; o += `<path d="M${f1(px)} ${f1(py)}Q${f1(px + nx * side * 5 + ux * 9)} ${f1(py + ny * side * 5 + uy * 9)} ${f1(lx + ux * 6)} ${f1(ly + uy * 6)}Q${f1(px + nx * side * 11 - ux * 1)} ${f1(py + ny * side * 11 - uy * 1)} ${f1(px)} ${f1(py)}Z" fill="#62B98B" stroke="${INK}" stroke-width="1.2"/>`; }
+  for (let t = 27; t < len - 20; t += 54) { const w = Math.sin((t / 90) * Math.PI * 2) * 6, px = x0 + ux * t + nx * w, py = y0 + uy * t + ny * w; o += `<circle cx="${f1(px)}" cy="${f1(py)}" r="3.6" fill="url(#t-gold)" stroke="${INK}" stroke-width="1.2"/>`; }
+  return o;
+}
+/** The vellum leaf with its vine border: gold fillets, a lapis band with the vine, four roundels with vermilion jewels. */
+export function leafFrame(w, h) {
+  const band = 18;
+  let s = `<rect x="4" y="8" width="${w - 8}" height="${h - 8}" rx="6" fill="#0C1A4A" opacity=".45"/>`;
+  s += `<rect x="0" y="0" width="${w}" height="${h}" rx="5" fill="url(#t-lapis)" stroke="${INK}" stroke-width="2.4"/>`;
+  s += `<rect x="${band}" y="${band}" width="${w - 2 * band}" height="${h - 2 * band}" fill="url(#t-vellum)"/>`;
+  s += `<rect x="${band}" y="${band}" width="${w - 2 * band}" height="${h - 2 * band}" fill="url(#g-edge)"/>`;
+  const c = band / 2;
+  s += vineLine(30, c, w - 30, c) + vineLine(30, h - c, w - 30, h - c) + vineLine(c, 30, c, h - 30) + vineLine(w - c, 30, w - c, h - 30);
+  s += `<rect x="1.5" y="1.5" width="${w - 3}" height="${h - 3}" rx="4" fill="none" stroke="url(#t-gold)" stroke-width="3"/><rect x="${band}" y="${band}" width="${w - 2 * band}" height="${h - 2 * band}" fill="none" stroke="url(#t-gold)" stroke-width="3"/><rect x="${band}" y="${band}" width="${w - 2 * band}" height="${h - 2 * band}" fill="none" stroke="${INK}" stroke-width="1.2" opacity=".6" transform="translate(.8 .8)"/>`;
+  for (const [x, y] of [[c + 2, c + 2], [w - c - 2, c + 2], [c + 2, h - c - 2], [w - c - 2, h - c - 2]]) s += `<circle cx="${x}" cy="${y}" r="20" fill="url(#t-gold)" stroke="${INK}" stroke-width="2.2"/><circle cx="${x}" cy="${y}" r="14.5" fill="none" stroke="rgba(90,58,10,.6)" stroke-width="2"/><circle cx="${x}" cy="${y}" r="7" fill="#D9381E" stroke="${INK}" stroke-width="1.6"/><circle cx="${x - 2}" cy="${y - 2}" r="2" fill="#fff" opacity=".7"/>`;
+  return `<svg class="leafsvg" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="g-edge" cx=".5" cy=".5" r=".72"><stop offset=".7" stop-color="#C9A66B" stop-opacity="0"/><stop offset="1" stop-color="#C9A66B" stop-opacity=".42"/></radialGradient></defs>${s}</svg>`;
 }

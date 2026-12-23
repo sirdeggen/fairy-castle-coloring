@@ -10,8 +10,9 @@ import { loadSave, storeSave, fresh } from './save.js';
 import { createScore } from './score.js';
 import { resumePoint, afterRest, advance, chapterOf } from './story.js';
 import * as title from './scenes/title.js';
+import * as desk from './desk.js';
 
-const SCENES = { title };
+const SCENES = { title, desk };
 export function registerScene(name, mod) { SCENES[name] = mod; }
 
 export function mount(root, { audio, onHome }) {
@@ -57,6 +58,18 @@ export function mount(root, { audio, onHome }) {
       ctx.press('sound', () => { s.sound = !s.sound; storeSave(save); swapToggle('sound', s.sound, 'sound', 'soundOff'); });
       ctx.press('voice', () => { s.voice = !s.voice; if (!s.voice) score.cancel(); storeSave(save); swapToggle('voice', s.voice, 'voice', 'voiceOff'); });
     },
+    /** Show lines one after another in a scroll element, speaking each; stops when the scene is left. Returns a cancel function. */
+    read(ids, el, { onLine = null, gap = 350 } = {}) {
+      let dead = false; const list = ids.slice(); const who = el.closest?.('.scroll')?.querySelector('.who');
+      const next = () => {
+        if (dead || !alive) return; const id = list.shift(); if (!id) return;
+        const { line, done } = score.say(id, { force: true }); if (!line) return next();
+        el.innerHTML = line.text.replace(/^(.*?)$/, (t) => t); if (who) who.textContent = line.who === 'narrator' || line.who === '-' ? 'Gilda' : ({ mommy: 'Mommy', hugh: 'Hugh', bella: 'Bella', daddy: 'Daddy', mia: 'Mia', olivia: 'Olivia', luke: 'Luke', tristan: 'Tristan' })[line.who] || 'Gilda'; ctx.lastLine = id; onLine?.(id, line);
+        const read = Math.max(1800, line.text.split(/\s+/).length * 380);
+        Promise.race([done.then(() => new Promise((r) => setTimeout(r, gap))), new Promise((r) => setTimeout(r, 9000))]).then(() => new Promise((r) => setTimeout(r, save.settings.voice ? 200 : read))).then(next);
+      };
+      next(); return () => { dead = true; };
+    },
     beginStory() { save.story = true; ctx.at('prologue', 1); show('prologue', { panel: 0 }); },
     continueStory() { const r = resumePoint(save); open(r); },
     open: (r) => open(r),
@@ -70,7 +83,7 @@ export function mount(root, { audio, onHome }) {
   }
   function open(r) {
     if (r.scene === 'desk') show('desk', { puzzle: r.puzzle, chapter: r.chapter });
-    else show(r.scene, r);
+    else show(SCENES[r.scene] ? r.scene : 'title', r);
   }
   function layout() {
     const r = fc.getBoundingClientRect(); const W = r.width || innerWidth, H = r.height || innerHeight;
@@ -100,6 +113,7 @@ export function mount(root, { audio, onHome }) {
   document.addEventListener('visibilitychange', flushHidden); addEventListener('pagehide', flushHidden);
   layout();
   const rect = (name) => {
+    if (name.startsWith('region:') && scene?.regionRect) { const a = scene.regionRect(name.slice(7)); return a ? { x: a.x - 1, y: a.y - 1, w: 2, h: 2, cx: a.x, cy: a.y } : null; }
     const el = box.querySelector(`[data-test="${name}"]`) || fc.querySelector(`[data-test="${name}"]`); if (!el) return null; const q = el.getBoundingClientRect(); if (!q.width && !q.height) return null;
     return { x: q.left, y: q.top, w: q.width, h: q.height, cx: q.left + q.width / 2, cy: q.top + q.height / 2 };
   };

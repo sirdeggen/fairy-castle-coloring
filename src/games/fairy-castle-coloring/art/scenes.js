@@ -2,6 +2,7 @@
 // to be baked as an image once. No <text> inside: an SVG used as an image cannot see the page fonts (DESIGN.md 6.3 probe).
 import { INK, f1, smooth, ridge, ground, quill, poly, star, mulberry } from './svg.js';
 import { defsSvg } from './textures.js';
+import { CHAPTER_VIEW } from './views.js';
 import { BLEED, viewBox, bleedRect, sky, stars, sun, glowDefs, cloud, tree, fir, castle, frame, boxClip, mist, grainOverlay } from './parts.js';
 
 const doc = (W, H, body, extraDefs = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox(W, H)}" preserveAspectRatio="xMidYMid slice">${defsSvg()}${boxClip(W, H)}<defs>${glowDefs()}${extraDefs}</defs>${body}</svg>`;
@@ -51,7 +52,7 @@ function title(W, H, portrait) {
   return doc(W, H, s, defs);
 }
 
-export const SCENES = { title };
+export const SCENES = { title, ...CHAPTER_VIEW };
 /** The SVG text of a scene for a given orientation. */
 export function sceneSvg(id, portrait) { const W = portrait ? 768 : 1024, H = portrait ? 1024 : 768; return (SCENES[id] || SCENES.title)(W, H, portrait); }
 
