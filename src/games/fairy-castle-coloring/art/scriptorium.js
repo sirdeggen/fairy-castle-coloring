@@ -33,8 +33,8 @@ export function slopeBoard(rect, n) {
   return s;
 }
 /** A wooden tray with a lapis leather lining and a gold fillet, for the pots (or the shells). It is as big as what stands in it. */
-export function trayHtml(x, y, w, h) {
-  return `<svg class="tray" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><linearGradient id="g-tl${w}x${h}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1650"/><stop offset=".25" stop-color="#1A2D8A"/><stop offset="1" stop-color="#13236B"/></linearGradient></defs>
+export function trayHtml(x, y, w, h, cls = '') {
+  return `<svg class="tray ${cls}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><linearGradient id="g-tl${w}x${h}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1650"/><stop offset=".25" stop-color="#1A2D8A"/><stop offset="1" stop-color="#13236B"/></linearGradient></defs>
 <rect x="6" y="12" width="${w - 6}" height="${h - 6}" rx="16" fill="#000" opacity=".34"/>
 <rect x="0" y="0" width="${w - 4}" height="${h - 6}" rx="16" fill="#6A4222" stroke="${INK}" stroke-width="3.4"/><rect x="3" y="3" width="${w - 10}" height="${h - 12}" rx="13" fill="none" stroke="#E0B079" stroke-opacity=".7" stroke-width="2"/>
 <rect x="14" y="14" width="${w - 32}" height="${h - 34}" rx="9" fill="url(#g-tl${w}x${h})" stroke="${INK}" stroke-width="2.6"/><rect x="20" y="20" width="${w - 44}" height="${h - 46}" rx="6" fill="none" stroke="url(#t-gold)" stroke-width="2.4"/>

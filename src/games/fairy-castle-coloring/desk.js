@@ -7,6 +7,7 @@ import { deskRects, potCell, shellCell, fitBoard } from './layout.js';
 import { potHtml, shellHtml, scrollHtml, POT_NAME, POT_IDX, POT_HEX } from './deskui.js';
 import { sealHtml, plaqueHtml } from './art/ui.js';
 import { leafFrame } from './art/parts.js';
+import { gildHtml } from './art/gild.js';
 import { trayHtml, propsSvg, quillJarSvg } from './art/scriptorium.js';
 import { figure, gilda } from './art/figures.js';
 import { chapterOf, advance } from './story.js';
@@ -39,7 +40,7 @@ export function show(ctx, { puzzle: id }) {
   let html = '';
   // the pots stand in a wooden tray as big as they are; the rest of the right-hand desk holds the inkwell, a candle and the chapter's trinket
   const rows = portrait ? 1 : Math.ceil(pots.length / 3); const tray = portrait ? [254, 664, pots.length * 88 + 24, 142] : [738, 106, 276, rows * 136 + 26];
-  html += trayHtml(...tray); if (nShells) html += trayHtml(...(portrait ? [254, 810, 284, 98] : [738, 524, 276, 104]));
+  html += trayHtml(...tray); if (nShells) html += trayHtml(...(portrait ? [254, 810, 284, 98] : [738, 524, 276, 104]), 'shelltray');
   if (!portrait) { const top = tray[1] + tray[3] + 10, bottom = nShells ? 516 : 646, k = Math.min(1.1, (bottom - top) / 250); if (k >= 0.5) html += `<div class="propsbox" style="left:${744 + (264 - 264 * k) / 2}px;top:${bottom - 250 * k}px;width:${264 * k}px;height:${250 * k}px">${propsSvg(ch, { w: 264 * k, h: 250 * k })}</div>`; }
   else if (tray[0] + tray[2] + 64 <= 768) html += `<div class="propsbox" style="left:${tray[0] + tray[2] + 2}px;top:${tray[1] + 30}px;width:64px;height:104px">${quillJarSvg()}</div>`;
   html += `<div class="leaf" style="left:${R.leaf[0]}px;top:${R.leaf[1]}px;width:${R.leaf[2]}px;height:${R.leaf[3]}px">${leafFrame(R.leaf[2], R.leaf[3])}</div>`;
@@ -127,14 +128,15 @@ export function show(ctx, { puzzle: id }) {
     ctx.score.event('complete'); setAudrey('showing'); setGilda('glad');
     const w = {}; for (const [k, v] of Object.entries(values)) if (!(k in G) && v !== undefined && v !== null) w[k] = clone(v);
     if (!save.done.includes(p.id)) save.done.push(p.id); save.works[p.id] = w; save.progress = null; ctx.flush();
-    box.classList.add('solved'); box.querySelector('.leaf').classList.add('glow');
+    box.classList.add('solved'); box.querySelector('.leaf').classList.add('glow'); gild();
     for (const e of $$('[data-test=next],[data-test=another]')) e.style.display = ''; if (p.solutions < 2) $('[data-test=another]').style.display = 'none';
-    $$('.shell').forEach((e) => { e.style.visibility = p.solutions >= 2 ? 'hidden' : ''; }); toolSeals().forEach((e) => { e.style.display = 'none'; });
+    $$('.shell,.shelltray').forEach((e) => { e.style.visibility = p.solutions >= 2 ? 'hidden' : ''; }); toolSeals().forEach((e) => { e.style.display = 'none'; });
     say([`${p.id}.done`]);
    
   }
+  function gild() { if (box.querySelector('.gild')) return; box.insertAdjacentHTML('beforeend', `<div class="gild" style="left:${R.leaf[0]}px;top:${R.leaf[1]}px;width:${R.leaf[2]}px;height:${R.leaf[3]}px">${gildHtml(chapterOf(ch).person[0].toUpperCase(), R.leaf[2], R.leaf[3])}</div>`); }
   const toolSeals = () => $$('[data-test=fold],[data-test=fold2],[data-test=turn],[data-test=flip]');
-  function unsolve() { box.classList.remove('solved'); box.querySelector('.leaf').classList.remove('glow'); const kept = save.done.includes(p.id); $('[data-test=next]').style.display = kept ? '' : 'none'; $('[data-test=another]').style.display = 'none'; $$('.shell').forEach((e) => { e.style.visibility = ''; }); toolSeals().forEach((e) => { e.style.display = ''; }); setAudrey('idle'); }
+  function unsolve() { box.classList.remove('solved'); box.querySelector('.leaf').classList.remove('glow'); box.querySelectorAll('.gild').forEach((e) => e.remove()); const kept = save.done.includes(p.id); $('[data-test=next]').style.display = kept ? '' : 'none'; $('[data-test=another]').style.display = 'none'; $$('.shell,.shelltray').forEach((e) => { e.style.visibility = ''; }); toolSeals().forEach((e) => { e.style.display = ''; }); setAudrey('idle'); }
   function tapRegion(id, from) {
     if (brush !== null) { paint(id, brush, from); return; }
     if (values[id] !== undefined && values[id] !== null && !(id in G)) {
@@ -238,7 +240,7 @@ export function show(ctx, { puzzle: id }) {
 
   // ---------- first state
   ctl.update(evaluate(p, values));
-  if (solved === false && evaluate(p, values).done && resume) { solved = true; finish(); } else if (save.done.includes(p.id) && !resume) { /* revisited: show it settled */ values = { ...G, ...save.works[p.id] }; board.setAll(values); solved = evaluate(p, values).done; if (solved) { ctl.update(evaluate(p, values)); box.classList.add('solved'); for (const e of $$('[data-test=next],[data-test=another]')) e.style.display = ''; if (p.solutions < 2) $('[data-test=another]').style.display = 'none'; } }
+  if (solved === false && evaluate(p, values).done && resume) { solved = true; finish(); } else if (save.done.includes(p.id) && !resume) { /* revisited: show it settled */ values = { ...G, ...save.works[p.id] }; board.setAll(values); solved = evaluate(p, values).done; if (solved) { ctl.update(evaluate(p, values)); box.classList.add('solved'); gild(); for (const e of $$('[data-test=next],[data-test=another]')) e.style.display = ''; if (p.solutions < 2) $('[data-test=another]').style.display = 'none'; } }
   refreshShells(); updateBrushTip();
   if (!resume && !solved) { ctx.score.prepare(START[p.id]); stopRead = ctx.read(START[p.id], $('.scroll .line')); } else if (resume) { $('.scroll .line').textContent = LINES[START[p.id][0]].text; ctx.lastLine = START[p.id][0]; }
   box.classList.toggle('shells', nShells > 0);
