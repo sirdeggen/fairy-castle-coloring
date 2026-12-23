@@ -1,0 +1,96 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Fairy Castle Coloring: texture recipes (executable spec)</title>
+<!-- Reference for section 6.3 of docs/DESIGN.md. Every number here is the number the game uses. Port to src/games/fairy-castle-coloring/art/textures.js.
+     Open in a browser. Nothing here animates except the glint, which is a canvas gradient band on a baked gold mask. -->
+<style>
+  @font-face { font-family: MedievalSharp; src: url(ms.woff2) format('woff2'); }
+  body { margin: 0; background: #14286E; font: 16px MedievalSharp, serif; color: #F4E8CC; }
+  canvas { display: block; }
+</style>
+<canvas id="c" width="1024" height="768"></canvas>
+<script>
+// ---------- seeded random and value noise
+const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+function noiseField(size, cell, seed) { // tileable value noise, bilinear, smoothstep
+  const R = mulberry(seed), n = size / cell, g = Array.from({ length: n * n }, () => R());
+  return (x, y) => { const fx = (x / cell) % n, fy = (y / cell) % n, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0; const s = (t) => t * t * (3 - 2 * t);
+    const a = g[(y0 % n) * n + (x0 % n)], b = g[(y0 % n) * n + ((x0 + 1) % n)], c = g[((y0 + 1) % n) * n + (x0 % n)], d = g[((y0 + 1) % n) * n + ((x0 + 1) % n)];
+    return (a * (1 - s(tx)) + b * s(tx)) * (1 - s(ty)) + (c * (1 - s(tx)) + d * s(tx)) * s(ty); };
+}
+const fbm = (size, seed, cells = [64, 32, 16, 8], amps = [0.5, 0.3, 0.15, 0.05]) => { const f = cells.map((c, i) => noiseField(size, c, seed + i)); return (x, y) => f.reduce((s, fn, i) => s + amps[i] * fn(x, y), 0); };
+const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+function tile(size, seed, shade) { const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'); const img = x.createImageData(size, size); const R = mulberry(seed);
+  for (let y = 0; y < size; y++) for (let xx = 0; xx < size; xx++) { const [r, g, b, a] = shade(xx, y, R); const i = (y * size + xx) * 4; img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b; img.data[i + 3] = a; }
+  x.putImageData(img, 0, 0); return { c, x }; }
+
+// ---------- vellum: #F4E8CC, mottling, follicle specks, a faint warm edge is added per page by a radial gradient
+function vellumTile() { const f = fbm(256, 11); const base = hexRgb('#F4E8CC'), dark = hexRgb('#E3D0A0');
+  const t = tile(256, 1, (x, y) => { const v = f(x, y); const col = mix(base, dark, Math.max(0, (v - 0.35) * 1.6)); return [...col.map(Math.round), 255]; });
+  const R = mulberry(5); t.x.fillStyle = 'rgba(160,125,70,0.28)'; for (let i = 0; i < 70; i++) { t.x.beginPath(); t.x.arc(R() * 256, R() * 256, 0.5 + R() * 1.1, 0, 7); t.x.fill(); } // follicles
+  return t.c; }
+
+// ---------- gold leaf: gradient from deep to bright, noise relief, crackle. Leaf seams are drawn per shape by seams() below, so the tile repeats cleanly.
+function goldTile() { const f = fbm(256, 21, [128, 32, 8, 4], [0.45, 0.3, 0.15, 0.1]);
+  const stops = ['#7C4F0E', '#C98F26', '#F7E08A', '#D6A435', '#8A5A12'].map(hexRgb);
+  const t = tile(256, 2, (x, y) => { const u = (0.5 + 0.5 * Math.sin(((x + y) / 256) * 6.2832 + (f(x, y) - 0.5) * 2.2)) * (stops.length - 1); const i = Math.floor(u), k = u - i; const col = mix(stops[i], stops[Math.min(i + 1, 4)], k); return [...col.map(Math.round), 255]; });
+  const R = mulberry(9); t.x.lineWidth = 1; // crackle: short dark hairlines
+  for (let i = 0; i < 46; i++) { const x = R() * 256, y = R() * 256, a = R() * 6.28, l = 6 + R() * 18; t.x.strokeStyle = `rgba(70,40,5,${0.14 + R() * 0.14})`; t.x.beginPath(); t.x.moveTo(x, y); t.x.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l * 0.6); t.x.stroke(); }
+  return t.c; }
+
+// ---------- lapis: deep blue bands, pyrite flecks, calcite veins
+function lapisTile() { const f = fbm(256, 31, [64, 32, 16, 4], [0.4, 0.3, 0.2, 0.1]); const lo = hexRgb('#14286E'), hi = hexRgb('#3E63C9');
+  const t = tile(256, 3, (x, y) => { const v = f(x, y) * 0.75 + 0.25 * (0.5 + 0.5 * Math.sin(((x + y) / 256) * 6.2832 * 2 + f(y, x) * 5)); return [...mix(lo, hi, Math.pow(v, 1.5)).map(Math.round), 255]; });
+  const R = mulberry(13); for (let i = 0; i < 90; i++) { t.x.fillStyle = `rgba(255,214,110,${0.55 + R() * 0.4})`; t.x.fillRect(R() * 256, R() * 256, 1 + (R() < 0.2), 1 + (R() < 0.2)); } // pyrite
+  t.x.strokeStyle = 'rgba(235,240,255,0.22)'; t.x.lineWidth = 1.2; for (let v = 0; v < 2; v++) { t.x.beginPath(); let x = 40 + R() * 170, y = 30; t.x.moveTo(x, y); while (y < 220) { x += (R() - 0.5) * 24; y += 14; t.x.lineTo(x, y); } t.x.stroke(); } // calcite
+  return t.c; }
+
+// ---------- malachite: concentric wavy bands of three greens
+function malachiteTile() { const f = fbm(256, 41, [128, 64, 32, 16], [0.5, 0.3, 0.15, 0.05]); const cols = ['#145A3A', '#2E8B5B', '#62B98B', '#2E8B5B'].map(hexRgb);
+  const t = tile(256, 4, (x, y) => { const w = Math.sin(f(x, y) * 17 * 3.1416); const u = (w * 0.5 + 0.5) * 3; const i = Math.floor(u) % 4, k = u - Math.floor(u); return [...mix(cols[i], cols[(i + 1) % 4], k).map(Math.round), 255]; });
+  return t.c; }
+
+function seams(ctx, x, y, w, h, seed) { // overlapping squares of leaf: a light edge then a dark edge, 96 px apart, jittered
+  const R = mulberry(seed); ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  for (let sx = x + 40 + R() * 40; sx < x + w; sx += 90 + R() * 20) { ctx.fillStyle = 'rgba(255,244,190,0.5)'; ctx.fillRect(sx, y, 1, h); ctx.fillStyle = 'rgba(60,35,5,0.3)'; ctx.fillRect(sx + 1, y, 1, h); }
+  for (let sy = y + 40 + R() * 40; sy < y + h; sy += 90 + R() * 20) { ctx.fillStyle = 'rgba(255,244,190,0.5)'; ctx.fillRect(x, sy, w, 1); ctx.fillStyle = 'rgba(60,35,5,0.3)'; ctx.fillRect(x, sy + 1, w, 1); } ctx.restore(); }
+// ---------- vermilion and ochre: flat with a very fine mottled grain (applied as a multiply overlay)
+function grainTile() { const t = tile(256, 5, (x, y, R) => { const v = 232 + Math.floor(R() * 23); return [v, v - 2, v - 8, 255]; }); return t.c; }
+
+// ---------- compose a sample page to look at
+document.fonts.load('30px MedievalSharp').then(() => { const t0 = performance.now(); const c = document.getElementById('c'), x = c.getContext('2d');
+const T = { vellum: vellumTile(), gold: goldTile(), lapis: lapisTile(), mal: malachiteTile(), grain: grainTile() };
+const bake = performance.now() - t0; document.title = 'bake ' + bake.toFixed(0) + ' ms';
+const pat = (k) => x.createPattern(T[k], 'repeat');
+x.fillStyle = pat('lapis'); x.fillRect(0, 0, 1024, 768);
+// vellum leaf with gold frame
+x.fillStyle = pat('gold'); x.fillRect(60, 40, 560, 690); seams(x, 60, 40, 560, 690, 4);
+x.fillStyle = pat('vellum'); x.fillRect(74, 54, 532, 662);
+const g = x.createRadialGradient(340, 385, 150, 340, 385, 420); g.addColorStop(0, 'rgba(201,166,107,0)'); g.addColorStop(1, 'rgba(201,166,107,0.4)'); x.fillStyle = g; x.fillRect(74, 54, 532, 662);
+// swatches
+const sw = (k, X, Y, W, H, edge) => { x.fillStyle = pat(k); x.fillRect(X, Y, W, H); if (edge) { x.strokeStyle = edge; x.lineWidth = 2; x.strokeRect(X, Y, W, H); } };
+sw('lapis', 100, 80, 230, 150, '#F8E7A0'); sw('mal', 350, 80, 230, 150, '#F8E7A0');
+x.fillStyle = '#D9381E'; x.fillRect(100, 250, 230, 150); x.fillStyle = '#E3AC1E'; x.fillRect(350, 250, 230, 150);
+x.globalCompositeOperation = 'multiply'; x.globalAlpha = 0.35; x.fillStyle = pat('grain'); x.fillRect(74, 54, 532, 662); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+// illuminated letter
+x.fillStyle = pat('gold'); x.fillRect(100, 430, 150, 150); seams(x, 100, 430, 150, 150, 8); x.strokeStyle = '#2B1D14'; x.lineWidth = 3; x.strokeRect(100, 430, 150, 150);
+x.fillStyle = '#1F3FA8'; x.font = '130px MedievalSharp'; x.fillText('F', 130, 555); x.strokeStyle = '#2B1D14'; x.lineWidth = 2; x.strokeText('F', 130, 555);
+x.fillStyle = '#2B1D14'; x.font = '34px MedievalSharp'; x.fillText('airy Castle', 270, 520); x.fillStyle = '#D9381E'; x.font = '26px MedievalSharp'; x.fillText('Coloring', 270, 560);
+// gold circle with relief (sun)
+x.save(); x.beginPath(); x.arc(520, 500, 50, 0, 7); x.fillStyle = pat('gold'); x.fill(); x.lineWidth = 3; x.strokeStyle = 'rgba(90,58,10,0.55)'; x.translate(1, 1); x.stroke(); x.translate(-2, -2); x.strokeStyle = 'rgba(255,243,176,0.8)'; x.lineWidth = 2; x.stroke(); x.restore();
+// quill-ink wobbly keyline demo
+x.strokeStyle = '#2B1D14'; const R = mulberry(3); for (const [w, a, o] of [[2.4, 0.9, 0], [1.2, 0.6, 0.6]]) { x.lineWidth = w; x.globalAlpha = a; x.beginPath(); for (let i = 0; i <= 40; i++) { const t = i / 40, px = 110 + t * 460, py = 640 + Math.sin(t * 9) * 14 + (R() - 0.5) * 1.4 + o; i ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); } x.globalAlpha = 1;
+// glint: a diagonal soft band, drawn only where the gold mask is (source-atop on a gold-only canvas); animate band x only
+const mk = () => { const k = document.createElement('canvas'); k.width = 1024; k.height = 768; return k; };
+const mask = mk(), mx = mask.getContext('2d'); mx.fillStyle = '#fff'; // 1. the gold shapes, once per scene and per resize
+mx.fillRect(60, 40, 560, 14); mx.fillRect(60, 716, 560, 14); mx.fillRect(60, 40, 14, 690); mx.fillRect(606, 40, 14, 690); mx.fillRect(100, 430, 150, 150); mx.beginPath(); mx.arc(520, 500, 50, 0, 7); mx.fill();
+function glint(ctx, bandX) { // 2. each frame (30 fps, only while a gold shape is on screen): a soft slanted band, cut to the mask
+  const g2 = mk(), q = g2.getContext('2d'); const band = q.createLinearGradient(0, 0, 160, 0); band.addColorStop(0, 'rgba(255,250,220,0)'); band.addColorStop(0.5, 'rgba(255,250,220,0.6)'); band.addColorStop(1, 'rgba(255,250,220,0)');
+  q.translate(bandX, 0); q.transform(1, 0, -0.5, 1, 0, 0); q.fillStyle = band; q.fillRect(0, 0, 160, 768); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'destination-in'; q.drawImage(mask, 0, 0); ctx.drawImage(g2, 0, 0); }
+glint(x, 250);
+// right panel: labels in the two fonts
+x.fillStyle = '#F4E8CC'; x.font = '30px MedievalSharp'; x.fillText('Gold, lapis, malachite,', 650, 120); x.fillText('vermilion, ochre.', 650, 160);
+x.font = '20px sans-serif'; x.fillText('textures baked once; only the glint moves', 650, 200);
+});
+</script>

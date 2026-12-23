@@ -377,7 +377,7 @@ Layout rules (sizes in CSS px at 1024x768; they scale with the stage, minimums a
 * Home seal: top-left, 84 px, always, with the word "Home".
 * Top-right row of seals, 64 px minimum with a word under each: **Hint**, **Undo**, **Book** (opens the Library), and on mixing puzzles **Clean** (empty the active shell).
 * Leaf: a square or 4:3 board, never less than 520 px on the long side on an iPad, centred in its area, framed by the vine border (section 6.7).
-* Shelf: pots are 72 px circles with a label tab (name in Andika 700, 16 px). Shells are 96 px.
+* Shelf: pots are 72 px circles with a label tab (name in Andika 700, 16 px). Shells are 80 px.
 * Scroll: Andika 24 px, speaker seal 64 px at its left; the line is never cut or ellipsised (the longest line is `p02.shell2`/`p03.ask`, test at every viewport).
 * Safe-area insets respected on all four sides. No page scrolling.
 
@@ -609,3 +609,362 @@ Lines: 174. Longest: pr.7 with 12 words ("I am Gilda. I live in the margin of th
 Speakers: narrator, mommy, hugh, bella, daddy, mia, olivia, luke, tristan.
 Result: all checks pass.
 <!-- verify:end -->
+
+## 5. What she builds, how it is kept, and free play
+
+### 5.1 The Book of Larkspur Hill
+
+The Book is the thing she builds. It is a real bound book she can open at any time from the **Book** seal on every screen, from the title (second row, after the story starts) and from every resting scene.
+
+* **Contents.** Cover, then one page for each person whose page she has delivered, then (after the epilogue) the colophon. Pages that do not exist yet are simply not there: the Book has only what she made. No empty slots, no silhouettes, no counts.
+* **A page** is 600 x 800 units (3:4 vellum) and is composed from the three puzzle results of its chapter, exactly as she painted them (her recipes and paints are saved in `works`, section 8, and drawn by the same renderer the desk uses, in a read-only mode):
+
+| Part | Rect (x, y, w, h) | What |
+|---|---|---|
+| frame | 0, 0, 600, 800 inset 24 | the vine and gold frame (6.7), the same on every page |
+| initial | 48, 48, 130, 130 | a gold-leaf square with the first letter of the person's name in lapis (MedievalSharp), a small gold vine behind |
+| name | 200, 82 | "For Hugh" in MedievalSharp 44, ink; below it the place in Andika 20 ("The scriptorium, at dawn") |
+| hero | 70, 210, 460, 345 | the hero element, fitted to the rect without distortion and centred |
+| left | 70, 580, 220, 165 | first side element |
+| right | 310, 580, 220, 165 | second side element |
+| marginalia | free spots on the frame | the snail Gilda on every page; Pip's paw prints or the helping drawing on Bella's page; the thumb smudge or the gold flower on Olivia's page |
+
+| Chapter | Hero | Left | Right |
+|---|---|---|---|
+| 1 Hugh | p03 Hugh's Sheep | p02 Dawn Over the Hills | p01 Hugh's Banner |
+| 2 Bella | p05 The Long Garden | p04 Rain on the Beds | p06 The Lantern in the Shed |
+| 3 Daddy | p08 Eighths of the Shield | p07 Quarters | p09 Pieces That Are Not Alike |
+| 4 Mia | p12 Mia's Rose Window | p10 Fold the Page | p11 Four Folds |
+| 5 Olivia | p15 The Honeycomb Floor | p13 Olivia's Border | p14 Round the Corners |
+| 6 Luke | p18 Luke's Night Map | p16 Nine Fields, Three Paints | p17 The Priory Ring |
+
+* **The cover.** Lapis leather (lapis tile), a gold-leaf border, a gold title lettered "The Book of Larkspur Hill", clasps in gold. If the `gold` choice was "banner", the cover is lapis with plain ochre lettering and a gold corner only; if "cover" (or mended later), the full gold cover. Daddy's page shows the banner as p07 painted by her: gold only if she gilded it.
+* **The colophon** (only after the epilogue): a vellum page lettered "Made by Audrey, and given away." with Gilda, Pip, and a small gold seal. It is the last page; nothing is counted or graded.
+* **Visiting.** Tap the right or left edge (84 px wide seals "Next page" and "Back") or drag a page corner: the page turns (section 6.9). A strip of page tabs along the bottom (each at least 64 px, a tiny gold initial) jumps to a page. Tap an element: the person says their gift line again (`cN.<person>`). Seals that appear on a page when relevant: **Thank Pip** (`spill` left), **Gild the banner** (`gold` cover, from chapter 5 on, line `c3.mend`), **Mend the smudge** (`smudge` left). Each mends with a small gesture and the matching line.
+* **Home** and **Free play** seals are on the Book too. The Book never starts anything on its own.
+
+### 5.2 Free play: the Colouring Shelf
+
+Free play is open from the first minute (the third plaque on the title: **Free play**) and from every resting scene. It is the current colouring game, kept and reskinned.
+
+* **Pictures.** The 18 existing pages (`pages.js`, `pages-more.js`) in three shelf books (the existing ids `kingdom`, `friends`, `magic`; icons redrawn as a gold castle, a snail and rabbit, and a gold star and quill), plus two new pages: a blank **ruled leaf** (faint dry-point ruling lines as the "outline", region = whole leaf) and a **border leaf** (a vine frame with four corner roundels and a central cartouche, drawn in code with the `art-kit` helpers). The re-ink of old pages: line colour `#2B1D14`, line width 2.6 in page units with the quill double stroke (6.4), faces reduced to two ink dots and a small mouth (no blush), paper fill is vellum.
+* **Paints.** All open from the start (nothing locked, no gift icons): the seven pots **vermilion, ochre, lapis, chalk, soot, malachite, gold**; three shells for any mixture (a mix is saved as a recipe `m:V.O.L.C.K`); and the existing special paints kept as **patterns**, re-drawn as manuscript diaper patterns: `glitter` is gold powder (speckled gold), `rainbow` is an iris wash (soft multicolour gradient), `hearts`, `night` (a lapis sky with gold stars), `stripes` (gold and vermilion bends), `polka` (malachite roundels), `sunset` (dawn wash, pink to lapis). Old ids stay valid; their looks change.
+* **Tools** (unchanged in behaviour, new look and icon+word labels): **Fill** (bucket), **Small / Medium / Large** brush (34, 58, 90 board units), **Stickers**, **Colour key** (the old magic dots), **Show a part** (the old wand), **Undo**, **Keep it** (replaces Ta-da: puts the picture on the shelf with a small gold seal, no party).
+* **Stickers** (old ids kept): `star, heart, crown, unicorn, cupcake, rainbow, flower, butterfly, moon`, redrawn as gold-leaf and gouache marginalia; new: `snail`, `rabbit`, `tower`. They sit where she leaves them and can be undone.
+* **Saved creations.** Each picture's fills, strokes and stickers are saved per page id (section 8). The shelf thumbnails show the saved state. There is no "finished" star and no count: **Keep it** just sets a quiet gold seal on the thumbnail.
+* Voice: `fp.1` on opening, `fp.keep` on Keep.
+
+### 5.3 The rest of the persistence
+
+The Book and free play are independent. **New game** (from the title) restarts only the story and the Book. Her free pictures stay, and the confirm card says so (`n.ask`).
+
+## 6. Art spec
+
+The look is a medieval illuminated manuscript, as the brief says: burnished gold leaf that catches the light, lapis blue, vermilion and malachite, marginal snails and rabbits, vine borders, historiated initials. The page she paints on is **bright vellum**; everything around it is a **lapis-and-gold scriptorium**, with a painted view of the chapter's place, hour and weather through the arches. No beige wood, no peg people, no cream rounded buttons. Other games' looks that I must stay different from: ukiyo-e print (bridge-builder), blueprint (brick-yard), Morris pattern (greenhouse), stained glass at night (twinkle-tunes), felt (unicorn-stable), cut paper (shape-friends), travel poster (shape-of-the-world), linocut (texas-grit), enamel space (starship), Art Deco (maestro), Mediterranean gouache (lemon-lane), jazz sleeve (band-room), glossy confectionery (bakery), Nordic lacquer (toy-factory), porcelain (music-box), engraved cabinet (memory-match), night gouache (sparkle-pop-sky). Mine is the only one with **metal leaf, mineral pigment texture, vellum and ink keylines**.
+
+### 6.1 Palette
+
+| Name | Hex | Used for |
+|---|---|---|
+| Vellum | `#F4E8CC` (shade `#E3D0A0`, edge `#C9A66B`) | the leaf, scrolls, plaques |
+| Iron-gall ink | `#2B1D14` (faded `#4A3524`) | keylines, text on vellum |
+| Lapis | `#1F3FA8` (deep `#14286E`, light `#3E63C9`, night `#0C1A4A`) | frame, cover, pot, sky |
+| Gold leaf | base `#D6A435`, high `#F8E7A0`, deep `#8A5A12`, shadow `#5A3A0A` | gilding, banners, lettering, seals' icons |
+| Vermilion | `#D9381E` (deep `#A3220F`, pale `#F0765A`) | wax seals, roofs, the red pot |
+| Malachite | `#2E8B5B` (deep `#145A3A`, light `#62B98B`) | vines, hills, the green pot |
+| Ochre | `#E3AC1E` | the yellow pot, candle glow base |
+| Chalk | `#F7F1E3` | the white pot |
+| Soot | `#231F1C` | the black pot |
+| Candle and fire | `#FFC866` (core), `#F29A3C` (edge) | light sources |
+| Dawn | `#F7C98B` to `#F0A58A` to `#C98AB0` | sky glow, rest scenes |
+| Rain silver | `#9FB0B8` | chapter 2 |
+| Frost | `#DCE8FF` | chapter 6 |
+| Skin (cast) | `#F2D0B1` | everyone (`src/cast.js` `SKIN`) |
+| Hair (cast) | audrey `#E2BD5F`, mommy `#A57C55`, daddy `#D2AE58`, mia `#211B19`, olivia `#EDCF85`, bella `#6E4128`, hugh `#9C5230`, luke `#4A3224`, tristan `#C29A62` | take from `CAST` |
+
+The pot colours are the **mix model corners** (vermilion `#D9381E`, ochre `#E3AC1E`, lapis `#1F3FA8`, chalk white `#F7F1E3`, soot `#231F1C`) so a pot's swatch is exactly its pure mix.
+
+### 6.2 Type
+
+Two families only, both OFL, Latin subset woff2, from the Fontsource packages (checked with `npm pack` on 2026-12-23):
+
+| Face | Package | Files to copy | Use |
+|---|---|---|---|
+| MedievalSharp 400 | `@fontsource/medievalsharp@5.3.1` | `files/medievalsharp-latin-400-normal.woff2` (38,788 bytes) as `public/fonts/medievalsharp-400.woff2`; licence text as `public/fonts/OFL-medievalsharp.txt` | titles, banners, button words of 24 px and more, initials, "For Hugh" |
+| Andika 400 and 700 | `@fontsource/andika@5.3.1` | `files/andika-latin-400-normal.woff2` (19,208) as `andika-400.woff2`, `files/andika-latin-700-normal.woff2` (19,472) as `andika-700.woff2`; licence as `OFL-andika.txt` | all story and instruction text (24 px 400, key words 700), small labels (16 px 700), fact cards, grown-ups note |
+
+I rejected Cinzel Decorative: in capitals at label size an early reader cannot tell the letters apart. MedievalSharp has real lower case and clear a, e, g, y at 18 px and up (rendered and looked at). Small button labels are Andika 700 at **16 px or more**, never MedievalSharp below 24 px.
+
+Type scale: title 72 (banner), chapter card 56, plaque words 28, story and instruction text 24, labels 16 minimum, fact card 22. Line height 1.35. Remove the `@font-face` for Fredoka in `src/style.css`, add three for the new files (`font-display: block`, since the page waits for the stylesheet anyway through `whenStyled`). In `public/sw.js` `REQUIRED` replace `'/fonts/fredoka-700.woff2'` with the three new paths. `verify`: every `REQUIRED` path must exist in `dist/`.
+
+### 6.3 Rendering: the executable spec
+
+`docs/tools/textures.html` is the reference code for every texture below (open it in a browser). It bakes five 256 px tiles in about 95 ms and composes the swatches I looked at and corrected over three rounds (the first gold looked like camouflage, the malachite had a seam, the glint covered the lettering). Port it to `art/textures.js`. The rules:
+
+* **Bake once, animate cheaply.** Textures, filters, lighting and every static scene layer are rendered once (per scene and per stage size) to canvases or images. **No SVG filter or CSS filter is ever animated, and none sits on a layer that changes.** Safari does not hold those at 60 fps. Allowed per-frame work: CSS transforms and opacity on layers, one 2D canvas for the gold glint and one for particles, both at 30 fps and only while visible.
+* The scene bake: build the scene as an SVG string (gradients, shapes, `feTurbulence` plus `feDisplacementMap` for wobbly edges and ornament; filters are allowed here because it is a one-off), turn it into a `Blob` URL, decode it as an `Image`, and `drawImage` it into the scene canvas at `min(devicePixelRatio, 2)`. Cache per `sceneId + width + height`.
+* Baked images stay under about 9 MB of pixels in total on screen (stage 2048 x 1536 at the largest).
+
+#### 6.3.1 The tiles (all 256 x 256, tileable, seeded)
+
+| Tile | Recipe |
+|---|---|
+| **vellum** | fill `#F4E8CC`; mottle toward `#E3D0A0` by value noise (cells 64, 32, 16, 8 px; amplitudes 0.5, 0.3, 0.15, 0.05; `max(0, (v - 0.35) * 1.6)`); 70 follicle specks, radius 0.5 to 1.6, `rgba(160,125,70,0.28)`. Page edge: a radial gradient from transparent at 70% to `rgba(201,166,107,0.4)` at the corners. |
+| **gold** | a gradient index `u = 0.5 + 0.5 sin(2π (x+y)/256 + 2.2 (noise - 0.5))` through the stops `#7C4F0E, #C98F26, #F7E08A, #D6A435, #8A5A12`; noise cells 128, 32, 8, 4 px with amplitudes 0.45, 0.3, 0.15, 0.1; then 46 short dark crackle hairlines (`rgba(70,40,5,0.14..0.28)`). **Leaf seams** are added per large gold shape, never in the tile: overlapped squares of leaf about 90 px apart, jittered, each a 1 px light line `rgba(255,244,190,0.5)` and a 1 px dark line `rgba(60,35,5,0.3)`. |
+| **lapis** | `#14286E` to `#3E63C9` by noise (cells 64, 32, 16, 4) mixed with two slanted sine bands; 90 pyrite flecks 1 to 2 px, `rgba(255,214,110,0.55..0.95)`; two calcite veins as thin `rgba(235,240,255,0.22)` zigzags that stay inside the tile (so it tiles). |
+| **malachite** | bands: `sin(17 π · noise)` mapped through `#145A3A, #2E8B5B, #62B98B, #2E8B5B`; noise cells 128, 64, 32, 16 px, amplitudes 0.5, 0.3, 0.15, 0.05. This gives the banded rings real malachite has. |
+| **grain** | 256 px of random grey 232 to 254, used as a multiply overlay at 0.35 opacity over a whole painted leaf, so vermilion and ochre look like gouache on skin, not flat vector. |
+
+#### 6.3.2 Techniques
+
+* **Quill keyline.** Every outline is drawn twice: width 2.4 at 0.9 alpha, and width 1.2 at 0.6 alpha shifted by 0.6 board unit; points are perturbed by seeded noise of plus or minus 0.7 unit. Thick and thin and a hint of a doubled edge read as ink, not vector. Colour `#2B1D14`; line joins round.
+* **Gouache fill.** A region is its colour, plus 12 seeded curved streaks (width 3 to 7 units, alpha 0.10 to 0.18, plus or minus 6% lightness) clipped to it and following its long axis, plus the global grain overlay. Edge pooling: an inner stroke of the deeper tone, 3 units wide, alpha 0.35, clipped. Streaks are baked per region into the region's paint group when it settles and not redrawn.
+* **Bloom.** On painting, the paint is a circle growing from the touch point inside the region's clip: radius from 0 to the region's farthest point over 450 ms (ease-out), then swapped for the full shape. One element animates, only `r`.
+* **Gold relief.** Any gold shape: the gold tile, then a 1.4 px stroke `rgba(90,58,10,0.55)` offset (+1, +1), and a 1 px stroke `rgba(255,243,176,0.8)` offset (-1, -1), so it reads as raised leaf.
+* **The glint (gold catches light).** One scene-size mask canvas holds every gold shape in white (re-made when the scene or size changes). Every frame at 30 fps: draw a 160 px wide soft diagonal band (`rgba(255,250,220,0.6)` centre, transparent edges, slanted by -0.5) at `x(t)` on a scratch canvas, `destination-in` the mask, and draw the scratch onto the glint canvas that sits over the scene. `x(t)` sweeps across in 5 s, then rests 7 s, so there is a calm moment. The band also nudges toward the finger (plus or minus 30 px) so the gold seems to answer touch. Paused when the page is hidden; with reduced motion the band rests in a fixed place.
+* **Lapis and malachite fills** in scene art (roofs, hills, cover) use their tiles as `createPattern`/`<pattern>` fills with a deep-tone keyline.
+* **Light.** Each scene has one named light source with a colour. Light is two static layers: a radial warm gradient (`screen` blend) around the source, and long soft shadows as baked gradient shapes. A candle or fire flickers by changing the opacity of the glow layer by plus or minus 6% (value noise at 7 Hz); nothing else changes. Light shafts (chapel, window) are baked translucent trapezoids; dust motes are at most 24 particles on the particle canvas, drifting slowly through the shaft.
+* **Atmosphere.** Mist, rain, snow, frost: baked layers moved by transforms (mist: two wide translucent bands drifting 4 px/s; rain: 30 diagonal streaks `rgba(159,176,184,0.35)` on a 1.2 px line, a looping transform of 600 ms per tile height; snow: at most 40 flakes on the particle canvas; frost: static hairlines).
+* **Margin creatures** (snails, rabbits) appear in every frame, small, in gold and ink, doing something: a snail climbing a vine, a rabbit asleep in a corner. They are baked with the frame.
+
+### 6.4 Brush strokes in free play (`ink.js` re-skin)
+
+Wax crayon becomes gouache: a stroke is a round brush of width 34, 58 or 90 board units, a soft 2-unit edge, the colour, then the grain tile at 0.25 alpha multiplied in, then 6 faint streaks along the path. Gold strokes use the gold tile as a page-anchored pattern (so pieces join) and take the relief offset strokes. `drawHeart` and `drawStar` stay for stickers. `crayon.js` keeps `wobblePath`.
+
+### 6.5 Compositions
+
+All coordinates are percentages of the stage (W by H). Landscape is 1024 x 768, portrait 768 x 1024; the layout also works at 1366 x 1024, 744 x 1133 and usable at 390 x 844 (the desk then stacks like portrait, targets scale down no further than 56 px and the stage scrolls nothing). Every composition has foreground, middle ground, background and a light source; no area larger than 8% of the stage is empty; nothing overlaps the sun, the focal candle, or a face; no text overlaps art.
+
+**Title (landscape)**
+
+```
++--------------------------------------------------------------------------+
+| (Home)                    lapis night to dawn sky, gold stars    (Snd)(Voi)|  y 0-13%
+|                                  .  *     (gold sun rising, r 9%)         |
+|                  towers .  CASTLE LARKSPUR on malachite hill              |  y 20-62%
+| Audrey              (vermilion roofs, gold flag, lit windows)   Gilda on  |
+| (x 5-24%,          ~~~~~~~~ mist ~~~~~~~~~~~~~~~~~~~~~~~~~~~~    a vine   |
+|  y 40-92%)        [  Fairy Castle  /  Coloring  ] gold-leaf banner  (x70-90,|  banner y 62-77%
+| Pip (26-33%)      [New game] [ Continue ] [Free play]                 y56-70)|
+| vine frame                                                    (Grown-ups) |  plaques y 82-96%
++--------------------------------------------------------------------------+
+```
+
+Audrey is 52% of the stage height, looking up at the castle, brush in her right hand. The banner is a gold-leaf scroll with the name lettered in lapis with a gold outline, "Coloring" on a vermilion tail. Plaques sit on the foreground vine border, never over Audrey's face, the sun or the banner text. With no save: **Begin** (primary) and **Free play**. With a save: **Continue** (primary, with the chapter and puzzle name under it in Andika 16), **New game**, **Free play**. **Grown-ups** is a 64 px seal at the bottom right with its word below. The title's DOM is built by one function with no unseeded randomness (`mulberry32(7)` for every scatter), so its element count and sizes are identical in every load and under the gate's delayed-stylesheet test.
+
+**Title (portrait)**
+
+```
++--------------------------+
+| (Home)          (S)(V)   |  y 0-11%
+|   sky, stars, sun r 10%   |
+|     CASTLE LARKSPUR       |  y 14-46%
+|  ~~~~~~~ mist ~~~~~~~     |
+|  [ Fairy Castle / Coloring ]  banner y 48-60%
+| Audrey        Gilda on a   |
+| x 3-38%       vine x 62-92%|  y 60-70%
+| y 58-96%      [ Continue ] |
+|               [ New game ] |  plaques x 42-96%, y 72-96%
+| Pip           [ Free play ]|
+|                 (Grown-ups)|
++--------------------------+
+```
+
+**Prologue panels** (full-bleed illuminated miniatures in a gold frame, text on a scroll at the foot, Next plaque 84 px bottom-right, Skip seal top-right, Home top-left).
+
+| Panel | Landscape | Portrait |
+|---|---|---|
+| 1 The castle | castle on its hill right of centre (x 45-90%), mist in the valley, a path winding to the gate, pink-gold sky, rooks (two small ink birds), Audrey tiny on the path (never the focal point here) | castle top centre, the path runs down to Audrey at the foot |
+| 2 The key | stair in the keep: Mommy (left, tall, 70% H) offers a quill and a brass key to Audrey (right, 45% H); a window with first light | Mommy top, Audrey below, the key between them |
+| 3 The scriptorium | the empty desk, centre: five pots (vermilion, ochre, lapis, chalk, soot), a shell, a blank leaf, a candle; arched window with mist | desk centre, window above, the candle left |
+| 4 The margin | the blank leaf large and centre; Gilda rising on its gold edge, eyestalks up; Audrey (left) looks on; Pip's ears at the bottom edge | leaf top, Gilda on its lower edge, Audrey below |
+
+**The desk (every puzzle) landscape**
+
+```
++--------------------------------------------------------------------------+
+|(Home) lapis-and-gold arch frame (8% top)       (Hint)(Undo)(Book)(Clean)  | y 0-13%
+|      +---- view of the chapter's place through the arches ----+          |
+| Audrey|  +------------------ THE LEAF (vellum) -----------+   | shelf   |
+| x1-14%|  |  vine border, puzzle board, sample dots        |   | pots 3x2 |
+| y40-92|  |  (fold / turn / ruler / flats overlay as needed) |  | shells 3 |
+|       |  +--------------------------------------------------+ | (ruler)  |
+| Pip   |  (Gilda, sc) [ scroll: the line, speaker seal ]       | (Fold)   |
++--------------------------------------------------------------------------+
+        leaf x 15-72%, y 14-86%;  shelf x 74-99%, y 14-82%;  scroll y 88-98%;  Next plaque bottom-right of the leaf
+```
+
+**The desk portrait**: top 11% seals; leaf x 6-94%, y 12-62% (a square of 676 px at 768 W); shelf as a tray y 64-80% (pots in one row, each 72 px, with the label tabs under), shells y 80-88%; scroll y 89-98%; Audrey at x 1-23%, y 60-88% (26% of H) behind the tray's left end, Gilda on the scroll's left end, Pip at the right edge of the tray. The fraction ruler lies along the leaf's right edge in landscape and under it in portrait; Fold, Turn, Flip seals sit on the leaf's lower corners (64 px).
+
+**Chapter views** (what the arch frame shows). Each is baked as a full-bleed miniature; its light source, weather and the one thing that moves are fixed here. Palette dominants make each chapter look different from the others.
+
+| Ch | View | Light and hour | Weather and the one moving thing | Dominant colours |
+|---|---|---|---|---|
+| 1 | scriptorium interior: round-arched window onto misty hills, shelves of books, an astrolabe, a candle on the desk | dawn from the window (pink-gold), candle glow | mist bands drift; candle flickers | lapis, pink-gold, candle ochre |
+| 2 | pigment garden: beds of saffron and herbs, a trellis, a tool shed at the right with its door open and a hanging lantern; low hills behind | warm afternoon sun veiled by rain, a faint rainbow appears after p06 | rain streaks, puddle ripples | malachite, silver, ochre |
+| 3 | the gate: ramparts, the gatehouse with a portcullis, three flags, a banner pole at the left; a deep blue noon sky with gold-edged clouds | high noon, short vermilion-tinted shadows | wind: flags wave, clouds drift | vermilion, gold, noon blue |
+| 4 | chapel nave: stone arches, candles on a stand, the great round window empty of glass | late afternoon, a shaft of amber light across the floor, violet shadows | dust motes in the shaft | amber, violet, lapis |
+| 5 | the hall: a hearth with a fire, two looms with warp threads, tapestries, a window with snow falling, the honeycomb floor (empty) | firelight (candle-fire `#FFC866`), blue evening in the window | fire flickers, snow falls | vermilion, ochre, umber, lapis |
+| 6 | open belfry: arches, the bell and rope (gold), roofs of the village below with lit windows, a crescent moon of gold leaf | starlight and a lantern on the sill | stars twinkle in three groups, frost hairlines on stone | night lapis, gold, frost |
+| epilogue | the village green at dawn: the castle behind, everyone arriving, a cart | dawn, mirrors chapter 1 | birds | pink-gold, malachite |
+
+Portrait: the view is cropped to the bottom 55% of the scene (hills, floor or roofs) with the arch frame's top filling the upper 12%; the light source stays visible.
+
+**Resting scene (landscape / portrait)**
+
+```
+landscape                                  portrait
++---------------------------------------+  +-----------------------+
+|(Home)                  (Book)         |  |(Home)         (Book)  |
+| Audrey   [  the finished page on a  ] |  |  [ finished page, big ]|  y 6-52%
+| x2-20%   [  lectern, lit, 46% W x   ] |  |                        |
+| y36-92   [  70% H, x 22-68%         ] |  | Audrey      the person|  y 54-86%
+| Pip      [                          ] |  | x1-30%       x 60-98% |
+| Gilda    [                          ] |  |  Pip, Gilda on lectern |
+|            the person x 70-96% y 30-92|  |                        |
+| [Stay and look][Next chapter][Free play]|  | [Stay][Next chapter][Free play] |
++---------------------------------------+  +-----------------------+
+ plaques 264 x 84, y 87-97%, equal         plaques 224 x 84 in a row, y 88-97%
+```
+
+The person is at least 30% of H, Audrey at least 26%. The page on the lectern is the real composed page of section 5.1. After the pause line (`pz.1`) Gilda is drawn asleep-eyed on the lectern. In the epilogue the plaques are **One last look**, **Give the book**, **Free play**.
+
+**Gift scene**: the same room, but Pip leaps across carrying the page on his head to the person (a 2.5 s slow arc), the person's glad pose, the page bound into the book with the "For <name>" lettering drawn stroke by stroke (1.5 s).
+
+**Ritual**: a close desk view: a stone slab centre (60% W), the muller; the pot and an empty bowl at the right; Gilda commenting at the lower left. Gold ritual: a leather pouch and a small gold block, then the beaten leaf centred. Soot ritual: a candle at centre, the dish above it.
+
+**Tile box** (chapter 5): the empty hall floor patch (4 by 3 cells, lapis) filling the middle, five tile chips on the shelf, scroll at the foot.
+
+**Choice card**: the person and Pip in the middle (each 40% H), two equal plaques side by side below (portrait: stacked), the question on the scroll above them. Each plaque has a picture 56 px and a word.
+
+**The Book (landscape / portrait)**
+
+```
+landscape                                  portrait
++-----------------------------------+      +--------------------+
+|(Home)                (Free play)   |      |(Home)   (Free play)|
+|  <(Back)  [ left page ][ right page ]  (Next)>|      |  <   [ one page ]   >  |
+|           x 12-88%, y 8-84%        |      |   x 6-94%, y 8-76% |
+|  page tabs: 64 px initials, y 87-97% |      | tabs y 80-90%      |
++-----------------------------------+      | scroll y 91-98%    |
+```
+
+In portrait the book shows one page at a time. The Book sits on the chapter-1 lectern scene, lit by candle.
+
+**Free play**: the desk of chapter 1 (frame and view), leaf in the middle showing the chosen page, a left column of tools 72 px with words (Fill, Small, Medium, Large, Stickers, Colour key, Show a part), a right shelf of the seven pots and three shells, a **Patterns** drawer seal, top row Undo, Keep it, Shelf (opens the shelf of pictures), Home. Portrait: tools in a row under the leaf, pots in a second row.
+
+**Grown-ups note**: a vellum card with a lapis-and-gold border over the dimmed title; Andika 24 px; close seal 64 px; text of section 6.10.
+
+**New game card**: a picture of the book with a curled arrow and, beside it, a small coloured picture marked "stays"; two plaques **Keep playing** and **Start again**, equal; voice `n.ask`.
+
+### 6.6 Page element renderings
+
+`renderBoard(puzzle, values, {size})` draws any puzzle in static form, from the data of section 4.8 and her saved values, for the desk (with UI around it) and for the Book. Visual treatment per kind, all with the quill keyline and gouache fill:
+
+* match, recede, shade: the shapes as given; shade boxes get the crisp edges when settled. Recede layers are drawn far to near with the scene's own sky; each region gets two or three tiny painted details (a sheep on the hills, a flag on the wall) in ink only, so the picture is illustrated and not just coloured.
+* fraction: banners hang from a gold rod with fringed tails (p07, p09: the ruled grid appears as faint dry-point lines); the shield (p08) has a gold rim and a lapis boss.
+* symmetry: grids drawn as a woven border or a tiled initial block; p12 is drawn with lead-free stone tracery lines between petals in `#2B1D14` and a gold ring on the outer edge.
+* period: beads are round, 74% of their cell, with a gold rim; the thread is a gold line under them.
+* proper: p15 hexagons as floor tiles with grout lines; p16 to p18 as a parchment map with a hand-drawn compass rose, the seeds marked with a tiny house, tree or bell; the region borders in ink; rivers are not drawn (they would hide borders).
+
+### 6.7 Buttons, frames, scroll
+
+**Wax seal (round buttons).** An 84 px (Home, Next) or 64 px seal. Shape: a wax blob whose radius is `r (1 + 0.06 sin(5θ + φ) + 0.04 sin(9θ))`, vermilion `#D9381E` with a darker rim `#A3220F`, a gold-leaf embossed icon (the gold tile with relief offsets) 55% of the diameter, and a soft contact shadow (an ellipse `rgba(43,29,20,0.35)` 6 px below). Pressed: the seal moves 4 px down, the shadow shrinks, a gold glint passes. The word sits below the seal on a small vellum tag (cut corners, ink text, Andika 700 at 16 px or more) as wide as the seal at least; **the tag is part of the button**, so the touch target is the seal plus the tag and is at least 64 x 84. Seals: Home, Hint, Undo, Book, Clean, Fold, Turn, Flip, Skip, Sound, Voice, Make more, Keep it, Shelf, speaker (on the scroll).
+
+**Plaque (wide buttons).** A vellum rectangle at least 84 px high and 220 px wide, with a 5 px lapis border (lapis tile), a 2 px gold line inside it, gold corner studs (r 6), the word in MedievalSharp 28 px (ink) and an optional 40 px gold icon at the left. The primary plaque (Begin, Continue, Next) has a vermilion wax stripe across its left end. Pressed: inset shadow plus a glint. Plaques: Begin, Continue, New game, Free play, Grown-ups (small variant 64 px high with a 24 px label), Next, Next chapter, Stay and look, Try another way, the choice plaques, One last look, Give the book, Keep playing, Start again.
+
+**The leaf frame (vine border).** A band 16 px wide round the leaf: malachite vines (a sine with amplitude 7 px and wavelength 90 px, with a spiral tendril at every second crest), gold berries (r 3.5) every 54 px, a gold fillet inside and out, and four corner roundels (r 22, gold, a small vermilion jewel). Baked once per leaf size.
+
+**The scroll (text holder).** An unrolled vellum scroll, lapis cord ends, the line in Andika 24 px at 1.35 line height, a speaker seal (64 px) at the left, the speaker's name on a vermilion tag hanging off the top edge in MedievalSharp 20 px. It grows to as many lines as needed (the longest line, `pr.7`, fits in two lines at 390 px width); text never overlaps art and is never cut.
+
+**Pots and shells.** A pot is a small glazed lapis bowl (72 px) seen from above with a heaped mound of its pigment (tile-textured, with a highlight) and a label tab. Pots have a tiny "i" seal (64 px touch area) that opens the fact card. Shells are mother-of-pearl scallops, 80 px, pearly gradient `#F1ECFA` to `#C9C2E2`, with the pool of the mixture inside.
+
+**Gold pot in p18.** A small bowl with N gold leaves floating in it (N = remaining supply).
+
+### 6.8 Characters
+
+Drawn in code (SVG), flat gouache with an ink keyline and gold hem lines, in the manuscript miniature manner but with friendly proportions (about 4.5 heads tall), round faces, round eyes with a highlight and no lashes, small mouths, round cheeks, short necks, visible hands. Skin `#F2D0B1` for all. All clothes are ordinary, fully covering and practical for the weather: sleeves to the wrist, trousers or skirts to the knee or longer over leggings, shoes or boots. Each figure is built from parts (head, hair, body, arms, hands, legs) so states are small transforms and swaps; breathing is a 1.5% vertical scale on the torso at 0.25 Hz.
+
+| Who | Design | Height on screen | States |
+|---|---|---|---|
+| **Audrey** | golden blonde ponytail (`#E2BD5F`) tied with a vermilion ribbon, clearly a girl of five or six; lapis tunic to the knee with a gold hem and long sleeves, cream apron with dabs of pigment on it, ochre leggings, brown shoes; paint on her fingertips | 52% H on the title, 26% to 40% in play, always at least 25% | idle (breathe, blink every 4 s), thinking (hand to chin, eyes up left), glad (smile, brush raised), working (leaning in, tongue tucked, brush on leaf), carrying (holding the page), waving |
+| **Gilda** | a snail with a spiral shell of gold leaf banded in lapis, soft grey-green body, a silver trail along the page edge, small round spectacles; eyestalks | shell 11% H | idle (eyestalks sway), speaking (body bobs with the voice), glad (shell glints), thinking (one eyestalk bends), sleepy (eyes lidded, after `pz.1`), wiggle (the idle help signal) |
+| **Pip** | a white-and-grey rabbit with a satchel, long ears, a pink nose, bright round eyes | 14% H | idle (nose twitch), carrying (page on his head, ears flat), sorry (ears down), glad (hop), tired (yellow paws, after the spill) |
+| **Mommy** | long light-brown hair, deep malachite gown to the ankle with long sleeves, a ring of keys at her belt | 36% H | idle, glad, thinking |
+| **Hugh** | short auburn hair, ochre tunic, brown trousers, boots, a shepherd's crook, a wool scarf | 34% | idle, glad, thinking, receive (holds up the page) |
+| **Bella** | chestnut hair in two plaits, green apron over a long russet dress, work gloves, a watering can | 34% | idle, glad, thinking, receive |
+| **Daddy** | short blond hair, a vermilion tabard over a long-sleeved tunic, brown trousers and boots, a staff with a gold knob | 38% | idle, glad, thinking, receive |
+| **Mia** | long black hair, a lapis cloak over a violet dress to the ankle, a candle in a holder | 34% | idle, glad, thinking, receive |
+| **Olivia** | pale blonde hair in a bun, a rose-red dress to the ankle with long sleeves and a cream apron, a spindle | 34% | idle, glad, thinking, receive |
+| **Luke** | dark brown swept hair, a brown wool jerkin over a cream shirt with long sleeves, a scarf, boots, a rope in his hand | 34% | idle, glad, thinking, receive |
+| **Tristan** | short sandy hair, a flour-dusted brown smock, trousers, boots, a cart | 34% | idle, glad, receive |
+
+Every figure is checked at full size in every state: face visible and uncovered, no bare midriff, no short skirt, no costume of leaves.
+
+### 6.9 Motion, transitions, reduced motion
+
+All slow and physical. Frame budget: at most two animated canvases (glint, particles) at 30 fps; everything else is transform or opacity. Loops pause when `document.hidden` and when the stage is covered by a modal.
+
+| Motion | Duration and easing |
+|---|---|
+| Pot tap: pot dips 4 px; the drop arcs to the shell | 200 ms, ease-in-out; drop falls with a small bounce |
+| Brush follows the finger | direct, with 60 ms smoothing |
+| Bloom of paint | 450 ms ease-out |
+| Region settles: gold keyline draws; sample dot melts | 400 ms and 600 ms |
+| Depth flats open | 700 ms spring (critically damped) |
+| Fold | 600 ms hinge, perspective 900 px; unfold 450 ms |
+| Turn ghost | 400 ms per step of 30 degrees (the ghost snaps) |
+| Melt of a border | 500 ms fade |
+| Gilda wiggle (idle help) | eyestalks 900 ms, once |
+| Gift hop | 2.5 s arc |
+| Page turn in the Book | 700 ms: the page rotates about its spine in 3D (`rotateY` 0 to -180 degrees, `perspective: 1600px`, a moving shadow gradient on the page it uncovers) |
+| Scene to scene | the new scene is a "leaf" turned over the old one with the same page-turn (700 ms); the chapter card fades through gold dust (800 ms) |
+| Candle and fire flicker | glow opacity by value noise, 7 Hz, plus or minus 6% |
+| Glint | 5 s sweep, 7 s rest |
+| Gold dust on settle | at most 12 motes, 1.4 s, rising 40 px |
+| Mist | two bands, 4 px per second |
+
+**Reduced motion** (`prefers-reduced-motion: reduce`): page turns and scene changes become 250 ms cross-fades; no flicker, glint rests in a fixed position, mist and rain and snow are frozen on a pleasing frame, bloom is instant, flats and folds jump to the end state in 150 ms, Gilda's wiggle becomes a single 600 ms highlight on the Hint seal, gold dust is off. Everything stays playable.
+
+### 6.10 Grown-ups note text
+
+Opened by the **Grown-ups** seal on the title (and by a long press on the title banner). Shown as an overlay with a close seal. Not spoken.
+
+* **What this teaches.** Mixing real pigments from three colours, chalk and soot; warm and cool and how they make distance; fractions as area; mirror and turning symmetry; repeating borders and tessellation; the four-colour idea of maps. And a habit: patient, careful work that is given away.
+* **A question to talk about.** If you could give someone a page, who would it be, and what would be on it?
+* **One thing to do away from the screen.** Squeeze two poster paints onto a paper plate and mix them. What did you make? Now add a little white. What happened?
+* **Credits.** Fonts: MedievalSharp by Wojciech Kalinowski and Andika by SIL International, both under the SIL Open Font License. All pictures and sounds are drawn and made by the program. `{VOICE_CREDIT}` (import it from `src/sound.js`; at present: "The voices are made by a computer (Supertonic 3).").
+
+### 6.11 The icon
+
+`public/favicon.svg` (and `apple-touch-icon.png`, `icons/icon-192.png`, `icon-512.png`, `icon-maskable-512.png` made from it by `scripts/make-icons.mjs`): a lapis rounded square with a gold border, a dawn glow behind a gold-leaf castle with a vermilion roof and a gold flag, a malachite hill, gold stars. I rendered it at 192, 64 and 32 px and looked at it; it reads at every size. `make-icons.mjs` is rewritten to render the SVG with `sharp` (add as a **devDependency** only; nothing ships) at 180, 192 and 512, and 512 with the art at 80% on a lapis field for the maskable icon (the safe zone). It must not draw the old paper-and-wood style any more.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0C1A4A"/><stop offset="0.6" stop-color="#1F3FA8"/><stop offset="1" stop-color="#6C86D8"/></linearGradient>
+    <linearGradient id="au" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8E7A0"/><stop offset="0.45" stop-color="#D6A435"/><stop offset="1" stop-color="#8A5A12"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="12" fill="none" stroke="url(#au)" stroke-width="2"/>
+  <circle cx="32" cy="36" r="17" fill="#F7C98B" opacity="0.85"/>
+  <circle cx="32" cy="38" r="10.5" fill="url(#au)"/>
+  <path d="M0 52 C14 44 26 48 32 46 C42 44 52 48 64 44 V64 H0Z" fill="#2E8B5B"/>
+  <path d="M0 57 C16 51 30 56 44 52 C52 50 58 52 64 51 V64 H0Z" fill="#145A3A"/>
+  <g fill="url(#au)" stroke="#2B1D14" stroke-width="1.1" stroke-linejoin="round">
+    <path d="M24 50 V30 h3 v-3 h3 v3 h4 v-3 h3 v3 h3 V50Z"/>
+    <path d="M17 51 V36 h3 v-2 h3 v2 h2 V51Z"/>
+    <path d="M39 51 V36 h2 v-2 h3 v2 h3 V51Z"/>
+  </g>
+  <path d="M24 30 L32 14 L40 30Z" fill="#D9381E" stroke="#2B1D14" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M32 14 V7" stroke="#2B1D14" stroke-width="1.2"/><path d="M32 7 h8 l-2.5 2.5 L40 12 h-8Z" fill="#D6A435" stroke="#2B1D14" stroke-width="0.9" stroke-linejoin="round"/>
+  <path d="M28.5 50 V43 a3.5 3.5 0 0 1 7 0 V50Z" fill="#14286E"/>
+  <circle cx="14" cy="14" r="1.4" fill="#F8E7A0"/><circle cx="52" cy="20" r="1.1" fill="#F8E7A0"/><circle cx="9" cy="30" r="0.9" fill="#F8E7A0"/><circle cx="55" cy="36" r="1" fill="#F8E7A0"/>
+</svg>
+```
+
+The hub tile `meta.js` icon (160 x 150 viewBox) is the same drawing scaled and centred, with unique gradient ids so the hub's inline SVGs do not clash: `<svg viewBox="0 0 160 150" aria-hidden="true"><g transform="translate(9.6 4.6) scale(2.2)">` followed by the SVG body above with `id="bg"` renamed `fcbg` and `id="au"` renamed `fcau` (and their `url(#...)` uses), and `</g></svg>`. `meta.name` stays `'Castle'`, `hue` becomes `'#1F3FA8'`.
+
+### 6.12 Files the art touches (the bible's "Update" list)
+
+`public/favicon.svg`, `public/apple-touch-icon.png`, `public/icons/*`, `scripts/make-icons.mjs`, `public/manifest.webmanifest` (`name` "Fairy Castle Coloring", `short_name` "Castle", `description` "An illuminator's story: mix real pigments, solve eighteen puzzles, paint a book for the village.", `background_color` `#0C1A4A`, `theme_color` `#1F3FA8`), `index.html` (`theme-color` `#1F3FA8`, `html, body { background: #0C1A4A }`, `description` as the manifest, `apple-mobile-web-app-title` "Fairy Castle Coloring"), `src/games/fairy-castle-coloring/meta.js`, `README.md` (what the game is, the story, how to run `npm test`, `npm run build`, `node docs/tools/verify.mjs`, the font credits), `public/sw.js` (fonts), `src/style.css` (fonts and body background `#0C1A4A`), `public/fonts/*`.
