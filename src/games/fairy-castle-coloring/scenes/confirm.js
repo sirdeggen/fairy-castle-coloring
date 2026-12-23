@@ -14,6 +14,7 @@ export function show(ctx) {
 <div class="cf-gil">${gilda('thinking')}</div></section>`
     + [['Keep playing', 'back', 'confirm-no', 0], ['Start again', 'again', 'confirm-yes', 1]].map(([w, i, t, k]) => plaqueHtml({ word: w, icon: i, test: t, primary: k === 0 }).replace('class="plaque', `style="left:${cx + (cw - 2 * 264 - 16) / 2 + k * 280}px;top:${cy + ch - 120}px;width:264px;height:88px;min-width:0" class="plaque`)).join('');
   box.insertAdjacentHTML('beforeend', `<div data-test="scroll" class="hiddenline"><p class="line" aria-live="polite"></p></div>`);
+  ctx.chrome({ home: true });
   const stop = ctx.read(['n.ask'], box.querySelector('.hiddenline .line'));
   ctx.press('confirm-no', () => ctx.go('title')); ctx.press('confirm-yes', () => ctx.newGame());
   return { destroy: () => stop(), state: () => ({}), next: () => null };

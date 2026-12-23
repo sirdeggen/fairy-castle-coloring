@@ -10,6 +10,7 @@ export function show(ctx) {
 <h3>Something to do away from the screen</h3><p>Squeeze two poster paints onto a paper plate and mix them. What did you make? Now add a little white. What happened?</p>
 <h3>Credits</h3><p>Fonts: MedievalSharp by Wojciech Kalinowski and Andika by SIL International, both under the SIL Open Font License. All pictures and sounds are drawn and made by the program. ${VOICE_CREDIT}</p></section>` + sealHtml({ icon: 'close', word: 'Close', test: 'close', size: 72, w: 84 }).replace('style="', 'style="left:850px;top:50px;');
   const close = box.querySelector('[data-test=close]'); if (ctx.portrait) close.style.left = '650px';
+  ctx.chrome({ home: true });
   ctx.press('close', () => ctx.go('title'));
   return { destroy() {}, state: () => ({}), next: () => null };
 }
