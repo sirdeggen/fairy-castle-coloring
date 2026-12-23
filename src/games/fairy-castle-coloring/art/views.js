@@ -2,6 +2,8 @@
 // Wall, arcade and window show the view; the desk is lapis leather with gold tooling; the left strip is the floor where Audrey stands.
 import { INK, f1, smooth, ridge, ground, poly, star, mulberry } from './svg.js';
 import { defsSvg } from './textures.js';
+import { DESK } from '../layout.js';
+import { woodTop, slopeBoard, deskDefs } from './scriptorium.js';
 import { viewBox, bleedRect, sky, stars, sun, glowDefs, cloud, tree, fir, tower, boxClip, grainOverlay, vineLine, castle, mist, frame } from './parts.js';
 
 const CH = {
@@ -38,30 +40,34 @@ function landscape(n, x, y, w, h, seed) {
   return s;
 }
 const arch = (x, y, w, h) => `M${x} ${y + h}V${y + w / 2}A${w / 2} ${w / 2} 0 0 1 ${x + w} ${y + w / 2}V${y + h}Z`;
-/** The scriptorium for chapter n in the landscape or portrait box. */
+/** The scriptorium for chapter n in the landscape or portrait box: a clean wall at the top (the seals sit on it), the view through the windows,
+ *  and below it a writing desk of wood with the slanted board that the leaf is pinned to. The tray, props and pots are drawn by the desk itself. */
 export function desk(n, W, H, portrait) {
   const c = CH[n]; const b = bleedRect(W, H); let s = ''; let defs = '';
   s += wallStone(W, H, c.wall, n);
-  // shade the wall toward the lit side
   s += `<rect x="${f1(b.x)}" y="${f1(b.y)}" width="${f1(b.w)}" height="${f1(b.h)}" fill="url(#g-wall)"/>`;
-  const openings = portrait ? [[34, 18, 200, 150], [284, 18, 200, 150], [534, 18, 200, 150]] : [[12, 56, 118, 330], [168, 12, 160, 100], [368, 12, 160, 100], [568, 12, 160, 100]];
+  // windows: landscape has a tall one over Audrey and two low ones in the middle of the wall, where no seal stands; portrait keeps the wall clean
+  const openings = portrait ? [] : [[14, 132, 114, 258], [300, 14, 150, 92], [520, 14, 150, 92]];
   openings.forEach(([x, y, w, h], i) => {
     const id = `op${i}`; defs += `<clipPath id="${id}"><path d="${arch(x, y, w, h)}"/></clipPath>`;
     s += `<path d="${arch(x - 10, y - 10, w + 20, h + 14)}" fill="${c.wall[0]}" stroke="${INK}" stroke-width="3"/><g clip-path="url(#${id})">${landscape(n, x, y, w, h, 10 + i)}</g><path d="${arch(x, y, w, h)}" fill="none" stroke="${INK}" stroke-width="3"/><path d="${arch(x - 5, y - 5, w + 10, h + 8)}" fill="none" stroke="url(#t-gold)" stroke-width="4"/>`;
-    s += `<path d="M${x + w / 2 - 8} ${y - 12}h16l-8 -12z" fill="url(#t-gold)" stroke="${INK}" stroke-width="1.6"/>`;
+    s += `<path d="M${x + w / 2} ${y} V${y + h}M${x} ${y + h * 0.5}H${x + w}" stroke="${INK}" stroke-width="3" opacity=".75"/>`;
   });
-  if (!portrait) { // floor in the left strip, with a woven rug
+  if (portrait) { // a gilded rail along the wall and a row of small lapis pennants, so the band reads as a wall and not as empty space
+    s += `<rect x="${f1(b.x)}" y="88" width="${f1(b.w)}" height="14" fill="url(#t-lapis)" stroke="${INK}" stroke-width="2.6"/><path d="M${f1(b.x)} 94H${f1(b.x + b.w)}" stroke="url(#t-gold)" stroke-width="3"/>`;
+    for (let x = 30; x < W; x += 62) s += `<path d="M${x} 102V122L${x + 18} 112L${x + 36} 122V102Z" fill="${(x / 62) % 2 < 1 ? '#D9381E' : '#1F3FA8'}" stroke="${INK}" stroke-width="2" opacity=".9"/>`;
+  } else { // the floor in the left strip, with a woven rug
     const fy = 650; s += `<rect x="${f1(b.x)}" y="${fy}" width="${140 - b.x}" height="${f1(b.y + b.h - fy)}" fill="#8A5A3A"/>`;
     for (let k = 0; k < 8; k++) for (let m = 0; m < 4; m++) s += `<path d="M${-40 + m * 80 + (k % 2) * 40} ${fy + k * 22}l40 0l40 22l-40 0z" fill="${(k + m) % 2 ? '#D9B880' : '#B98A5A'}" stroke="${INK}" stroke-opacity=".35" stroke-width="1.2" opacity=".9"/>`;
   }
-  // the desk: lapis leather, gold tooling, studs
-  const dx = portrait ? b.x : 140, dy = portrait ? 104 : 100, dw = (portrait ? b.x + b.w : b.x + b.w) - dx, dh = b.y + b.h - dy;
-  s += `<rect x="${dx - 8}" y="${dy + 8}" width="${f1(dw + 8)}" height="${f1(dh)}" fill="#000" opacity=".3"/><rect x="${dx}" y="${dy}" width="${f1(dw)}" height="${f1(dh)}" fill="url(#t-lapis)" stroke="${INK}" stroke-width="3"/>`;
-  s += `<rect x="${dx + 8}" y="${dy + 8}" width="${f1(dw - 8)}" height="${f1(dh - 16)}" fill="none" stroke="url(#t-gold)" stroke-width="3"/><rect x="${dx + 16}" y="${dy + 16}" width="${f1(dw - 24)}" height="${f1(dh - 32)}" fill="none" stroke="url(#t-gold)" stroke-width="1.6" opacity=".8"/>`;
-  for (let x = dx + 28; x < b.x + b.w - 10; x += 36) s += `<circle cx="${x}" cy="${dy + 12}" r="3" fill="url(#t-gold)" stroke="${INK}" stroke-width="1"/>`;
-  // a gold vine line along the desk's edge
-  s += vineLine(dx + 40, dy + 26, Math.min(W - 40, dx + 500), dy + 26).replace(/stroke-width="5.4"/g, 'stroke-width="4"');
-  const gdefs = `<linearGradient id="g-wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.glow}" stop-opacity=".25"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0C1A4A" stop-opacity=".35"/></linearGradient>`;
+  // the desk: a wooden top, with the slanted board under the leaf
+  const dx = portrait ? b.x : 140, dy = portrait ? 104 : 104;
+  s += woodTop(dx, dy, b.x + b.w - dx, b.y + b.h - dy, n);
+  if (!portrait) s += `<path d="M140 104V${f1(b.y + b.h)}" stroke="${INK}" stroke-width="3.4"/><path d="M144 108V${f1(b.y + b.h)}" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>`;
+  s += slopeBoard(DESK[portrait ? 'portrait' : 'landscape'].leaf, n);
+  // the light from the window falls across the desk in the hour's colour
+  s += `<path d="M${portrait ? 120 : 330} ${dy}L${portrait ? 520 : 760} ${dy}L${portrait ? 760 : 1000} ${H}L${portrait ? 200 : 520} ${H}Z" fill="url(#g-beam)" style="mix-blend-mode:soft-light"/>`;
+  const gdefs = `<linearGradient id="g-wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.glow}" stop-opacity=".25"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0C1A4A" stop-opacity=".35"/></linearGradient><linearGradient id="g-beam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.glow}" stop-opacity=".9"/><stop offset="1" stop-color="${c.glow}" stop-opacity="0"/></linearGradient>${deskDefs}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox(W, H)}" preserveAspectRatio="xMidYMid slice">${defsSvg()}<defs>${glowDefs(c.glow)}${gdefs}${defs}</defs>${s}${grainOverlay(W, H, 0.3)}</svg>`;
 }
 export const CHAPTER_VIEW = Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`desk${n}`, (W, H, portrait) => desk(n, W, H, portrait)]));
