@@ -21,8 +21,8 @@ export function show(ctx) {
       : plaqueHtml({ word: 'Begin', test: 'begin', icon: 'next', primary: true }) + plaqueHtml({ word: 'Free play', test: 'free-play', icon: 'brush' })}</div>`,
   ].join('');
   ctx.fx(7);
-  const sunC = ctx.portrait ? [120, 232, 54] : [284, 322, 62];
-  box.insertAdjacentHTML('beforeend', `<svg class="sunglint" style="left:${sunC[0] - sunC[2]}px;top:${sunC[1] - sunC[2]}px;width:${sunC[2] * 2}px;height:${sunC[2] * 2}px" viewBox="0 0 ${sunC[2] * 2} ${sunC[2] * 2}" aria-hidden="true"><clipPath id="sg"><circle cx="${sunC[2]}" cy="${sunC[2]}" r="${sunC[2] - 2}"/></clipPath><g clip-path="url(#sg)"><rect class="glint" x="-120" y="-10" width="90" height="${sunC[2] * 2 + 20}" fill="url(#g-glint)" transform="skewX(-18)"/></g></svg>`);
+  const sunC = ctx.portrait ? [130, 396, 52] : [250, 416, 60]; const vis = sunC[2] - 4; // only the part of the sun above the hills glints
+  box.insertAdjacentHTML('beforeend', `<svg class="sunglint" style="left:${sunC[0] - sunC[2]}px;top:${sunC[1] - sunC[2]}px;width:${sunC[2] * 2}px;height:${vis}px" viewBox="0 0 ${sunC[2] * 2} ${vis}" aria-hidden="true"><clipPath id="sg"><circle cx="${sunC[2]}" cy="${sunC[2]}" r="${sunC[2] - 2}"/></clipPath><g clip-path="url(#sg)"><rect class="glint" x="-120" y="-10" width="90" height="${sunC[2] * 2 + 20}" fill="url(#g-glint)" transform="skewX(-18)"/></g></svg>`);
   ctx.chrome({ home: true, sound: true, voice: true, grownups: true });
   if (save.delivered.length) { // the Book can be visited from the title once there is a page in it
     const snd = box.querySelector('[data-test=sound]'); const x = parseFloat(snd.style.left) - 80;

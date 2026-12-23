@@ -18,7 +18,7 @@ const flowers = (x0, x1, y0, y1, n, seed) => { const R = mulberry(seed); let s =
 /** The title picture: lapis night turning to dawn over Castle Larkspur on its hill. */
 function title(W, H, portrait) {
   const b = bleedRect(W, H); const hz = portrait ? 410 : 430;
-  const sx = portrait ? 120 : 284, sy = portrait ? 232 : 322, sr = portrait ? 54 : 62;
+  const sx = portrait ? 130 : 250, sy = portrait ? hz - 14 : hz - 14, sr = portrait ? 52 : 60; // dawn: the sun sits on the horizon, half behind the far hills
   const cx = portrait ? 146 : 396, cy = portrait ? 478 : 462, cs = portrait ? 0.8 : 0.92;
   let s = '';
   s += `<g clip-path="url(#box)">`;
@@ -36,6 +36,9 @@ function title(W, H, portrait) {
   // the castle hill, drawn as one smooth mound with the castle on its crown
   const mound = portrait ? [[b.x, cy + 90], [-40, cy + 62], [70, cy + 30], [200, cy + 8], [420, cy + 4], [620, cy + 10], [740, cy + 40], [b.x + b.w, cy + 80]] : [[b.x, hz + 150], [100, hz + 120], [300, hz + 74], [440, cy + 10], [640, cy + 6], [860, hz + 90], [1000, hz + 130], [b.x + b.w, hz + 150]];
   s += hill(mound, b.y + b.h, { base: '#2A7D55', shade: 'g-hill', alpha: 0.18 });
+  // the sun is low on the left: a long gold shaft over the grass, and the castle and the trees throw long shadows to the right
+  s += `<path d="M${sx} ${hz - 10}L${b.x + b.w} ${hz + 140}L${b.x + b.w} ${H}L${sx + 120} ${H}Z" fill="url(#g-shaft2)" opacity=".5" style="mix-blend-mode:soft-light"/>`;
+  s += `<path d="M${cx + 20} ${cy + 6}L${cx + 540 * cs} ${cy + 6}L${cx + 540 * cs + 260} ${cy + 46}L${cx + 20 + 90} ${cy + 46}Z" fill="#0C2A1E" opacity=".3"/>`;
   s += castle(cx, cy, cs);
   // the winding path to the gate
   const gx = cx + 280 * cs; const pathPts = portrait ? [[gx, cy + 2], [gx - 20, cy + 26], [gx + 70, cy + 70], [gx - 40, cy + 130], [gx - 120, cy + 200], [gx - 150, cy + 300]] : [[gx, cy + 2], [gx - 24, cy + 20], [gx - 110, cy + 50], [gx - 250, cy + 90], [gx - 360, cy + 150], [gx - 440, cy + 240], [gx - 520, cy + 330]];
@@ -48,7 +51,7 @@ function title(W, H, portrait) {
   s += [[portrait ? 30 : 40, portrait ? 840 : 660, 0.9, 41], [portrait ? 730 : 990, portrait ? 760 : 640, 1, 42]].map(([x, y, k, sd]) => tree(x, y, k, sd, true)).join('');
   s += `</g>` + frame(W, H, { marg: { snail: null, rabbit: null, bird: portrait ? 0.5 : 0.58 } }); // the title has its own snail, bunny and bird
   s += grainOverlay(W, H, 0.28);
-  const defs = bandFill('g-horizon', 'rgba(255,200,102,0)', 'rgba(255,200,102,.35)') + bandFill('g-far', 'rgba(255,200,230,.28)', 'rgba(60,40,120,.45)') + bandFill('g-mid', 'rgba(247,185,138,.2)', 'rgba(8,60,40,.55)') + bandFill('g-hill', 'rgba(255,214,140,.38)', 'rgba(8,60,40,.45)') + bandFill('g-fg', 'rgba(255,240,170,.1)', 'rgba(5,40,28,.62)');
+  const defs = `<linearGradient id="g-shaft2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE2A0" stop-opacity=".95"/><stop offset="1" stop-color="#FFE2A0" stop-opacity="0"/></linearGradient>` + bandFill('g-horizon', 'rgba(255,200,102,0)', 'rgba(255,200,102,.35)') + bandFill('g-far', 'rgba(255,200,230,.28)', 'rgba(60,40,120,.45)') + bandFill('g-mid', 'rgba(247,185,138,.2)', 'rgba(8,60,40,.55)') + bandFill('g-hill', 'rgba(255,214,140,.38)', 'rgba(8,60,40,.45)') + bandFill('g-fg', 'rgba(255,240,170,.1)', 'rgba(5,40,28,.62)');
   return doc(W, H, s, defs);
 }
 
