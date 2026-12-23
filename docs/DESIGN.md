@@ -651,7 +651,7 @@ Produced by `node docs/tools/verify.mjs --write`, which reads the block above. "
 Desk rectangles (x, y, w, h) checked: no overlaps, inside the safe area, Audrey at least a quarter of the height, pots and shells and seals fit.
 
 * landscape: home 24,16,84,100; seals 692,12,304,100; gilda 16,654,120,94; audrey 12,380,128,268; leaf 150,116,584,544; shelf 744,116,264,408; shells 744,532,264,88; next 744,656,264,84; scroll 150,668,584,80; Audrey 35% of the height; leaf 584 x 544.
-* portrait: home 24,16,84,100; gilda 124,16,100,96; seals 388,12,356,100; leaf 46,116,676,552; tray 262,676,440,136; shells 262,816,264,84; next 528,816,224,84; scroll 262,904,490,100; audrey 8,704,244,296; Audrey 29% of the height; leaf 676 x 552.
+* portrait: home 24,16,84,100; gilda 124,16,100,96; seals 388,12,356,100; leaf 46,116,676,552; tray 262,676,440,136; shells 262,816,264,84; next 528,816,224,84; scroll 262,912,490,92; audrey 8,704,244,296; Audrey 29% of the height; leaf 676 x 552.
 
 | id | kind | d | solutions | fewest paints | needs a guess | stored solution valid | hint ladder from 40 random states | other facts |
 |---|---|---|---|---|---|---|---|---|
@@ -882,7 +882,7 @@ Audrey is 52% of the stage height, looking up at the castle, brush in her right 
 | Pots | shelf 744, 116, 264, 408: three pots to a row, 88 px cells, three rows | tray 262, 676, 440, 136: one row of up to five (free play uses its own layout) |
 | Shells (three, 80 px) | 744, 532, 264, 88 | 262, 816, 264, 84 |
 | Next plaque | 744, 656, 264, 84 | 528, 816, 224, 84 |
-| Scroll | 150, 668, 584, 80 (two lines; grows upward if a third is needed) | 262, 904, 490, 100 (three lines) |
+| Scroll | 150, 668, 584, 80 (two lines; grows upward if a third is needed) | 262, 912, 490, 92 (three lines) |
 
 The fraction ruler is part of the board: the fraction puzzles leave its space free (the `ruler` rectangle in their data: a strip at the right in p07 and p08, a strip under the grid in p09), so the leaf box is the same for every puzzle. Fold, Turn and Flip seals sit on the leaf's lower corners (64 px, over the frame band, never over a region).
 
@@ -1344,6 +1344,11 @@ The design above was followed. Where building it showed a flaw or a better way, 
 | 6.5: the leaf box at 768 wide | At 744 wide (iPad mini) every target would shrink to 62 px | A stage up to 6% narrower than the box crops the box's 24 px margin instead of scaling; targets stay 64 px or more. The portrait Next plaque is 224 wide at x 528 and the scroll 490 wide so nothing leaves the screen. |
 | 6.5 Free play: a persistent scroll | No room beside the seven pots in portrait | `fp.1` and `fp.keep` appear as a toast above the leaf and are spoken. |
 | 5.2: a Book shelf of old pictures opens as its own scene | | The shelf is a drawer with three book tabs and page thumbnails; the two new pages (ruled leaf, border leaf) live in the third book. |
+| 6.5 Free play and 5.1 Book: only Home leaves them | Home leaves the app for the hub | Free play has a **Back** seal (to the title, a resting scene or the epilogue, whichever opened it), and the title shows a **Book** seal once a page has been given. |
+| 2.6: the soft pause after chapter three | Counting at "Next chapter" made it fire at two | A chapter counts when its page is given; the pause shows once at the resting scene that makes the third. |
+| 6.8: heights as a share of the screen | A grown-up drawn shorter than the child beside them | Mommy and Daddy are 16% taller than the children on any scene (the same height for Audrey and her friends). |
+| 6.5: the scroll's speaker tag hangs above it | The tag covered the first line of a three-line instruction and the plaques above it | The name tag sits on the scroll's top border and the text has room below it; in portrait the scroll starts at y 912. |
+| 3.9: the scroll shows the last line spoken | After an event or hint line the ask was gone | The scroll returns (silently) to the ask a few seconds after an event or hint line, and **Hear** replays the whole ask. |
 
 **Phone (390 x 844).** The game runs and nothing scrolls, but the box is scaled to 51%, so seals and pots are 33 to 48 px there. The desk was designed for iPad sizes; a phone layout of its own is the one thing not built. The gate and the bible's iPad sizes (768x1024, 1024x768, 1366x1024, 744x1133) are audited by `qa` scripts for text that overflows, labels that touch and targets under 64 px.
 

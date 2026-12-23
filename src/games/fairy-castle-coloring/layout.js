@@ -1,7 +1,7 @@
 // The desk rectangles of DESIGN.md section 6.5 (x, y, w, h in design-box pixels) and the pure layout functions built on them.
 export const DESK = {
   landscape: { W: 1024, H: 768, home: [24, 16, 84, 100], seals: [692, 12, 304, 100], gilda: [16, 654, 120, 94], audrey: [12, 380, 128, 268], leaf: [150, 116, 584, 544], shelf: [744, 116, 264, 408], shells: [744, 532, 264, 88], next: [744, 656, 264, 84], scroll: [150, 668, 584, 80], tool: [24, 12] },
-  portrait: { W: 768, H: 1024, home: [24, 16, 84, 100], gilda: [124, 16, 100, 96], seals: [388, 12, 356, 100], leaf: [46, 116, 676, 552], tray: [262, 676, 440, 136], shells: [262, 816, 264, 84], next: [528, 816, 224, 84], scroll: [262, 904, 490, 100], audrey: [8, 704, 244, 296] },
+  portrait: { W: 768, H: 1024, home: [24, 16, 84, 100], gilda: [124, 16, 100, 96], seals: [388, 12, 356, 100], leaf: [46, 116, 676, 552], tray: [262, 676, 440, 136], shells: [262, 816, 264, 84], next: [528, 816, 224, 84], scroll: [262, 912, 490, 92], audrey: [8, 704, 244, 296] },
 };
 export const deskRects = (portrait) => (portrait ? DESK.portrait : DESK.landscape);
 /** Where pot i of n sits: the pot (72 px) and its name tag (88 x 64) in a cell 88 wide. */

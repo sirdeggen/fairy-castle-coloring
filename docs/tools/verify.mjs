@@ -16,7 +16,7 @@ const out = []; const say = (s) => out.push(s); let bad = 0; const fail = (m) =>
 // ---- the desk, as data (CSS px, bottom safe-area 20 px). Section 6.5 quotes these rects. Everything else is derived from them.
 const DESK = {
   landscape: { W: 1024, H: 768, rects: { home: [24, 16, 84, 100], seals: [692, 12, 304, 100], gilda: [16, 654, 120, 94], audrey: [12, 380, 128, 268], leaf: [150, 116, 584, 544], shelf: [744, 116, 264, 408], shells: [744, 532, 264, 88], next: [744, 656, 264, 84], scroll: [150, 668, 584, 80] } },
-  portrait: { W: 768, H: 1024, rects: { home: [24, 16, 84, 100], gilda: [124, 16, 100, 96], seals: [388, 12, 356, 100], leaf: [46, 116, 676, 552], tray: [262, 676, 440, 136], shells: [262, 816, 264, 84], next: [528, 816, 224, 84], scroll: [262, 904, 490, 100], audrey: [8, 704, 244, 296] } },
+  portrait: { W: 768, H: 1024, rects: { home: [24, 16, 84, 100], gilda: [124, 16, 100, 96], seals: [388, 12, 356, 100], leaf: [46, 116, 676, 552], tray: [262, 676, 440, 136], shells: [262, 816, 264, 84], next: [528, 816, 224, 84], scroll: [262, 912, 490, 92], audrey: [8, 704, 244, 296] } },
 };
 const BOTTOM = 20; const LEAF = {};
 for (const [name, { W, H, rects }] of Object.entries(DESK)) {
