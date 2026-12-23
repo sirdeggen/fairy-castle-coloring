@@ -226,7 +226,11 @@ export function show(ctx, { puzzle: id }) {
   box.addEventListener('pointerdown', onDown); box.addEventListener('pointermove', onMove); box.addEventListener('pointerup', onUp); box.addEventListener('pointercancel', onCancel);
   // taps on the board (regions)
   const host = $('.boardhost');
-  host.addEventListener('pointerdown', (e) => { if (e.button > 0) return; const id = board.regionAt(e.clientX, e.clientY, 14); if (id) { e.preventDefault(); tapRegion(id, board.toBoard(e.clientX, e.clientY)); } else ctl.tapEmpty?.(e); });
+  // a big grid (p11: 64 cells) can be painted by dragging a loaded brush across it: every new cell the finger crosses is painted like a tap
+  const sweepable = !colour && p.regions.length >= 24; let sweep = null;
+  host.addEventListener('pointerdown', (e) => { if (e.button > 0) return; const id = board.regionAt(e.clientX, e.clientY, 14); if (id) { e.preventDefault(); if (sweepable) { sweep = { id: e.pointerId, last: id }; try { host.setPointerCapture?.(e.pointerId); } catch { /* ignore */ } } tapRegion(id, board.toBoard(e.clientX, e.clientY)); } else ctl.tapEmpty?.(e); });
+  host.addEventListener('pointermove', (e) => { if (!sweep || e.pointerId !== sweep.id || solved) return; const id = board.regionAt(e.clientX, e.clientY, 0); if (id && id !== sweep.last) { sweep.last = id; tapRegion(id, board.toBoard(e.clientX, e.clientY)); } });
+  const endSweep = (e) => { if (sweep && e.pointerId === sweep.id) sweep = null; }; host.addEventListener('pointerup', endSweep); host.addEventListener('pointercancel', endSweep);
   // keyboard / switch access: Enter on a pot adds a drop, on a shell loads the brush
   $$('.pot').forEach((el) => el.addEventListener('click', (e) => { if (!e.detail) pressPot(el.dataset.pot); }));
   $$('.shell').forEach((el, i) => el.addEventListener('click', (e) => { if (!e.detail) loadShell(i); }));
