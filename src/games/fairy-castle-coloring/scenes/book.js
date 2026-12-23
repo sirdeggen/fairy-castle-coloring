@@ -37,7 +37,7 @@ export function show(ctx, { from = 'title', chapter = 1, page = null, back = nul
     if (shown.includes(3) && save.choices.gold === 'cover' && save.delivered.includes(5)) seals.push(['gift', 'Gild the banner', 'mend:gold']);
     if (shown.includes(5) && save.choices.smudge === 'left') seals.push(['brush', 'Mend the smudge', 'mend:smudge']);
     for (const [,, test] of seals) if (!offered.has(test)) { offered.add(test); stop(); stop = speak(ctx, [test === 'mend:spill' ? 'c2.offer' : test === 'mend:gold' ? 'c3.mend' : 'c5.offer']); break; } // each mend is offered once, in words, the first time its seal shows
-    seals.forEach(([icon, word, test], i) => { box.insertAdjacentHTML('beforeend', sealHtml({ icon, word, test, w: 112 }).replace('style="', `style="left:${W - 24 - 112 - i * 120}px;top:${H * 0.7}px;`)); const el = box.querySelector(`[data-test="${test}"]`); mendSeals.push(el); ctx.press(test, () => mend(test)); });
+    seals.forEach(([icon, word, test], i) => { box.insertAdjacentHTML('beforeend', sealHtml({ icon, word, test, w: 112 }).replace('style="', `style="left:${W - 24 - 112 - i * 120}px;top:${H * (portrait ? 0.56 : 0.7)}px;`)); const el = box.querySelector(`[data-test="${test}"]`); mendSeals.push(el); ctx.press(test, () => mend(test)); });
     box.querySelectorAll('.bpage').forEach((pg) => { pg.addEventListener('pointerdown', () => { const n = +pg.dataset.page; if (n >= 1 && n <= 6) { stop(); stop = speak(ctx, [`c${n}.${chapterOf(n).person}`]); } }); });
   }
   function mend(test) {
