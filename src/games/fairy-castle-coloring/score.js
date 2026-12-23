@@ -8,7 +8,7 @@ const GAME = 'fairy-castle-coloring';
 
 export function createScore(audio, settings) {
   const voice = createVoice({ audio, game: GAME });
-  let seal = 0; let settle = 0; let last = '';
+  let seal = 0; let settle = 0; let last = ''; let lastFff = 0;
   const mix = (fn) => { if (settings.sound) withMix(audio, fn); };
   const tone = (ctx, dest, t, { f = 440, f2 = null, type = 'sine', dur = 0.3, gain = 0.03, attack = 0.005, delay = 0 }) => {
     const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t + delay); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + delay + dur);
@@ -57,14 +57,19 @@ export function createScore(audio, settings) {
       if (n === 3) { const w = noiseSrc('bandpass', 400, 1.4); const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.15; lg.gain.value = 0.7; lfo.connect(lg); lg.connect(w.gain); lfo.start(); nodes.push(lfo); }
       if (n === 4) { osc(293.66, 0.45, 'sine', 4); osc(440.0 * 1.003, 0.45, 'sine', 4); osc(698.46 * 0.997, 0.3, 'sine', 4); }
       if (n === 5) { osc(98, 0.25); every(80, 700, () => { const t = ctx.currentTime; const len = Math.floor(ctx.sampleRate * (0.02 + Math.random() * 0.06)); const b = ctx.createBuffer(1, len, ctx.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; const s2 = ctx.createBufferSource(); s2.buffer = b; const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 1500; const bg = ctx.createGain(); bg.gain.value = 0.6; s2.connect(fl); fl.connect(bg); bg.connect(g); s2.start(t); }); }
-      if (n === 6) { osc(73.4, 0.4); const c = osc(4200, 0.18); const am = ctx.createOscillator(), amg = ctx.createGain(); am.frequency.value = 9; amg.gain.value = 0.18; am.connect(amg); amg.connect(c.frequency); void amg; am.start(); nodes.push(am); every(38000, 42000, () => { osc(392, 0.2, 'sine').stop(ctx.currentTime + 2); }); }
+      if (n === 6) { osc(73.4, 0.4); const cg = ctx.createGain(); cg.gain.value = 0.1; const car = ctx.createOscillator(); car.frequency.value = 4200; car.connect(cg); cg.connect(g); car.start(); nodes.push(car); const am = ctx.createOscillator(), amg = ctx.createGain(); am.frequency.value = 9; amg.gain.value = 0.1; am.connect(amg); amg.connect(cg.gain); am.start(); nodes.push(am); every(38000, 42000, () => { osc(392, 0.2, 'sine').stop(ctx.currentTime + 2); }); }
       bed = { stop() { try { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setValueAtTime(g.gain.value, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4); } catch { /* ignore */ } timers.forEach(clearTimeout); setTimeout(() => { nodes.forEach((x) => { try { x.stop(); } catch { /* ignore */ } }); try { g.disconnect(); } catch { /* ignore */ } }, 500); } };
     });
   };
   const stopBed = () => { bedSerial++; bed?.stop(); bed = null; };
   return {
     voice,
-    event(name, arg) { const fn = EVENTS[name]; if (fn) mix((c, d, t) => fn(c, d, t, arg)); },
+    event(name, arg) {
+      const fn = EVENTS[name]; if (!fn) return;
+      // grinding and scooping fire on every pointer move: the noise buffer is made at most four times a second
+      if (name === 'fff') { const now = performance.now(); if (now - lastFff < 250) return; lastFff = now; }
+      mix((c, d, t) => fn(c, d, t, arg));
+    },
     /** Speak a line of the story table. The text is always shown by the caller. */
     say(id, { force = false } = {}) {
       const l = LINES[id]; const none = Promise.resolve();
